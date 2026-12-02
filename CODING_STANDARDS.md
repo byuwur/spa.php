@@ -191,6 +191,8 @@ Prefer the smallest suite that distinguishes correct behavior from plausible mis
 
 Use the repository's actual validation tools and documented workflows. Run checks focused on the changed behavior and any project-required checks. Broaden testing when the impact or unresolved risks justify it. Report results and distinguish product failures from setup or network failures and material checks left unexecuted.
 
+Start with the simplest setup that reproduces the failure. Before committing, test the implementation and run the affected test files and workflow commands from a clean checkout. Use the declared runner environment, tool versions and working directories. Verify that CI can fetch the pinned refs and install the locked dependencies. For steps that require credentials or publish externally, run the available dry runs and report what still needs a hosted run.
+
 Keep browser setup reproducible and bounded. Reuse installed or cached tools, or a CI image whose browser and Playwright package versions match, instead of repeatedly installing operating-system packages. Distinguish test-contract defects, library regressions, and setup/network failures; increasing timeouts or weakening assertions does not resolve their cause. Local assets can validate an unpublished release, but report that substitution and verify remote publication separately.
 
 ## 14. Comment the decisions; document the contracts
@@ -359,6 +361,6 @@ Published landing pages need valid static titles, descriptions, canonical URLs, 
 
 Keep one documented version authority in the owning source or project metadata. When an upgrade is requested, update that authority and its date comment where applicable; standalone JavaScript libraries that expose `VERSION` use that source value. Check every applicable reference: runtime attribution, versioned imports, companion integrations, documentation, examples, CI refs, and test expectations. Preserve deliberate `@latest` examples and explicitly held dependency pins. Do not change other libraries' versions unless they are part of the requested scope.
 
-During coordinated release preparation, use sibling source files for local development and validation when available. Before committing the consumer, use the agreed versioned imports, with the latest proposed release for each dependency being upgraded. Check the import paths against the intended release layout.
+During coordinated release preparation, use sibling source files for local development and validation when available. Before committing a consumer, verify that its pinned Git refs and package versions resolve from a clean checkout. Keep the last compatible published version until its replacement is available. Check the import paths against the release layout.
 
 Use “Upgrade” in release descriptions. Honor an explicit request to leave the version unchanged. A required companion must be available before its consumer is published or deployed. Report pending publication and distinguish validation with local sibling files from verification of published imports.
