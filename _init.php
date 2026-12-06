@@ -87,6 +87,7 @@ $public_host = $_SERVER["HTTP_HOST"] ?? "localhost";
 // Forwarded hosts are user-controlled unless the immediate proxy is trusted.
 if (is_trusted_proxy()) {
   $forwarded_host = trim(explode(",", $_SERVER["HTTP_X_FORWARDED_HOST"] ?? "")[0]);
+  // Accept only the host and optional numeric port from the trusted proxy header before building the public URL.
   if (preg_match("/^[a-z0-9.-]+(?::\d+)?$/i", $forwarded_host))
     $public_host = $forwarded_host;
 }
