@@ -377,6 +377,7 @@
     const link = typeof stylesheet === "string" ? $(stylesheet)[0] : stylesheet;
     if ((stylesheet || stylesheets) && (!link || link.tagName !== "LINK")) throw new TypeError("Provide an existing stylesheet link.");
     const href = link && typeof link.getAttribute === "function" ? link.getAttribute("href") || "" : "";
+    // Match the mode just before the CSS extension and leave the query string or fragment intact when switching stylesheets.
     const themeSuffix = /\.(light|dark)\.css(?=[?#]|$)/i;
     if (link && !stylesheets && themeSuffix.test(href)) {
       stylesheets = {
