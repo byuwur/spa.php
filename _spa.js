@@ -171,6 +171,7 @@
    */
   function parseQuerySelector(selector) {
     if (!validateQuerySelector(selector)) return false;
+    // Extract the tag, ID, classes and single-quoted attributes used to build a missing component element.
     const tag = selector.match(/^[a-z]+/i);
     const id = selector.match(/#[a-zA-Z0-9-_]+/);
     const classes = selector.match(/\.[a-zA-Z0-9-_]+/g);
