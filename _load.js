@@ -50,6 +50,7 @@
       const { path, attributes = {}, optional = false } = typeof entry === "string" ? { path: entry } : entry || {};
       if (typeof path !== "string" || !path.trim()) throw new TypeError("Each dependency needs a non-empty path.");
       const url = new URL(host && path.startsWith("/") ? `${host.replace(/\/$/, "")}${path}` : path, document.baseURI);
+      // Data URLs have no filename extension. Read the CSS or JavaScript MIME type up to the comma or parameter separator.
       const stylesheet = url.pathname.toLowerCase().endsWith(".css") || /^data:text\/css[;,]/i.test(url.href);
       const javascript = url.pathname.toLowerCase().endsWith(".js") || /^data:(?:text|application)\/javascript[;,]/i.test(url.href);
       if (!stylesheet && !javascript) throw new TypeError(`Unsupported dependency: ${url.href}`);
