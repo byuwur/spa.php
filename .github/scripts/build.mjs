@@ -44,6 +44,7 @@ export async function minified(file, source, commit, { offline = false, request 
             bytes: Buffer.from(
               body
                 .toString()
+                // Drop line and block source-map directives because the release distributes the minified asset without its map.
                 .replace(/\n?\/\/[#@] sourceMappingURL=.*$/gm, "")
                 .replace(/\/\*[#@] sourceMappingURL=[\s\S]*?\*\//g, "")
             ),

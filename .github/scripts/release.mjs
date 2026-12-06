@@ -30,6 +30,7 @@ export const git = (...args) => execFileSync("git", args, { cwd: root, encoding:
  */
 export function validateTag(tag) {
   const number = "(?:0|[1-9][0-9]*)";
+  // Numeric prerelease identifiers cannot have leading zeros. Identifiers containing a letter or hyphen may start with a digit.
   const identifier = "(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)";
   assert.match(tag, new RegExp(`^v${number}\\.${number}(?:\\.${number})?(?:-${identifier}(?:\\.${identifier})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`), `Invalid release tag: ${tag}`);
   return tag;
