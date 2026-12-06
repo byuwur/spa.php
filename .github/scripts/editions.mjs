@@ -83,6 +83,7 @@ export async function buildEditions(files, staging) {
           setup(builder) {
             builder.onResolve({ filter: /.*/ }, (args) => {
               if (/^(?:data:|#)/.test(args.path)) return { path: args.path, external: true };
+              // Remote and protocol-relative CSS imports cannot be embedded from the local release tree.
               assert.ok(!/^(?:https?:)?\/\//.test(args.path), `Framework CSS needs an unbundled remote asset: ${args.path}`);
               const target = path.resolve(args.resolveDir || root, args.path);
               const relative = path.relative(root, target).split(path.sep).join("/");
@@ -159,10 +160,12 @@ export async function buildEditions(files, staging) {
     if (php && complete && file.endsWith(".php")) {
       const depth = path.posix.dirname(file).split("/").length;
       source = source.replace("<?php", `<?php\nrequire_once __DIR__ . ${JSON.stringify(`${"/..".repeat(depth)}/spa.complete.php`)};`);
+      // Rewrite the framework's relative PHP includes to resolve inside the packaged edition.
       source = source.replace(/require_once "\{\$TO_HOME\}\/\.\.\/(_[a-z]+\.php)";/g, 'require_once byspa_framework_path() . "/$1";');
     }
     if (php) source = source.replace(/<\?=\s*"\{\$HOME_PATH\}\/\.\.\/([^"<>]+)"\s*\?>/g, "../$1");
     if (php && complete) source = source.replaceAll("../img/byuwur.png", "../spa.complete.php?asset=img/byuwur.png");
+    // Capture the src of empty external script elements so the edition builder can replace those imports while preserving inline scripts.
     const script = /<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi;
     const moved = [];
     source = source.replace(script, (tag, url) => {
