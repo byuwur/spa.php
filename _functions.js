@@ -179,6 +179,7 @@ async function compress_url_data(value) {
  * @throws {RangeError}
  */
 async function decompress_url_data(value, maxBytes = 1048576) {
+  // Unpadded Base64url uses letters, digits, hyphen and underscore. A remainder of one character cannot encode a final byte.
   if (typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value) || value.length % 4 === 1) throw new TypeError("Expected an unpadded Base64url token.");
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new RangeError("maxBytes must be a positive safe integer.");
   const binary = atob(value.replaceAll("-", "+").replaceAll("_", "/"));
