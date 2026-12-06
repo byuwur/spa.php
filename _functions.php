@@ -348,6 +348,7 @@ function validate_value($input, string $type = "string", array $options = [])
       json_decode((string) $raw_input);
       return json_last_error() === JSON_ERROR_NONE ? (string) $raw_input : null;
     case "uuid":
+      // Accept the five hexadecimal groups of a UUID without restricting its version.
       return preg_match("/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i", (string) $raw_input) ? (string) $raw_input : null;
   }
   return null;
@@ -891,6 +892,7 @@ function execute_sql_query($mysqli, string|stdClass $query, string|array $param_
 
   if ($built && ($built->error ?? false))
     return $fail(new InvalidArgumentException($built->message ?: "Invalid built query."), "Invalid query.");
+  // mysqli accepts one bind letter per argument (integer, double, string or blob). An empty string is valid for a query with no parameters.
   if (!preg_match("/^[idsb]*$/", $param_types))
     return $fail(new InvalidArgumentException("Invalid SQL parameter types."), "Invalid query parameters.");
   if (!preg_match("/^\s*(INSERT|SELECT|UPDATE|DELETE)\b/i", $query, $matches))
