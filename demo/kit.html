@@ -1,3 +1,10 @@
+<!--
+  File: demo/kit.html
+  Desc: Demonstrates the shared UI components and their widget lifecycles.
+  Deps: jQuery, byCommon, byStorage, Bootstrap, Select2, Dropzone and Pickr.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 <!-- Keep this presentation-only fragment identical in spa.js and spa.php. -->
 <div class="bg-body-tertiary text-body app-container" lang="en" data-demo-surface data-bs-theme="light" id="ui-kit">
   <header class="py-5 bg-body border-bottom">
@@ -628,8 +635,8 @@
     // This route owns initialization; auto-discovery can race the first PHP fragment.
     Dropzone.options.demoDropzone = false;
 
-    const themeButton = document.querySelector("[data-demo-theme]");
-    themeButton.addEventListener("click", () => {
+    const themeButton = $("[data-demo-theme]")[0];
+    $(themeButton).on("click", () => {
       const theme = byCommon.toggleTheme("[data-demo-surface]", { button: themeButton });
       byStorage.setItem("DEMO_THEME", theme);
     });
@@ -638,9 +645,9 @@
       button: themeButton
     });
 
-    document.addEventListener("bySPA:before-unload", () => cleanup(), { once: true });
+    $(document).one("bySPA:before-unload", cleanup);
 
-    const range = document.getElementById("kit-range");
+    const range = $("#kit-range")[0];
     if (range) {
       const tooltip = new bootstrap.Tooltip(range, {
         title: () => range.value,
@@ -671,20 +678,21 @@
         })
       });
       const update = () => {
-        const tipElement = document.getElementById(range.getAttribute("aria-describedby"));
-        const value = tipElement && typeof tipElement.querySelector === "function" ? tipElement.querySelector(".tooltip-inner") : null;
-        if (value) value.textContent = range.value;
+        const tipId = $(range).attr("aria-describedby");
+        if (tipId)
+          $("#" + $.escapeSelector(tipId))
+            .find(".tooltip-inner")
+            .text(range.value);
         tooltip.update();
       };
-      range.addEventListener("input", update);
+      $(range).on("input", update);
       disposers.push(() => {
-        range.removeEventListener("input", update);
+        $(range).off("input", update);
         tooltip.dispose();
       });
     }
 
-    const libraries = document.getElementById("libraries-demo");
-    if (!libraries) return;
+    if (!$("#libraries-demo").length) return;
 
     const picker = Pickr.create({
       el: "#demo-color",
@@ -696,15 +704,15 @@
       components: { preview: true, opacity: true, hue: true, interaction: { input: true, save: true } }
     });
     const pickerSurface = picker.getRoot().app;
-    pickerSurface.setAttribute("data-demo-surface", "");
+    $(pickerSurface).attr("data-demo-surface", "");
     byCommon.toggleTheme(pickerSurface, {
-      theme: document.getElementById("ui-kit").getAttribute("data-bs-theme")
+      theme: $("#ui-kit").attr("data-bs-theme")
     });
     picker.on("init", (instance) => instance.setColor(instance.options.default));
     picker.on("change", (color) => {
       const value = color.toHEXA().toString();
-      document.getElementById("demo-color-value").textContent = value;
-      document.getElementById("demo-color-dot").setAttribute("fill", value);
+      $("#demo-color-value").text(value);
+      $("#demo-color-dot").attr("fill", value);
     });
     picker.on("save", () => picker.hide());
     disposers.push(() => picker.destroyAndRemove());
