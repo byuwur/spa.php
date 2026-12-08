@@ -429,12 +429,7 @@
    */
   function fontOption(option) {
     if (option.children || option.id == null) return option.text;
-    const label = document.createElement("span");
-    label.className = "font-option d-block text-truncate";
-    label.textContent = option.text;
-    label.dataset.font = option.id;
-    label.style.fontFamily = byFont.stack(option.id);
-    return global.jQuery(label);
+    return global.jQuery("<span>", { class: "font-option d-block text-truncate", text: option.text }).attr("data-font", option.id).css("font-family", byFont.stack(option.id));
   }
 
   // ===== PUBLIC API =====
@@ -506,36 +501,36 @@
     if (previous && $(previous.select).data("select2")) return previous.select;
     if (previous) byFont.destroy(previous.select);
 
+    const $field = $(field);
     const initial = field.value;
-    const maxLength = Number(field.getAttribute("maxlength")) || 240;
-    const select = field.tagName === "SELECT" ? field : document.createElement("select");
-    const existing = field.tagName === "SELECT" ? [...field.options].filter((option) => !Object.hasOwn(catalog, option.value)).map((option) => [option.value, option.text]) : [];
-    if ($(select).data("select2")) $(select).select2("close").select2("destroy");
+    const maxLength = Number($field.attr("maxlength")) || 240;
+    const $select = $field.is("select") ? $field : $("<select>");
+    const select = $select[0];
+    const existing = $field
+      .find("option")
+      .get()
+      .filter((option) => !Object.hasOwn(catalog, option.value))
+      .map((option) => [option.value, option.text]);
+    if ($select.data("select2")) $select.select2("close").select2("destroy");
     if (select !== field) {
       for (const { name, value } of field.attributes) {
-        if (!["type", "value"].includes(name)) select.setAttribute(name, value);
+        if (!["type", "value"].includes(name)) $select.attr(name, value);
       }
-      select.classList.replace("form-control", "form-select");
-      field.replaceWith(select);
+      if ($select.hasClass("form-control")) $select.removeClass("form-control").addClass("form-select");
+      $field.replaceWith($select);
     }
-    select.classList.add("font-picker");
-    select.setAttribute("data-font-picker", "");
-    if (!select.hasAttribute("aria-label") && !select.labels.length) select.setAttribute("aria-label", "Font family");
-    select.replaceChildren();
-    const installed = document.createElement("optgroup");
-    installed.label = "Installed and system fonts";
+    $select.empty().addClass("font-picker").attr("data-font-picker", "");
+    if (!$select.is("[aria-label]") && !select.labels.length) $select.attr("aria-label", "Font family");
+    const installed = $("<optgroup>", { label: "Installed and system fonts" });
     const choices = new Map([["", "Default font"], ...systemFonts.map((name) => [name, name]), ...existing]);
     if (!Object.hasOwn(catalog, initial) && !choices.has(initial)) choices.set(initial, initial);
-    for (const [value, title] of choices) installed.append(new Option(title, value, value === initial, value === initial));
-    const google = document.createElement("optgroup");
-    google.label = "Google Fonts";
-    for (const name of byFont.families) google.append(new Option(name, name, name === initial, name === initial));
-    select.append(installed, google);
-    select.value = initial;
-    const modal = select.closest(".modal, dialog");
+    installed.append(Array.from(choices, ([value, title]) => new Option(title, value, value === initial, value === initial)));
+    const google = $("<optgroup>", { label: "Google Fonts" });
+    google.append(byFont.families.map((name) => new Option(name, name, name === initial, name === initial)));
+    $select.append(installed, google).val(initial);
     const widgetOptions = {
       width: "100%",
-      dropdownParent: $(modal || document.body),
+      dropdownParent: $($select.closest(".modal, dialog")[0] || document.body),
       tags: true,
       templateResult: fontOption,
       templateSelection: (option, container) => {
@@ -549,9 +544,9 @@
       }
     };
     if (initSelect2) initSelect2(select, widgetOptions);
-    else $(select).select2(widgetOptions);
+    else $select.select2(widgetOptions);
 
-    const widget = $(select).data("select2");
+    const widget = $select.data("select2");
     widget.dropdown.$dropdown.addClass("font-picker-dropdown");
     let observer;
     if (window.IntersectionObserver) {
@@ -570,20 +565,16 @@
         observer.disconnect();
         if (widget.isOpen()) widget.$results.find(".font-option").each((_, option) => observer.observe(option));
       });
-      $(select).on("select2:close.byFont", () => observer.disconnect());
+      $select.on("select2:close.byFont", () => observer.disconnect());
     }
 
-    const sample = document.createElement("span");
-    sample.className = "font-preview d-block mt-1 fs-5 text-break";
-    sample.textContent = previewText;
-    select.parentElement.append(sample);
+    const sample = $("<span>", { class: "font-preview d-block mt-1 fs-5 text-break", text: previewText }).appendTo($select.parent());
     const weightField = typeof weight === "object" ? weight : null;
     /** Update the sample font and weight from the current controls. @returns {void} */
     const update = () => {
-      sample.style.fontFamily = byFont.family(select.value || emptyFont, fallback);
-      sample.style.fontWeight = weightField ? weightField.value || 400 : weight;
+      sample.css({ fontFamily: byFont.family(select.value || emptyFont, fallback), fontWeight: weightField ? weightField.value || 400 : weight });
     };
-    $(select).on("change.byFont", update);
+    $select.on("change.byFont", update);
     if (weightField) $(weightField).on("input.byFont change.byFont", update);
     let resetTimer;
     /** Restore the opening font after the browser finishes its native form reset. @returns {void} */
@@ -591,7 +582,7 @@
       // Native form reset restores values after this event; update Select2 on the next task.
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
-        $(select).val(initial).trigger("change.select2");
+        $select.val(initial).trigger("change.select2");
         update();
       }, 0);
     };
@@ -604,7 +595,7 @@
       dispose() {
         clearTimeout(resetTimer);
         if (observer && typeof observer.disconnect === "function") observer.disconnect();
-        $(select).off(".byFont");
+        $select.off(".byFont");
         if (weightField) $(weightField).off("input.byFont change.byFont", update);
         if (form) $(form).off("reset.byFont", reset);
         sample.remove();
