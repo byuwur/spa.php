@@ -1,3 +1,8 @@
+-- File: __tests__/testing.sql
+-- Desc: Defines the database fixtures used by the PHP query tests.
+-- Deps: MySQL or MariaDB.
+-- Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/

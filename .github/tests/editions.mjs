@@ -1,4 +1,11 @@
-/** @file Test the reusable bundle/complete editions through real applications in separate demo/ folders. */
+/**
+ * File: .github/tests/editions.mjs
+ * Desc: Test the reusable bundle/complete editions through real applications in separate demo/ folders.
+ * Deps: fflate, node:assert/strict, node:child_process, node:fs/promises, node:http, node:os, node:path, node:test, playwright, ../scripts/release.mjs, jQuery, bySPA, byCommon.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
+ * @file Test the reusable bundle/complete editions through real applications in separate demo/ folders.
+ */
 import { unzipSync } from "fflate";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";

@@ -1,3 +1,8 @@
+# File: demo/.htaccess
+# Desc: Configures Apache request routing and access rules for this directory.
+# Deps: Apache HTTP Server, mod_rewrite.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
 # In the edge case where SPA.php is the parent directory, as in this demo,
 # only override routing to send every request to this folder's entry point
 RewriteEngine On

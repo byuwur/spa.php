@@ -1,3 +1,10 @@
+/*
+ * File: __tests__/fonts.test.js
+ * Desc: Checks fonts for spa.php.
+ * Deps: node:test, node:assert/strict, node:fs, node:path, node:vm.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

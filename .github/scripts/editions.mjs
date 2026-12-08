@@ -1,4 +1,9 @@
 /**
+ * File: .github/scripts/editions.mjs
+ * Desc: Generate reusable core bundles and complete framework editions with a separate demo/ application.
+ * Deps: esbuild, node:assert/strict, node:child_process, node:fs/promises, node:path, prettier, ./release.mjs, bySPA.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
  * @file Generate reusable core bundles and complete framework editions with a separate demo/ application.
  * Complete JavaScript embeds all shipped browser libraries, CSS, fonts, and CSS images.
  * Application initializers, routes, pages, translations, media, credentials, and services remain application-owned.

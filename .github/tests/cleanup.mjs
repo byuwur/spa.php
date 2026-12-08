@@ -1,4 +1,11 @@
-/** @file A failed generation must remove its private stage and preserve the previous output. */
+/**
+ * File: .github/tests/cleanup.mjs
+ * Desc: A failed generation must remove its private stage and preserve the previous output.
+ * Deps: node:assert/strict, node:child_process, node:fs/promises, node:os, node:path, node:test, node:url.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
+ * @file A failed generation must remove its private stage and preserve the previous output.
+ */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import * as fs from "node:fs/promises";

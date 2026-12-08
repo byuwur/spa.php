@@ -2,6 +2,7 @@
 /*
  * File: _transitions.js
  * Desc: Opt-in content transitions for selected page containers, without jQuery.
+ * Deps: Web Animations API.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 

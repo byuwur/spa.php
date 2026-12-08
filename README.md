@@ -1,5 +1,12 @@
 # byuwur/spa.php
 
+<!--
+  File: README.md
+  Desc: Introduces byuwur/spa.php and documents its usage and setup.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 A PHP single-page application framework with server-side routing, jQuery page/component loading, shared UI, and request/session helpers.
 
 ![SPA.php demo preview](prev.jpg)

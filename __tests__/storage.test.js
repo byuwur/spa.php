@@ -1,3 +1,10 @@
+/*
+ * File: __tests__/storage.test.js
+ * Desc: Checks storage for spa.php.
+ * Deps: node:test, node:assert/strict, node:child_process, node:vm, node:path, ./parity-source.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");

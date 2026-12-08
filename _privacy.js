@@ -1,3 +1,10 @@
+/*
+ * File: _privacy.js
+ * Desc: Manages consent choices and the shared privacy settings panel.
+ * Deps: Browser DOM and storage APIs.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* Shared opt-in privacy controls for SPA shells and standalone website pages. */
 (() => {
   "use strict";

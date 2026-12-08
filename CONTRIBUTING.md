@@ -1,7 +1,7 @@
 <!--
   File: CONTRIBUTING.md
   Desc: Describes the contribution workflow and validation expectations.
-
+  Deps: None.
   Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 -->
 

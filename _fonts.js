@@ -1,8 +1,11 @@
 /**
  * File: _fonts.js
+ * Desc: Loads font families and enhances optional font picker controls.
+ * Deps: Browser Font Loading API. The optional picker uses jQuery and Select2.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
  * Native Google Fonts loading; optional pickers require jQuery and Select2.
  * Keep the SPA.php and SPA.js implementations in sync.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  * @param {Window} global Global.
  * @returns {void}
  */

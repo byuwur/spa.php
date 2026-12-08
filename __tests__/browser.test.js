@@ -1,3 +1,10 @@
+/*
+ * File: __tests__/browser.test.js
+ * Desc: Checks browser interactions for spa.php.
+ * Deps: node:test, node:assert/strict, node:path, node:child_process, playwright, ./parity-source, jQuery, bySPA, byCommon, Bootstrap.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");

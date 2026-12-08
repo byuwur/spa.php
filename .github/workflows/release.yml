@@ -1,3 +1,8 @@
+# File: .github/workflows/release.yml
+# Desc: Builds release assets and publishes tagged releases.
+# Deps: GitHub Actions, ./.github/workflows/ci.yml, actions/checkout@v4, actions/setup-node@v4, shivammathur/setup-php@v2, actions/upload-artifact@v4, actions/download-artifact@v4.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
 name: Publish versioned releases
 
 on:

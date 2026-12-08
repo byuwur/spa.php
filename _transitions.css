@@ -1,3 +1,10 @@
+/*
+ * File: _transitions.css
+ * Desc: Styles the page transitions managed by the SPA transition helper.
+ * Deps: _transitions.js.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* ===== MOTION SETTINGS ===== */
 :root {
   --transition-duration: 0.3s;

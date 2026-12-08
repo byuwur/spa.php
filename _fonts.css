@@ -1,3 +1,10 @@
+/*
+ * File: _fonts.css
+ * Desc: Styles the font picker, its options and the font preview.
+ * Deps: ./css/webfonts/archivo.ttf, ./css/webfonts/archivo_i.ttf, ./css/webfonts/bahnschrift.ttf, ./css/webfonts/open_dyslexic.woff2.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 @font-face {
   font-family: "Archivo";
   src: url("./css/webfonts/archivo.ttf") format("truetype");

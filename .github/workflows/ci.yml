@@ -1,3 +1,8 @@
+# File: .github/workflows/ci.yml
+# Desc: Runs the project checks for pushes and pull requests.
+# Deps: GitHub Actions, actions/checkout@v7, shivammathur/setup-php@v2, actions/setup-node@v4, ./.github/workflows/browser-check.yml.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
 name: CI
 
 on:

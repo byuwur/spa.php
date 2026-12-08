@@ -1,5 +1,12 @@
 # Shared SPA contract checks
 
+<!--
+  File: __tests__/SPA_PARITY.md
+  Desc: Documents Shared SPA contract checks.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 Comparison baseline: spa.php `e899d4fec55e8a596120118f4d83344983f3d368` and spa.js `6b37270c852cd9393e645227df122523548ecd11`. These are review references, not dependency upgrades. The README classifies responsibilities; no source-byte equality is asserted. The previous spa.js baseline, `8a3df8aca9e92b5dcfa32f495f9ce005ccbbfb69`, predates F8 and F10b.
 
 The existing browser and storage suites are also executable against the recorded spa.js Git objects. `SPA_JS_TREE` supplies a local Git object store only: its branch, HEAD and uncommitted files are ignored. There is no fetch, clone, or external checkout requirement in CI. The local default tests remain the spa.php authority.

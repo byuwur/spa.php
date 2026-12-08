@@ -1,3 +1,8 @@
+# File: .github/workflows/browser-check.yml
+# Desc: Runs the browser test suite in CI.
+# Deps: GitHub Actions, actions/checkout@v7, actions/setup-node@v4.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
 name: Browser check
 
 on:

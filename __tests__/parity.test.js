@@ -1,3 +1,10 @@
+/*
+ * File: __tests__/parity.test.js
+ * Desc: Checks shared behavior across the SPA implementations for spa.php.
+ * Deps: node:test, node:assert/strict, node:vm, node:fs, node:path, node:zlib, ./parity-source.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");

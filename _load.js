@@ -2,6 +2,7 @@
 /*
  * File: _load.js
  * Desc: Loads ordered CSS and classic JavaScript dependencies without jQuery.
+ * Deps: Browser DOM APIs.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 

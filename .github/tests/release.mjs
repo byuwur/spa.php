@@ -1,4 +1,11 @@
-/** @file Verify archive bytes and execute the existing runtime checks against each extracted distribution. */
+/**
+ * File: .github/tests/release.mjs
+ * Desc: Verify archive bytes and execute the existing runtime checks against each extracted distribution.
+ * Deps: fflate, node:assert/strict, node:child_process, node:fs/promises, node:os, node:path, node:test, ../scripts/build.mjs, ../scripts/release.mjs.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ *
+ * @file Verify archive bytes and execute the existing runtime checks against each extracted distribution.
+ */
 import { unzipSync } from "fflate";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

@@ -1,4 +1,8 @@
 #!/bin/bash
+# File: renew_ssl.sh
+# Desc: Renews the TLS certificates for the Lightsail deployment.
+# Deps: Bash, sudo and Certbot.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "This script requires root access. Please enter your password:"

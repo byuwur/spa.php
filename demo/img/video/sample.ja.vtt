@@ -1,5 +1,11 @@
 WEBVTT
 
+NOTE
+File: demo/img/video/sample.ja.vtt
+Desc: Provides Japanese captions for the demo video.
+Deps: WebVTT player.
+Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
 00:00:00.500 --> 00:00:02.000
 見てこれ。
 
