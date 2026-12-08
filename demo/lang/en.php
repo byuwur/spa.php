@@ -13,8 +13,6 @@ $LANG = [
   "nav.home" => "Home",
   "nav.page" => "Page",
   "nav.video" => "Subtitled video demo",
-  "nav.json" => "JSON",
-  "nav.md" => "Markdown",
   "nav.pdf" => "PDF",
   "nav.error" => "Error",
 

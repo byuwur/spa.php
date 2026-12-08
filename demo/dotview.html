@@ -1,0 +1,776 @@
+<div id="dotview" class="app-container vh-100" lang="en" data-bs-theme="light">
+  <div class="desk">
+    <header class="gallery-header">
+      <div class="masthead">
+        <h1>dotview</h1>
+        <span class="framework">Vanilla JS</span>
+      </div>
+      <nav class="library-links" aria-label="Libraries">
+        <a href="#md.view">MD.view</a> <a href="#md.edit">MD.edit</a> <a href="#code.view">CODE.view</a> <a href="#json.view">JSON.view</a> <a href="#csv.view">CSV.view</a> <a href="#diff.view">DIFF.view</a> <a href="#log.view">LOG.view</a>
+        <a href="#xml.view">XML.view</a> <a href="#yaml.view">YAML.view</a>
+      </nav>
+    </header>
+
+    <section id="md.view" class="library" aria-label="MD.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/md.view@latest/md.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/md.view@latest/md.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/md.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>MD.view</h2>
+        <p><a href="https://md.byuwur.co/">@byuwur/md.view</a> · <a href="https://github.com/byuwur/md.view">github.com/byuwur/md.view</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="md.view-source-error">
+# North Ridge
+
+Field notes from the **autumn transect**.
+
+- Elevation: 1,840 m
+- Wind: northwest
+- Visibility: clear</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="md.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "withLinks": true,
+  "withImages": true,
+  "withTables": true,
+  "withTasks": true,
+  "codeHighlighting": true,
+  "breaks": false
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="md.edit" class="library" aria-label="MD.edit">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/md.edit@latest/md.edit.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/md.edit@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>MD.edit</h2>
+        <p><a href="https://mdedit.byuwur.co/">@byuwur/md.edit</a> · <a href="https://github.com/byuwur/md.edit">github.com/byuwur/md.edit</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="md.edit-source-error">
+# Field notebook
+
+Edit this entry here or in the Markdown editor.
+
+- North Ridge
+- Cedar Pass</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="md.edit-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "syntax": "source",
+  "language": "auto",
+  "statusBar": false,
+  "shortcuts": true,
+  "historyLimit": 200,
+  "codeHighlighting": true
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="code.view" class="library" aria-label="CODE.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/code.view@latest/code.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/code.view@latest/code.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/code.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>CODE.view</h2>
+        <p><a href="https://code.byuwur.co/">@byuwur/code.view</a> · <a href="https://github.com/byuwur/code.view">github.com/byuwur/code.view</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="code.view-source-error">
+export function average(readings) {
+  const total = readings.reduce((sum, value) =&gt; sum + value, 0);
+  return total / readings.length;
+}
+
+const temperature = average([12.4, 17.8]);</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="code.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "language": "javascript",
+  "lineNumbers": true,
+  "wordWrap": true,
+  "languageSelect": false,
+  "wrapControl": false
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="json.view" class="library" aria-label="JSON.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/json.view@latest/json.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/json.view@latest/json.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/json.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>JSON.view</h2>
+        <p><a href="https://json.byuwur.co/">@byuwur/json.view</a> · <a href="https://github.com/byuwur/json.view">github.com/byuwur/json.view</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="json.view-source-error">
+{
+  "station": "North Ridge",
+  "survey": "Autumn transect",
+  "elevation_m": 1840,
+  "active": true,
+  "readings": [
+    {
+      "time": "08:00",
+      "temperature_c": 12.4
+    },
+    {
+      "time": "12:00",
+      "temperature_c": 17.8
+    }
+  ],
+  "sensors": [
+    "barometer",
+    "thermometer",
+    "anemometer"
+  ]
+}</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="json.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "collapsed": false,
+  "collapsible": true,
+  "rootCollapsible": true,
+  "withQuotes": true,
+  "withLinks": true,
+  "forceMonospace": false,
+  "statusBar": true
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="csv.view" class="library" aria-label="CSV.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/csv.view@latest/csv.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/csv.view@latest/csv.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/csv.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>CSV.view</h2>
+        <p><a href="https://csv.byuwur.co/">@byuwur/csv.view</a> · <a href="https://github.com/byuwur/csv.view">github.com/byuwur/csv.view</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="csv.view-source-error">
+Station,Elevation (m),Temperature (C)
+North Ridge,1840,12.4
+Cedar Pass,1620,14.1
+Lake Basin,980,18.6</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="csv.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "delimiter": ",",
+  "headers": true,
+  "skipEmptyLines": true,
+  "sorting": true,
+  "search": false,
+  "pagination": true,
+  "pageSize": 50
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="diff.view" class="library" aria-label="DIFF.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/diff.view@latest/diff.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/diff.view@latest/diff.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/diff.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>DIFF.view</h2>
+        <p><a href="https://diff.byuwur.co/">@byuwur/diff.view</a> · <a href="https://github.com/byuwur/diff.view">github.com/byuwur/diff.view</a></p>
+      </div>
+      <label
+        >Before<textarea name="before" spellcheck="false" aria-describedby="diff.view-source-error">
+station: North Ridge
+elevation: 1800
+status: pending</textarea
+        ></label
+      ><label
+        >After<textarea name="source" spellcheck="false" aria-describedby="diff.view-source-error">
+station: North Ridge
+elevation: 1840
+status: verified</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="diff.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "view": "split",
+  "oldLabel": "Before",
+  "newLabel": "After",
+  "lineNumbers": true,
+  "highlightCharacters": true,
+  "ignoreWhitespace": "none"
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="log.view" class="library" aria-label="LOG.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/log.view@latest/log.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/log.view@latest/log.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/log.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>LOG.view</h2>
+        <p><a href="https://log.byuwur.co/">@byuwur/log.view</a> · <a href="https://github.com/byuwur/log.view">github.com/byuwur/log.view</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="log.view-source-error">
+2026-10-01 08:00:00 INFO Survey started
+2026-10-01 08:04:18 WARN North Ridge signal weak
+2026-10-01 08:04:25 INFO Connection restored</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="log.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "layout": "inline",
+  "details": true,
+  "search": false,
+  "levelFilter": false,
+  "autoScroll": false,
+  "maxEntries": 10000
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="xml.view" class="library" aria-label="XML.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/xml.view@latest/xml.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/xml.view@latest/xml.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/xml.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>XML.view</h2>
+        <p><a href="https://xml.byuwur.co/">@byuwur/xml.view</a> · <a href="https://github.com/byuwur/xml.view">github.com/byuwur/xml.view</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="xml.view-source-error">
+&lt;survey season="autumn"&gt;
+  &lt;station name="North Ridge" elevation="1840" /&gt;
+  &lt;station name="Cedar Pass" elevation="1620" /&gt;
+&lt;/survey&gt;</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="xml.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "collapsed": false,
+  "collapsible": true,
+  "showWhitespace": false,
+  "expandCollapse": false,
+  "search": false
+}</textarea
+        >
+      </label>
+    </section>
+
+    <section id="yaml.view" class="library" aria-label="YAML.view">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/yaml.view@latest/yaml.css" />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@byuwur/yaml.view@latest/yaml.themes.css" />
+      <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/yaml.view@latest/+esm" async></script>
+      <div class="library-title">
+        <h2>YAML.view</h2>
+        <p><a href="https://yaml.byuwur.co/">@byuwur/yaml.view</a> · <a href="https://github.com/byuwur/yaml.view">github.com/byuwur/yaml.view</a></p>
+      </div>
+      <label
+        >Input<textarea name="source" spellcheck="false" aria-describedby="yaml.view-source-error">
+survey: Autumn transect
+stations:
+  - name: North Ridge
+    elevation: 1840
+  - name: Cedar Pass
+    elevation: 1620</textarea
+        >
+      </label>
+      <label
+        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="yaml.view-settings-error">
+{
+  "theme": "light",
+  "palette": "github",
+  "fontSize": null,
+  "toolbar": true,
+  "credits": true,
+  "themeToggle": true,
+  "fontSizeControls": true,
+  "sourceType": "text",
+  "collapsed": false,
+  "collapsible": true,
+  "copyValues": false,
+  "expandCollapse": false,
+  "search": false
+}</textarea
+        >
+      </label>
+    </section>
+  </div>
+
+  <template>
+    <div class="card source">
+      <div class="panel-head">
+        <h3>Source</h3>
+        <button type="button" name="reset-source">Reset sample</button>
+      </div>
+      <div class="fields"></div>
+      <p class="error" role="status"></p>
+    </div>
+    <div class="card settings">
+      <div class="panel-head">
+        <h3>Settings</h3>
+        <button type="button" name="reset-settings">Reset settings</button>
+      </div>
+      <div class="fields"></div>
+      <p class="error" role="status"></p>
+    </div>
+    <div class="card preview">
+      <div class="panel-head"><h3>Preview</h3></div>
+      <div class="output"></div>
+      <p class="error" role="status"></p>
+    </div>
+  </template>
+
+  <style>
+    @scope (#dotview) {
+      /*
+ * File: shared/style.css
+ * Desc: Styles the shared viewer gallery and its navigation.
+ * Deps: Base styles and theme stylesheets from the viewer and editor packages.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
+      * {
+        box-sizing: border-box;
+      }
+      :scope {
+        --gallery-paper: #f5f5f0;
+        margin: 0;
+        background: var(--gallery-paper);
+        color: #172923;
+        font-family: "DM Sans", system-ui, sans-serif;
+      }
+      .desk {
+        max-width: 1440px;
+        margin: auto;
+        padding: 0 clamp(16px, 3.2vw, 58px) 52px;
+      }
+      .gallery-header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--gallery-paper);
+      }
+      .masthead,
+      .library-links {
+        border-bottom: 1px solid #bbc7bf;
+      }
+      .masthead {
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .masthead h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 750;
+        letter-spacing: -0.065em;
+      }
+      .framework,
+      .library-links {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      .framework {
+        font-size: clamp(17px, 1.65vw, 22px);
+        color: #285340;
+      }
+      .library-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding: 14px 0;
+      }
+      .library-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #305a48;
+        font-size: 13px;
+        text-decoration: underline;
+        text-decoration-color: #a4b2a8;
+        text-underline-offset: 3px;
+      }
+      .library-links a:hover {
+        text-decoration-color: currentColor;
+      }
+      @media (max-width: 760px) {
+        .library-links {
+          gap: 10px 18px;
+        }
+      }
+    }
+    @scope (#dotview .library) {
+      /* Shared layout for each gallery demo, including a section copied on its own. */
+      :scope {
+        box-sizing: border-box;
+        font-family: "DM Sans", system-ui, sans-serif;
+        color: #172923;
+      }
+      :scope *,
+      :scope *::before,
+      :scope *::after {
+        box-sizing: border-box;
+      }
+      .library-title p,
+      .fields label {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      :scope {
+        --panel-height: clamp(260px, 33vh, 370px);
+        scroll-margin-top: var(--gallery-header-height, 0px);
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        grid-template-rows: auto repeat(2, var(--panel-height));
+        gap: 14px 20px;
+        border-bottom: 1px solid #bbc7bf;
+        padding: clamp(32px, 5vw, 66px) 0;
+      }
+      .controls {
+        display: contents;
+      }
+      .library-title {
+        grid-column: 1 / -1;
+        margin-bottom: 12px;
+      }
+      .library-title h2 {
+        margin: 0;
+        font-size: clamp(38px, 4.6vw, 62px);
+        line-height: 1.08;
+        font-weight: 670;
+        letter-spacing: -0.065em;
+      }
+      .library-title p {
+        margin: 6px 0 0;
+        color: #496456;
+        font-size: 14px;
+      }
+      .card {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border: 1px solid #c2cfc5;
+        border-radius: 7px;
+      }
+      .source {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .settings {
+        grid-column: 1;
+        grid-row: 3;
+      }
+      .preview {
+        grid-column: 2;
+        grid-row: 2 / 4;
+      }
+      .panel-head {
+        padding: 11px 18px;
+        min-height: 52px;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid #d6e0d8;
+      }
+      .panel-head h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 650;
+      }
+      .panel-head button {
+        border: 1px solid #a7b8ac;
+        border-radius: 4px;
+        background: #fff;
+        color: #172923;
+        padding: 6px 9px;
+        font:
+          12px system-ui,
+          sans-serif;
+        cursor: pointer;
+      }
+      .panel-head button:hover {
+        background: #edf5ef;
+      }
+      .fields {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        gap: 9px;
+        padding: 14px 16px 16px;
+      }
+      .fields label {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        color: #41584d;
+      }
+      .fields textarea {
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        overflow: auto;
+        resize: none;
+        padding: 10px;
+        color: #254f3e;
+        background: #f8faf7;
+        border: 1px solid #d6e0d8;
+        border-radius: 3px;
+        font:
+          13px/1.55 "IBM Plex Mono",
+          ui-monospace,
+          monospace;
+        tab-size: 2;
+      }
+      .fields textarea[aria-invalid="true"] {
+        border-color: #a74739;
+      }
+      :scope :is(button, a, textarea):focus-visible {
+        outline: 2px solid #218560;
+        outline-offset: 2px;
+      }
+      .error {
+        flex: none;
+        margin: 0 16px 12px;
+        max-height: 3.5em;
+        overflow: auto;
+        color: #91392a;
+        font-size: 13px;
+      }
+      .error:empty {
+        display: none;
+      }
+      .output {
+        min-height: 0;
+        flex: 1;
+        padding: 16px;
+        overflow: auto;
+      }
+      @media (max-width: 760px) {
+        :scope {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto 220px 200px 380px;
+        }
+        .preview {
+          grid-column: 1;
+          grid-row: 4;
+        }
+      }
+    }
+  </style>
+  <script>
+    (() => {
+      function mountDemo(section, createInstance, readSource) {
+        const source = section.querySelector('[name="source"]');
+        const before = section.querySelector('[name="before"]');
+        const settings = section.querySelector('[name="settings"]');
+        const status = section.querySelector(".preview .error");
+        let value = readSource(source, before);
+        let options = JSON.parse(settings.value);
+        const view = createInstance(section.querySelector(".output"), value, options, (text) => {
+          value = source.value = text;
+        });
+
+        let revision = 0;
+        async function render(initial = false) {
+          const current = ++revision;
+          status.textContent = "";
+          try {
+            const ready = initial ? view.ready : view.update(value, options);
+            if (!(await ready) && current === revision) status.textContent = "Unable to render the input.";
+          } catch (error) {
+            if (current === revision) status.textContent = error.message;
+          }
+        }
+
+        function update(field) {
+          const error = field.closest(".card").querySelector(".error");
+          try {
+            if (field === settings) {
+              const next = JSON.parse(settings.value);
+              if (!next || typeof next !== "object" || Array.isArray(next)) throw new Error("Enter a JSON object of library options.");
+              options = next;
+            } else {
+              value = readSource(source, before);
+            }
+          } catch (reason) {
+            field.setAttribute("aria-invalid", "true");
+            error.textContent = reason.message;
+            return;
+          }
+          field.removeAttribute("aria-invalid");
+          error.textContent = "";
+          render();
+        }
+
+        source.oninput = () => update(source);
+        if (before) before.oninput = () => update(before);
+        settings.oninput = () => update(settings);
+        section.querySelector('[name="reset-source"]').onclick = () => {
+          source.value = source.defaultValue;
+          if (before) before.value = before.defaultValue;
+          update(source);
+        };
+        section.querySelector('[name="reset-settings"]').onclick = () => {
+          settings.value = settings.defaultValue;
+          update(settings);
+        };
+        render(true);
+        return view;
+      }
+
+      function mountGallery(root) {
+        const header = root.querySelector(".gallery-header");
+        const template = root.querySelector("template");
+        const sections = root.querySelectorAll("section.library");
+        const highlighter = root.querySelector('[id="code.view"] > script[src]');
+        const views = [];
+        let unloaded = false;
+
+        const fitHeader = () => root.style.setProperty("--gallery-header-height", header.offsetHeight + "px");
+        fitHeader();
+        const observer = new ResizeObserver(fitHeader);
+        observer.observe(header);
+
+        if (root.classList.contains("app-container")) {
+          // A section jump must keep the hash route intact in SPA.js.
+          for (const link of header.querySelectorAll("a")) {
+            link.addEventListener("click", (event) => {
+              if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              document.getElementById(link.hash.slice(1)).scrollIntoView();
+            });
+          }
+          document.addEventListener(
+            "bySPA:before-unload",
+            () => {
+              unloaded = true;
+              observer.disconnect();
+              for (const view of views) view.destroy();
+            },
+            { once: true }
+          );
+        }
+
+        async function start(section) {
+          const panels = template.content.cloneNode(true);
+          for (const label of section.querySelectorAll("label")) {
+            const field = label.querySelector("textarea");
+            const panel = panels.querySelector(field.name === "settings" ? ".settings" : ".source");
+            panel.querySelector(".fields").append(label);
+            panel.querySelector(".error").id = field.getAttribute("aria-describedby");
+          }
+          section.append(panels);
+          try {
+            if (highlighter && (section.id === "md.view" || section.id === "md.edit")) await import(highlighter.src);
+            const { createInstance } = await import(section.querySelector(":scope > script[src]").src);
+            if (unloaded || !section.isConnected) return;
+            function readSource(source, before) {
+              if (before) return { oldText: before.value, newText: source.value };
+              return section.id === "json.view" ? JSON.parse(source.value) : source.value;
+            }
+            views.push(mountDemo(section, createInstance, readSource));
+          } catch (error) {
+            section.querySelector(".preview .error").textContent = error.message;
+          }
+        }
+        for (const section of sections) start(section);
+      }
+
+      mountGallery(document.currentScript.closest("#dotview"));
+    })();
+  </script>
+</div>

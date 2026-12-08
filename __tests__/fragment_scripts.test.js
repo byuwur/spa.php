@@ -354,38 +354,17 @@ test("the final ordered script cannot report success after navigation ownership 
   assert.equal(await pending, null);
 });
 
-test("sample viewers render only successful responses into the requesting fragment", async () => {
-  for (const kind of ["md", "json"]) {
-    const file = path.join(__dirname, "../demo", `${kind}.example.php`);
-    const [, script] = fs.readFileSync(file, "utf8").match(/<script>([\s\S]*?)<\/script>/);
-    for (const outcome of ["success", "http-error", "navigation"]) {
-      const original = { isConnected: true };
-      let current = original;
-      const renders = [];
-      const warnings = [];
-      let respond;
-      const pending = new Promise((resolve) => {
-        respond = resolve;
-      });
-      const show = (...args) => renders.push(args);
-
-      vm.runInNewContext(script, {
-        $: (ready) => ready(),
-        document: { getElementById: () => current },
-        fetch: () => pending,
-        console: { warn: (...args) => warnings.push(args) },
-        byMDviewer: show,
-        byJSONviewer: show
-      });
-      if (outcome === "navigation") {
-        original.isConnected = false;
-        current = { isConnected: true };
-      }
-      respond({ ok: outcome !== "http-error", status: outcome === "http-error" ? 404 : 200, text: async () => "sample", json: async () => "sample" });
-      await new Promise((resolve) => setImmediate(resolve));
-      assert.equal(renders.length, outcome === "success" ? 1 : 0, `${kind} ${outcome}`);
-      if (renders.length) assert.deepEqual(renders[0].slice(0, 2), [original, "sample"]);
-      assert.equal(warnings.length, outcome === "http-error" ? 1 : 0);
-    }
+test("the UI kit and dotview routes serve their example markup directly", () => {
+  const demo = path.join(__dirname, "../demo");
+  const routes = fs.readFileSync(path.join(demo, "_routes.php"), "utf8");
+  for (const file of ["kit.html", "dotview.html"]) {
+    assert.ok(routes.includes('"/' + file + '"'), file);
+  }
+  const gallery = fs.readFileSync(path.join(demo, "dotview.html"), "utf8");
+  const kit = fs.readFileSync(path.join(demo, "kit.html"), "utf8");
+  assert.match(kit, /id="ui-kit"/);
+  assert.doesNotMatch(gallery, /<iframe\b/i);
+  for (const id of ["md.view", "md.edit", "code.view", "json.view", "csv.view", "diff.view", "log.view", "xml.view", "yaml.view"]) {
+    assert.ok(gallery.includes('<section id="' + id + '"'), id);
   }
 });

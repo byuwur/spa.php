@@ -40,8 +40,7 @@ require_once "{$TO_HOME}/common.example.php";
       </div>
       <nav class="d-flex flex-wrap align-items-center gap-3 mt-4" aria-label="<?= escape_html($LANG["demo.home.demos"]) ?>">
         <span class="small"><?= escape_html($LANG["demo.home.try"]) ?></span>
-        <a class="link" href="<?= escape_html("/{$ROUTE_JSON}") ?>"><i class="fas fa-code me-1" aria-hidden="true"></i> JSON</a>
-        <a class="link" href="<?= escape_html("/{$ROUTE_MD}") ?>"><i class="fab fa-markdown me-1" aria-hidden="true"></i> Markdown</a>
+        <a class="link" href="<?= escape_html("/{$ROUTE_DOTVIEW}") ?>"><i class="fas fa-laptop-code me-1" aria-hidden="true"></i> dotview</a>
         <a class="link" href="<?= escape_html("/{$ROUTE_VIDEO}") ?>"><i class="fas fa-video me-1" aria-hidden="true"></i> <span><?= escape_html($LANG["demo.home.video"]) ?></span></a>
       </nav>
       <p class="small mt-4 mb-0"><?= escape_html($LANG["demo.home.continuity"]) ?></p>

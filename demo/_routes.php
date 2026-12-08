@@ -16,8 +16,7 @@ $ROUTE_PAGE_EN = "page";
 $ROUTE_HOME_JA = "ja/home";
 $ROUTE_PAGE_JA = "ja/page";
 $ROUTE_VIDEO = "video";
-$ROUTE_JSON = "json";
-$ROUTE_MD = "md";
+$ROUTE_DOTVIEW = "dotview";
 $ROUTE_WEBSOCKET = "socket";
 $ROUTE_PDF = "pdf";
 $ROUTE_KIT = "kit";
@@ -50,12 +49,15 @@ $routes = [
   "/{$ROUTE_PAGE_EN}" => ["URI" => "/page.example.php", "GET" => ["lang" => "en"], ...$ROOT_COMPONENTS],
   "/{$ROUTE_PAGE_JA}" => ["URI" => "/page.example.php", "GET" => ["lang" => "ja"], ...$ROOT_COMPONENTS],
   "/{$ROUTE_VIDEO}" => ["URI" => "/video.example.php", "GET" => [], ...$ROOT_COMPONENTS],
-  "/{$ROUTE_JSON}" => ["URI" => "/json.example.php", "GET" => [], ...$ROOT_COMPONENTS],
-  "/{$ROUTE_MD}" => ["URI" => "/md.example.php", "GET" => [], ...$ROOT_COMPONENTS],
   "/{$ROUTE_KIT}" => ["URI" => "/kit.html", ...$ROOT_COMPONENTS, "METADATA" => [
     "title" => "UI Kit | SPA.php",
     "description" => "Explore the controls, layouts and themes included with SPA.php.",
     "canonical" => "https://spa.byuwur.co/demo/kit",
+  ]],
+  "/{$ROUTE_DOTVIEW}" => ["URI" => "/dotview.html", ...$ROOT_COMPONENTS, "METADATA" => [
+    "title" => "dotview | SPA.php",
+    "description" => "Try the eight .view libraries and the Markdown editor.",
+    "canonical" => "https://spa.byuwur.co/demo/dotview",
   ]],
   //"/{$ROUTE_WEBSOCKET}" => ["URI" => "/websocket.example.php", "GET" => [], ...$ROOT_COMPONENTS],
   "/{$ROUTE_PDF}" => ["FILE" => "/img/pdf/sample.pdf"],
