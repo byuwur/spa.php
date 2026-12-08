@@ -272,8 +272,8 @@
     // Attaches click event handlers to links for SPA navigation.
     $(document).on("click", "a[href]", function (e) {
       if (e.defaultPrevented || (typeof e.isDefaultPrevented === "function" && e.isDefaultPrevented()) || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (this.target || this.hasAttribute("download") || this.getAttribute("custom-folder") == "true") return;
-      const href = this.getAttribute("href");
+      if (this.target || $(this).is('[download], [custom-folder="true"]')) return;
+      const href = $(this).attr("href");
       if (!href || href.startsWith("javascript:")) return;
       if (href.startsWith("#")) return;
       let nextURL = href;

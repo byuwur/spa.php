@@ -18,8 +18,8 @@
   global.byCommon = global.byCommon || {};
   const byCommon = global.byCommon;
   if (byCommon?.initialized) return;
-  if (typeof jQuery === "undefined" && !global.jQuery) return console.error("Init _common.js FAILED. No jQuery found.");
   const $ = global.jQuery;
+  if (typeof $ !== "function") return console.error("Init _common.js FAILED. No jQuery found.");
 
   // ===== DEFAULTS =====
   // Common selectors
@@ -166,7 +166,7 @@
       .off("click.byCommon")
       .on("click.byCommon", function (event) {
         if (event.defaultPrevented || event.isDefaultPrevented() || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (this.target || this.hasAttribute("download") || this.getAttribute("custom-folder") === "true") return;
+        if (this.target || $(this).is('[download], [custom-folder="true"]')) return;
         const targetURL = new URL(this.href, document.baseURI);
         const currentURL = new URL(window.location.href);
         if (targetURL.origin !== currentURL.origin || targetURL.pathname !== currentURL.pathname || targetURL.search !== currentURL.search) return;
@@ -372,11 +372,11 @@
    * @throws {TypeError}
    */
   byCommon.toggleTheme = function (target, { theme, button, properties, stylesheet, stylesheets } = {}) {
-    const elements = $(target).toArray();
+    const elements = $(target);
     if (!elements.length) return null;
     const link = typeof stylesheet === "string" ? $(stylesheet)[0] : stylesheet;
     if ((stylesheet || stylesheets) && (!link || link.tagName !== "LINK")) throw new TypeError("Provide an existing stylesheet link.");
-    const href = link && typeof link.getAttribute === "function" ? link.getAttribute("href") || "" : "";
+    const href = $(link).attr("href") || "";
     // Match the mode just before the CSS extension and leave the query string or fragment intact when switching stylesheets.
     const themeSuffix = /\.(light|dark)\.css(?=[?#]|$)/i;
     if (link && !stylesheets && themeSuffix.test(href)) {
@@ -392,24 +392,19 @@
           return new URL(stylesheets[name], document.baseURI).href === link.href;
         })
       : null;
-    const next = theme ?? ((current || elements[0].getAttribute("data-bs-theme")) === "dark" ? "light" : "dark");
+    const next = theme ?? ((current || elements.attr("data-bs-theme")) === "dark" ? "light" : "dark");
     if (next !== "light" && next !== "dark") throw new TypeError("Theme must be light or dark.");
-    const buttons = $(button).toArray();
     const keys = new Set([...Object.keys(properties?.light || {}), ...Object.keys(properties?.dark || {})]);
-    for (const element of elements) {
-      element.setAttribute("data-bs-theme", next);
+    elements.attr("data-bs-theme", next).each(function () {
       for (const key of keys) {
         const value = properties?.[next]?.[key];
-        if (value == null) element.style.removeProperty(key);
-        else element.style.setProperty(key, value);
+        if (value == null) this.style.removeProperty(key);
+        else this.style.setProperty(key, value);
       }
-    }
-    if (link) link.setAttribute("href", stylesheets[next]);
-    for (const toggle of buttons) {
-      toggle.title = `Switch to ${next === "dark" ? "light" : "dark"} theme`;
-      toggle.setAttribute("aria-label", toggle.title);
-      toggle.setAttribute("aria-pressed", String(next === "dark"));
-    }
+    });
+    if (link) $(link).attr("href", stylesheets[next]);
+    const title = `Switch to ${next === "dark" ? "light" : "dark"} theme`;
+    $(button).attr({ title, "aria-label": title, "aria-pressed": String(next === "dark") });
     return next;
   };
 
@@ -468,15 +463,14 @@
     try {
       // Initialize Tooltip components
       const tooltipSelector = "[data-bs-toggle='tooltip']";
-      const tooltipElements = bootstrap.Tooltip && root ? [...root.querySelectorAll(tooltipSelector)] : [];
-      if (bootstrap.Tooltip && root && typeof root.matches === "function" && root.matches(tooltipSelector)) tooltipElements.unshift(root);
-      tooltipElements.forEach((tooltipEl) => {
+      const tooltips = bootstrap.Tooltip ? $(root).find(tooltipSelector).addBack(tooltipSelector) : $();
+      tooltips.each((_, tooltipEl) => {
         if (refreshTooltips) {
           // Bootstrap restores the old native title on disposal; keep the translated value.
-          const title = tooltipEl.getAttribute("title");
+          const title = $(tooltipEl).attr("title");
           const tooltip = bootstrap.Tooltip.getInstance(tooltipEl);
           if (tooltip && typeof tooltip.dispose === "function") tooltip.dispose();
-          if (title !== null) tooltipEl.setAttribute("title", title);
+          if (title !== undefined) $(tooltipEl).attr("title", title);
         }
         const tooltip = bootstrap.Tooltip.getInstance(tooltipEl) ?? new bootstrap.Tooltip(tooltipEl, { animation: false });
         $(tooltipEl)
