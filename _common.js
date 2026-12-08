@@ -86,6 +86,81 @@
     dark: { weight: 5, saturation: 25, lightness: 25 }
   };
 
+  // ===== SIDEBAR SUBMENUS =====
+  const flyoutButton = 'button[data-by-submenu="flyout"][aria-controls]';
+  let flyoutViewport;
+
+  function dismissSubmenu(panel) {
+    $(panel).data("dismissSubmenu", true).collapse("hide");
+  }
+
+  /** Position existing Bootstrap accordions beside their triggers on wide screens. */
+  byCommon.initSubmenus = function () {
+    const buttons = $(flyoutButton);
+    if (!buttons.length || !("showPopover" in HTMLElement.prototype) || !CSS.supports("position-area: right span-bottom")) return;
+    if (!flyoutViewport) {
+      flyoutViewport = window.matchMedia("(min-width: 48rem)");
+      $(flyoutViewport).on("change", byCommon.initSubmenus);
+      $(document)
+        .on("click keydown bySPA:before-unload", (event) => {
+          const keyboard = event.type === "keydown";
+          if (keyboard && (event.isDefaultPrevented() || (event.key !== "Escape" && event.key !== "ArrowLeft"))) return;
+          for (const button of $(flyoutButton + '[aria-expanded="true"]')
+            .get()
+            .reverse()) {
+            const panel = $(document.getElementById($(button).attr("aria-controls")));
+            if (!panel.is("[popover]") || panel.data("dismissSubmenu")) continue;
+            if (event.type === "click" && (button.contains(event.target) || (panel[0].contains(event.target) && !$(event.target).closest("a[href]").length))) continue;
+            dismissSubmenu(panel);
+            if (keyboard) {
+              event.preventDefault();
+              button.focus({ preventScroll: true });
+              break;
+            }
+          }
+        })
+        .on("hide.bs.collapse", (event) => {
+          $(event.target)
+            .find(".bywr-flyout.show, .bywr-flyout.collapsing")
+            .each((_, panel) => dismissSubmenu(panel));
+        });
+    }
+    buttons.each(function () {
+      const button = $(this);
+      const panel = $(document.getElementById(button.attr("aria-controls")));
+      if (!panel.length) return;
+      function position() {
+        if (flyoutViewport.matches) {
+          panel.attr("popover", "manual");
+          panel[0].showPopover({ source: button[0] });
+        } else panel.removeAttr("popover");
+      }
+      if (panel.is(".show, .collapsing") && button.is(":visible")) position();
+      if (panel.hasClass("bywr-flyout")) return;
+      button.addClass("bywr-flyout-trigger");
+      panel
+        .addClass("bywr-flyout")
+        .on("show.bs.collapse", (event) => {
+          if (event.target === panel[0]) position();
+        })
+        .on("shown.bs.collapse", (event) => {
+          // Bootstrap finishes an opening transition before it accepts a close request.
+          if (event.target === panel[0] && panel.data("dismissSubmenu")) panel.collapse("hide");
+        })
+        .on("hidden.bs.collapse", (event) => {
+          if (event.target === panel[0]) {
+            panel.removeAttr("popover").removeData("dismissSubmenu");
+          }
+        });
+      button.on("keydown", (event) => {
+        if (event.key !== "ArrowRight" || !flyoutViewport.matches) return;
+        event.preventDefault();
+        if (button.attr("aria-expanded") !== "true") button.trigger("click");
+        panel.find("a[href], button:enabled")[0]?.focus({ preventScroll: true });
+      });
+    });
+  };
+
   // ===== HELPERS =====
   /**
    * Initializes the <Sidebar /> component in #spa-nav.
@@ -699,6 +774,7 @@
       initCaptcha(options);
       if (typeof byCommon.initBootstrap === "function") byCommon.initBootstrap(options);
       initSidebar(options);
+      byCommon.initSubmenus();
       initCookieConsent(options);
       initParticles(options);
       if (typeof byCommon.initSelect2Keyboard === "function") byCommon.initSelect2Keyboard();

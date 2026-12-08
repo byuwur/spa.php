@@ -571,3 +571,61 @@ test("navigation waits for external and inline fragment scripts before announcin
   });
   assert.deepEqual(result, { order: ["external", "inline", "loaded"], content: "Loaded" });
 });
+
+test("nested sidebar flyouts keep their trigger, flip at the edge and use the same accordion on a phone", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 650 }, reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.route("https://submenu.test/*.css", (route) => {
+    const file = new URL(route.request().url()).pathname.slice(1);
+    return ["_common.css", "_fonts.css", "_transitions.css"].includes(file) ? route.fulfill({ path: path.join(__dirname, "..", file), contentType: "text/css" }) : route.abort();
+  });
+  await page.setContent(`<nav id="sidebar" style="position:absolute;top:100px;left:250px">
+    <button id="first" type="button" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#one" aria-controls="one" aria-expanded="false">First</button>
+    <div id="one" class="collapse" data-bs-parent="#sidebar"><button id="second" type="button" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#two" aria-controls="two" aria-expanded="false">Second</button>
+    <div id="two" class="collapse"><a href="#page">Page</a></div></div>
+    <button id="inline" data-bs-toggle="collapse" data-bs-target="#three">Inline</button>
+    <div id="three" class="collapse" data-bs-parent="#sidebar">Inline content</div></nav><button id="outside">Outside</button>`);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/bootstrap.min.css") });
+  await page.addStyleTag({ url: "https://submenu.test/_common.css" });
+  for (const file of ["js/jquery.min.js", "js/bootstrap.min.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
+  await page.evaluate(() => byCommon.initSubmenus());
+  const first = page.locator("#first"),
+    second = page.locator("#second");
+  await first.press("ArrowRight");
+  await second.press("ArrowRight");
+  await page.waitForFunction(() => document.querySelectorAll(":popover-open").length === 2 && document.activeElement.textContent === "Page");
+  await page.waitForFunction(() => {
+    return ["first", "second"].every((id) => {
+      const button = document.getElementById(id);
+      const trigger = button.getBoundingClientRect(),
+        panel = document.getElementById(button.getAttribute("aria-controls")).getBoundingClientRect();
+      return Math.abs(panel.left - trigger.right) < 2 && Math.abs(panel.top - trigger.top) < 2;
+    });
+  });
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await second.evaluate((el) => el === document.activeElement), true);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector(":popover-open"));
+  await page.locator("nav").evaluate((el) => {
+    el.style.left = "auto";
+    el.style.right = "0";
+  });
+  await first.click();
+  await page.waitForFunction(() => document.querySelector("#one").getBoundingClientRect().right <= document.querySelector("#first").getBoundingClientRect().left + 1);
+  await page.locator("#outside").click();
+  await page.waitForFunction(() => !document.querySelector(":popover-open"));
+  await page.setViewportSize({ width: 375, height: 650 });
+  assert.equal(await first.getAttribute("data-bs-toggle"), "collapse");
+  await first.click();
+  await page.locator("#one.show").waitFor();
+  await second.click();
+  await page.locator("#two.show").waitFor();
+  assert.equal(await page.locator(":popover-open").count(), 0);
+  await page.setViewportSize({ width: 1100, height: 650 });
+  await page.waitForFunction(() => document.querySelectorAll(".collapse.show:popover-open").length === 2);
+  await page.evaluate(() => bootstrap.Collapse.getOrCreateInstance("#three", { toggle: false }).show());
+  await page.locator("#three.collapse.show").waitFor();
+  await page.waitForFunction(() => !document.querySelector(".collapsing, :popover-open"));
+  assert.equal(await first.getAttribute("aria-expanded"), "false");
+  assert.equal(await second.getAttribute("aria-expanded"), "false");
+});

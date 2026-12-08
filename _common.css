@@ -1506,6 +1506,48 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   padding: 0.75rem !important;
 }
 /* ===== SIDEBAR ===== */
+/* A side-positioned accordion uses Bootstrap's normal height transition. */
+.bywr-sidebar.text-white {
+  --bywr-submenu-bg: var(--bs-dark, #212529);
+}
+.bywr-flyout:popover-open {
+  position: fixed;
+  inset: auto;
+  position-area: right span-bottom;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-inline flip-block,
+    right,
+    left;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+  min-width: min(13rem, 95vw);
+  max-width: min(24rem, 95vw);
+  max-height: 100dvh;
+  color: inherit;
+  background-color: var(--bywr-submenu-bg, var(--bs-body-bg, #fff)) !important;
+  border: 1px solid var(--bs-border-color, #777);
+  box-shadow: 0 0.25rem 0.75rem #0004;
+}
+.bywr-flyout.show:popover-open {
+  overflow: auto;
+}
+.bywr-flyout .inline-logo {
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+.bywr-accordion[data-bs-theme="dark"] .accordion-button::after {
+  filter: none;
+}
+@media (min-width: 48rem) {
+  .accordion-button.bywr-flyout-trigger::after {
+    transform: rotate(-90deg);
+  }
+}
+
 .bywr-sidebar {
   position: fixed;
   display: flex;
