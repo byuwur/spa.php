@@ -42,6 +42,8 @@ Distinguish essential complexity imposed by the problem from accidental complexi
 
 ## 2. Make abstractions earn their existence
 
+Preserve working logic wherever it already meets the requirement. When a behavior must change, make the smallest readable edit to the code responsible and leave unrelated control flow intact.
+
 Prefer improvements in this order:
 
 1. Delete unnecessary code.
@@ -181,6 +183,10 @@ For shared options in related components, keep equivalent names, defaults, valid
 
 ## 13. Fix invariants and test actual risks
 
+Before implementing a change, list the files you expect to edit and read each existing file in full at least once. Use that first pass to plan related edits and make them together. If another file becomes necessary, read it in full before editing it.
+
+After editing, verify the expected behavior through functional checks, relevant test files, or both, including affected workflow paths. Commit or publish only after the applicable checks pass on the changes being delivered.
+
 For a bug, identify the invariant that failed, reproduce the failure, check the nearest opposite or boundary case, and fix the owner of that invariant. Inspect adjacent transitions and equivalent entry paths before declaring the repair complete. Update the contract where clarification is needed.
 
 Reuse an existing regression test when it demonstrates the failure before the fix and the expected behavior after it. Extend existing coverage or add a focused regression test when a meaningful case remains uncovered and automation is practical.
@@ -200,6 +206,8 @@ Keep browser setup reproducible and bounded. Reuse installed or cached tools, or
 New implementations must include key comments immediately above non-obvious logic. Explain intent, invariants, ownership, cleanup, trust boundaries, compatibility, ordering constraints, and important edge cases where the code alone does not explain them.
 
 Avoid narrating obvious syntax, decorative verbosity, and comments that compensate for misleading names. A short explanation of why an unusual branch exists is more valuable than a paragraph describing each statement. Inaccurate comments are worse than absent ones. Keep wording plain and direct: `HTML element to measure.` is enough when no further detail is needed. Do not add generic filler or make simple behavior sound complicated.
+
+Reserve new PHP file headers for public entry points with business rules or integration constraints that need explanation. Omit boilerplate from redirects, directory guards, templates, and routine handlers whose paths and imports explain their purpose. Preserve existing license and attribution notices.
 
 Use single-line section headings at meaningful responsibility changes. Write `// ===== SECTION =====` in PHP, JavaScript and Go, `/* ===== SECTION ===== */` in CSS, and the equivalent native comment in other languages. Use uppercase, descriptive titles and align the order in sibling implementations. Keep `// === PHP ===` immediately after PHP bootstrap imports when application code follows. Use `//` for other single-line JavaScript comments. Retain necessary multiline file/license/documentation blocks and tool directives. The `/* HTML */` annotation is an explicit exception: place it directly before a complete literal as described in [Embedded HTML](#embedded-html).
 
@@ -360,6 +368,8 @@ Published landing pages need valid static titles, descriptions, canonical URLs, 
 ## 22. Versions and release references
 
 Keep one documented version authority in the owning source or project metadata. When an upgrade is requested, update that authority and its date comment where applicable; standalone JavaScript libraries that expose `VERSION` use that source value. Check every applicable reference: runtime attribution, versioned imports, companion integrations, documentation, examples, CI refs, and test expectations. Preserve deliberate `@latest` examples and explicitly held dependency pins. Do not change other libraries' versions unless they are part of the requested scope.
+
+Publish a package only after the required checks and build pass both on the release tag and in the release branch’s push workflow for the same commit. When the branch and tag are pushed together, wait for the branch result. A missing result, an unsuccessful run, or an unverifiable result must block publication. Apply the same checks to manual retries and verify that the published GitHub release belongs to the tagged commit before retrying npm.
 
 During coordinated release preparation, use sibling source files for local development and validation when available. Before committing a consumer, verify that its pinned Git refs and package versions resolve from a clean checkout. Keep the last compatible published version until its replacement is available. Check the import paths against the release layout.
 
