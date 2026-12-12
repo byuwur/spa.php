@@ -1,12 +1,13 @@
 /*
  * File: __tests__/browser.test.js
  * Desc: Checks browser interactions for spa.php.
- * Deps: node:test, node:assert/strict, node:path, node:child_process, playwright, ./parity-source, jQuery, bySPA, byCommon, Bootstrap.
+ * Deps: node:test, node:assert/strict, node:fs, node:path, node:child_process, playwright, ./parity-source, jQuery, bySPA, byCommon, Bootstrap, Pickr, Select2, byFont.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium, firefox, webkit } = require("playwright");
@@ -611,6 +612,51 @@ async function loadCommonStyles(page) {
   await page.addStyleTag({ url: "https://submenu.test/_common.css" });
   await waitForTransitions(page);
 }
+
+async function loadKit(t) {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  for (const file of ["shards.css", "select2.min.css", "pickr.min.css"]) await page.addStyleTag({ path: path.join(__dirname, "../css", file) });
+  await loadCommonStyles(page);
+  for (const file of ["jquery", "popper", "bootstrap", "select2.full", "pickr", "dropzone", "swiper"]) {
+    await page.addScriptTag({ path: path.join(__dirname, "../js", file + ".min.js") });
+  }
+  for (const file of ["_fonts.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
+  await page.evaluate((kit) => {
+    window.byStorage = { getItem: () => null };
+    window.bySPA = { HOME_PATH: "" };
+    $(document.body).html(kit);
+    byFont.init();
+  }, fs.readFileSync(path.join(__dirname, "../demo/kit.html"), "utf8"));
+
+  await page.locator("#kit-fields + details").waitFor();
+  return page;
+}
+
+test("UI kit label sizes keep the field gap and update only the labels in the example", async (t) => {
+  const page = await loadKit(t);
+  const code = page.locator("#kit-fields + details textarea");
+  const initial = await code.inputValue();
+  await page.locator("#bootstrap-username").fill("Private input");
+
+  for (const [modifier, size] of [["form-label-sm", 0.625], ["form-label-lg", 0.875], ["", 0.75]]) {
+    await page.locator("#kit-label-size").selectOption(modifier);
+    await waitForTransitions(page);
+    const dimensions = await page.locator("#kit-fields label").evaluateAll((labels) => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const gap = labels[0].control.getBoundingClientRect().top - labels[0].getBoundingClientRect().bottom;
+      const sizes = labels.map((label) => {
+        const style = getComputedStyle(label);
+        const scale = style.transform === "none" ? 1 : new DOMMatrixReadOnly(style.transform).a;
+        return parseFloat(style.fontSize) * scale / rem;
+      });
+      return { gap: gap / rem, sizes };
+    });
+    assert.deepEqual(dimensions, { gap: 0.25, sizes: [size, size, size, size, 1, size] });
+    const classes = modifier ? "form-label " + modifier : "form-label";
+    assert.equal(await code.inputValue(), initial.replaceAll('class="form-label"', 'class="' + classes + '"'));
+  }
+});
 
 test("field variants keep optional, prefilled and invalid values clear of their labels", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });

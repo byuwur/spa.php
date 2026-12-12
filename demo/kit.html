@@ -255,21 +255,97 @@
     <section id="kit-forms" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-forms-title">
       <span class="small text-uppercase fw-bold text-body-secondary">06</span>
       <h2 id="kit-forms-title" class="h3 mt-2 mb-3">Form controls</h2>
-      <p class="text-body-secondary mb-4">Everyday inputs and their states. Try the controls; nothing is submitted.</p>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 me-5">
+        <p class="text-body-secondary mb-0">Choose a class or attribute on the field wrapper. Set <code>--field-accent</code> to change the focus color.</p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <label class="form-label mb-0" for="kit-label-size">Label size</label>
+          <select class="form-select form-select-sm w-auto" id="kit-label-size">
+            <option value="form-label-sm">Small · .form-label-sm</option>
+            <option value="" selected>Default · .form-label</option>
+            <option value="form-label-lg">Large · .form-label-lg</option>
+          </select>
+        </div>
+      </div>
+      <div id="kit-fields" class="row g-3">
+        <div class="col-12 col-lg-4">
+          <div class="p-3 bg-body border h-100">
+            <h3 class="h6 mb-2">Bootstrap</h3>
+            <p class="small"><code>.field-bootstrap</code><br /><code>data-field="bootstrap"</code></p>
+            <div class="field-bootstrap">
+              <label for="bootstrap-username" class="form-label">Username</label>
+              <input id="bootstrap-username" class="form-control" placeholder=" " autocomplete="off" />
+            </div>
+            <div data-field="bootstrap" class="mt-3">
+              <label for="bootstrap-email" class="form-label">Email address</label>
+              <input id="bootstrap-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="p-3 bg-body border h-100">
+            <h3 class="h6 mb-2">Shards</h3>
+            <p class="small"><code>.field-shards</code><br /><code>data-field="shards"</code></p>
+            <div class="field-shards">
+              <label for="shards-username" class="form-label">Username</label>
+              <input id="shards-username" class="form-control" placeholder=" " autocomplete="off" />
+            </div>
+            <div data-field="shards" class="mt-3">
+              <label for="shards-email" class="form-label">Email address</label>
+              <input id="shards-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="p-3 bg-body border h-100">
+            <h3 class="h6 mb-2">Material</h3>
+            <p class="small"><code>.field-material</code><br /><code>data-field="material"</code></p>
+            <div class="field-material">
+              <label for="material-username" class="form-label">Username</label>
+              <input id="material-username" class="form-control" placeholder=" " autocomplete="off" />
+            </div>
+            <div data-field="material" class="mt-3">
+              <label for="material-email" class="form-label">Email address</label>
+              <input id="material-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="form-text mb-4">For Material fields, use <code>placeholder=" "</code>. Focus an empty field, type, then leave it to see the label stay above the value.</p>
       <div class="row g-3">
         <div class="col-lg-6">
-          <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">The essentials</h3>
-            <label for="kit-name" class="form-label">Name</label><input id="kit-name" class="form-control mb-3" placeholder="Alex Morgan" autocomplete="off" />
-            <label for="kit-email" class="form-label">Email address</label>
-            <div class="input-group mb-3"><span class="input-group-text">@</span><input id="kit-email" type="email" class="form-control" placeholder="alex@example.com" autocomplete="off" /></div>
-            <label for="kit-select" class="form-label">Choose a category</label
-            ><select id="kit-select" class="form-select mb-3">
-              <option>Design</option>
-              <option>Development</option>
-              <option>Photography</option>
-            </select>
-            <label for="kit-message" class="form-label">Message</label><textarea id="kit-message" class="form-control" rows="3" placeholder="A little room for your thoughts..."></textarea>
+          <div class="p-3 p-md-4 bg-body border rounded mb-3">
+            <h3 class="h6 mb-3">Form validation</h3>
+            <p class="small text-body-secondary">Try an empty form or an invalid email. This example runs locally.</p>
+            <form id="kit-form" novalidate>
+              <div class="mb-3" data-field="material">
+                <label for="kit-name" class="form-label">Name (required)</label>
+                <input id="kit-name" name="name" class="form-control" placeholder=" " autocomplete="name" required pattern=".*\S.*" aria-describedby="kit-name-error" />
+                <div id="kit-name-error" class="invalid-feedback">Enter your name.</div>
+              </div>
+              <label for="kit-email" class="form-label">Email address (required)</label>
+              <div class="input-group has-validation mb-3">
+                <span class="input-group-text" aria-hidden="true">@</span>
+                <input id="kit-email" name="email" type="email" class="form-control" placeholder="alex@example.com" autocomplete="email" required aria-describedby="kit-email-error" />
+                <div id="kit-email-error" class="invalid-feedback">Enter an email address like alex@example.com.</div>
+              </div>
+              <div class="field-shards mb-3">
+                <label for="kit-select" class="form-label">Category</label>
+                <select id="kit-select" name="category" class="form-select">
+                  <option>Design</option>
+                  <option>Development</option>
+                  <option>Photography</option>
+                </select>
+              </div>
+              <div class="field-material mb-3" style="--field-accent: var(--secondary-foreground)">
+                <label for="kit-message" class="form-label">Message (optional)</label>
+                <textarea id="kit-message" name="message" class="form-control" rows="3" placeholder=" "></textarea>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Check form</button>
+                <button type="reset" class="btn btn-outline-secondary">Reset</button>
+              </div>
+              <p role="status" class="small mt-2 mb-0"></p>
+            </form>
           </div>
         </div>
         <div class="col-lg-6">
@@ -756,6 +832,39 @@
     }
 
     example("#kit-grid");
+    const updateFieldsCode = example("#kit-fields");
+    // Apply the size to a clean copy so live field values and styles stay out of the snippet.
+    const fieldSample = $("#kit-fields").clone();
+    const labels = $("#kit-fields").add(fieldSample).find(".form-label");
+    $("#kit-label-size").on("change", function () {
+      labels.removeClass("form-label-sm form-label-lg").addClass(this.value);
+      updateFieldsCode(fieldSample);
+    });
+    example("#kit-form", function () {
+      const form = $("#kit-form");
+      const status = form.find("[role=status]");
+      function validate(field) {
+        const invalid = !field.validity.valid;
+        $(field)
+          .toggleClass("is-invalid", invalid)
+          .attr("aria-invalid", invalid ? "true" : null);
+      }
+      form.on("submit", (event) => {
+        event.preventDefault();
+        form.find("[required]").each((_, field) => validate(field));
+        const first = form.find(".is-invalid")[0];
+        status.text(first ? "Check the highlighted fields." : "Form is valid. Nothing was sent.");
+        first?.focus();
+      });
+      form.on("input", (event) => {
+        status.empty();
+        if (event.target.classList.contains("is-invalid")) validate(event.target);
+      });
+      form.on("reset", () => {
+        form.find(".is-invalid").removeClass("is-invalid").removeAttr("aria-invalid");
+        status.empty();
+      });
+    });
     example("#kit-projects", function () {
       const projects = $("#kit-projects");
       const search = projects.find("input");
