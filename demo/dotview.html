@@ -3,7 +3,16 @@
     <header class="gallery-header">
       <div class="masthead">
         <h1>dotview</h1>
-        <span class="framework">Vanilla JS</span>
+        <span class="framework">Vanilla JS</span
+        ><button type="button" class="theme-toggle" title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
+          </svg>
+        </button>
       </div>
       <nav class="library-links" aria-label="Libraries">
         <a href="#md.view">MD.view</a> <a href="#md.edit">MD.edit</a> <a href="#code.view">CODE.view</a> <a href="#json.view">JSON.view</a> <a href="#csv.view">CSV.view</a> <a href="#diff.view">DIFF.view</a> <a href="#log.view">LOG.view</a>
@@ -17,7 +26,11 @@
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/md.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>MD.view</h2>
-        <p><a href="https://md.byuwur.co/">@byuwur/md.view</a> · <a href="https://github.com/byuwur/md.view">github.com/byuwur/md.view</a></p>
+        <p>
+          <a href="https://md.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/md.view">@byuwur/md.view</a>
+          <a href="https://github.com/byuwur/md.view">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="md.view-source-error">
@@ -36,17 +49,38 @@ Field notes from the **autumn transect**.
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "dialect": "gfm",
+  "baseURL": "",
   "withLinks": true,
   "withImages": true,
   "withTables": true,
   "withTasks": true,
+  "withStrikethrough": true,
   "codeHighlighting": true,
-  "breaks": false
+  "showCodeLanguage": true,
+  "codeLineNumbers": false,
+  "codeStatusBar": false,
+  "breaks": false,
+  "linkTarget": "_blank",
+  "headingIdPrefix": ""
 }</textarea
         >
       </label>
@@ -57,7 +91,11 @@ Field notes from the **autumn transect**.
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/md.edit@latest/+esm" async></script>
       <div class="library-title">
         <h2>MD.edit</h2>
-        <p><a href="https://mdedit.byuwur.co/">@byuwur/md.edit</a> · <a href="https://github.com/byuwur/md.edit">github.com/byuwur/md.edit</a></p>
+        <p>
+          <a href="https://mdedit.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/md.edit">@byuwur/md.edit</a>
+          <a href="https://github.com/byuwur/md.edit">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="md.edit-source-error">
@@ -75,17 +113,50 @@ Edit this entry here or in the Markdown editor.
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
+  "animations": true,
+  "appearAnimation": false,
   "syntax": "source",
+  "dialect": "gfm",
+  "showCodeLanguage": true,
   "language": "auto",
+  "translations": {},
+  "label": null,
+  "placeholder": null,
+  "toolbarToggle": true,
+  "syntaxSelect": true,
+  "previewToggle": true,
+  "paletteSelect": true,
+  "controlsCompact": false,
   "statusBar": false,
   "shortcuts": true,
   "historyLimit": 200,
-  "codeHighlighting": true
+  "codeHighlighting": true,
+  "tools": [
+    "heading",
+    "undo",
+    "redo",
+    "bold",
+    "italic",
+    "strikethrough",
+    "inlineCode",
+    "bulletList",
+    "orderedList",
+    "checklist",
+    "link",
+    "image",
+    "table",
+    "codeBlock",
+    "blockquote",
+    "details",
+    "horizontalRule"
+  ]
 }</textarea
         >
       </label>
@@ -97,7 +168,11 @@ Edit this entry here or in the Markdown editor.
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/code.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>CODE.view</h2>
-        <p><a href="https://code.byuwur.co/">@byuwur/code.view</a> · <a href="https://github.com/byuwur/code.view">github.com/byuwur/code.view</a></p>
+        <p>
+          <a href="https://code.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/code.view">@byuwur/code.view</a>
+          <a href="https://github.com/byuwur/code.view">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="code.view-source-error">
@@ -115,15 +190,30 @@ const temperature = average([12.4, 17.8]);</textarea
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "displayContainer": true,
+  "statusBar": true,
   "language": "javascript",
+  "languageSelect": false,
   "lineNumbers": true,
   "wordWrap": true,
-  "languageSelect": false,
   "wrapControl": false
 }</textarea
         >
@@ -136,7 +226,11 @@ const temperature = average([12.4, 17.8]);</textarea
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/json.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>JSON.view</h2>
-        <p><a href="https://json.byuwur.co/">@byuwur/json.view</a> · <a href="https://github.com/byuwur/json.view">github.com/byuwur/json.view</a></p>
+        <p>
+          <a href="https://json.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/json.view">@byuwur/json.view</a>
+          <a href="https://github.com/byuwur/json.view">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="json.view-source-error">
@@ -169,18 +263,35 @@ const temperature = average([12.4, 17.8]);</textarea
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
-  "collapsed": false,
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "displayContainer": true,
+  "statusBar": true,
+  "forceMonospace": false,
+  "withLinks": true,
   "collapsible": true,
+  "collapsed": false,
   "rootCollapsible": true,
   "withQuotes": true,
-  "withLinks": true,
-  "forceMonospace": false,
-  "statusBar": true
+  "chunkSize": 1000,
+  "chunkLatency": 25,
+  "bigNumbers": false
 }</textarea
         >
       </label>
@@ -192,7 +303,11 @@ const temperature = average([12.4, 17.8]);</textarea
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/csv.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>CSV.view</h2>
-        <p><a href="https://csv.byuwur.co/">@byuwur/csv.view</a> · <a href="https://github.com/byuwur/csv.view">github.com/byuwur/csv.view</a></p>
+        <p>
+          <a href="https://csv.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/csv.view">@byuwur/csv.view</a>
+          <a href="https://github.com/byuwur/csv.view">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="csv.view-source-error">
@@ -208,16 +323,35 @@ Lake Basin,980,18.6</textarea
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "displayContainer": true,
+  "statusBar": true,
   "delimiter": ",",
   "headers": true,
   "skipEmptyLines": true,
   "sorting": true,
   "search": false,
+  "columnFilters": false,
+  "visibleColumns": null,
+  "columnsButton": false,
+  "copyCells": false,
   "pagination": true,
   "pageSize": 50
 }</textarea
@@ -231,7 +365,11 @@ Lake Basin,980,18.6</textarea
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/diff.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>DIFF.view</h2>
-        <p><a href="https://diff.byuwur.co/">@byuwur/diff.view</a> · <a href="https://github.com/byuwur/diff.view">github.com/byuwur/diff.view</a></p>
+        <p>
+          <a href="https://diff.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/diff.view">@byuwur/diff.view</a>
+          <a href="https://github.com/byuwur/diff.view">GitHub</a>
+        </p>
       </div>
       <label
         >Before<textarea name="before" spellcheck="false" aria-describedby="diff.view-source-error">
@@ -252,17 +390,36 @@ status: verified</textarea
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "displayContainer": true,
+  "statusBar": true,
   "view": "split",
+  "viewSelect": false,
   "oldLabel": "Before",
   "newLabel": "After",
   "lineNumbers": true,
   "highlightCharacters": true,
-  "ignoreWhitespace": "none"
+  "highlightWords": false,
+  "ignoreWhitespace": "none",
+  "loadMore": true,
+  "batchSize": 500
 }</textarea
         >
       </label>
@@ -274,7 +431,11 @@ status: verified</textarea
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/log.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>LOG.view</h2>
-        <p><a href="https://log.byuwur.co/">@byuwur/log.view</a> · <a href="https://github.com/byuwur/log.view">github.com/byuwur/log.view</a></p>
+        <p>
+          <a href="https://log.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/log.view">@byuwur/log.view</a>
+          <a href="https://github.com/byuwur/log.view">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="log.view-source-error">
@@ -289,16 +450,35 @@ status: verified</textarea
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "displayContainer": true,
+  "statusBar": true,
   "layout": "inline",
   "details": true,
   "search": false,
   "levelFilter": false,
   "autoScroll": false,
+  "autoScrollControl": false,
+  "copyEntries": false,
+  "loadMore": true,
+  "batchSize": 200,
   "maxEntries": 10000
 }</textarea
         >
@@ -311,7 +491,11 @@ status: verified</textarea
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/xml.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>XML.view</h2>
-        <p><a href="https://xml.byuwur.co/">@byuwur/xml.view</a> · <a href="https://github.com/byuwur/xml.view">github.com/byuwur/xml.view</a></p>
+        <p>
+          <a href="https://xml.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/xml.view">@byuwur/xml.view</a>
+          <a href="https://github.com/byuwur/xml.view">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="xml.view-source-error">
@@ -327,16 +511,33 @@ status: verified</textarea
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
-  "collapsed": false,
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "displayContainer": true,
+  "statusBar": true,
   "collapsible": true,
+  "collapsed": false,
   "showWhitespace": false,
   "expandCollapse": false,
-  "search": false
+  "search": false,
+  "copyNodes": false,
+  "copyValues": false
 }</textarea
         >
       </label>
@@ -348,7 +549,11 @@ status: verified</textarea
       <script type="module" src="https://cdn.jsdelivr.net/npm/@byuwur/yaml.view@latest/+esm" async></script>
       <div class="library-title">
         <h2>YAML.view</h2>
-        <p><a href="https://yaml.byuwur.co/">@byuwur/yaml.view</a> · <a href="https://github.com/byuwur/yaml.view">github.com/byuwur/yaml.view</a></p>
+        <p>
+          <a href="https://yaml.byuwur.co/">Playground</a>
+          <a href="https://www.npmjs.com/package/@byuwur/yaml.view">@byuwur/yaml.view</a>
+          <a href="https://github.com/byuwur/yaml.view">GitHub</a>
+        </p>
       </div>
       <label
         >Input<textarea name="source" spellcheck="false" aria-describedby="yaml.view-source-error">
@@ -366,16 +571,31 @@ stations:
   "theme": "light",
   "palette": "github",
   "fontSize": null,
+  "fontFamily": null,
+  "lineHeight": null,
+  "controlsFont": null,
+  "backgroundColor": null,
+  "containerBackgroundColor": null,
+  "textColor": null,
+  "customThemeCSS": null,
+  "sourceType": "text",
   "toolbar": true,
   "credits": true,
   "themeToggle": true,
   "fontSizeControls": true,
-  "sourceType": "text",
-  "collapsed": false,
+  "animations": true,
+  "appearAnimation": false,
+  "copyButton": true,
+  "controlsCompact": true,
+  "controlsSize": "regular",
+  "controlsPosition": "top",
+  "displayContainer": true,
+  "statusBar": true,
   "collapsible": true,
-  "copyValues": false,
+  "collapsed": false,
   "expandCollapse": false,
-  "search": false
+  "search": false,
+  "copyValues": false
 }</textarea
         >
       </label>
@@ -419,126 +639,146 @@ stations:
         box-sizing: border-box;
       }
       :scope {
-        --gallery-paper: #f5f5f0;
         margin: 0;
-        background: var(--gallery-paper);
-        color: #172923;
-        font-family: "DM Sans", system-ui, sans-serif;
+        color: var(--bs-body-color, #111);
+        background: var(--bs-tertiary-bg, #eee);
+        font-family: var(--bs-body-font-family, system-ui, sans-serif);
       }
       .desk {
-        max-width: 1440px;
+        max-width: 90rem;
         margin: auto;
-        padding: 0 clamp(16px, 3.2vw, 58px) 52px;
+        padding: 0 clamp(1rem, 3.2vw, 3rem) 2rem;
       }
       .gallery-header {
         position: sticky;
         top: 0;
         z-index: 1;
-        background: var(--gallery-paper);
-      }
-      .masthead,
-      .library-links {
-        border-bottom: 1px solid #bbc7bf;
+        background: var(--bs-tertiary-bg, #eee);
+        border-top: 0.25rem solid var(--primary-color, #600);
+        border-bottom: 0.0625rem solid var(--bs-border-color, #ccc);
       }
       .masthead {
-        height: 65px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0 0.25rem;
       }
       .masthead h1 {
-        margin: 0;
-        font-size: 28px;
-        font-weight: 750;
-        letter-spacing: -0.065em;
-      }
-      .framework,
-      .library-links {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        margin: 0 auto 0 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: normal;
       }
       .framework {
-        font-size: clamp(17px, 1.65vw, 22px);
-        color: #285340;
+        color: var(--bs-secondary-color, #555);
+        font:
+          0.875rem ui-monospace,
+          monospace;
       }
       .library-links {
         display: flex;
-        flex-wrap: wrap;
-        gap: 8px 16px;
-        padding: 14px 0;
+        gap: 1rem;
+        overflow-x: auto;
+        scrollbar-width: thin;
       }
       .library-links a {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        color: #305a48;
-        font-size: 13px;
-        text-decoration: underline;
-        text-decoration-color: #a4b2a8;
-        text-underline-offset: 3px;
+        flex: none;
+        gap: 0.5rem;
+        padding: 0.625rem 0;
+        border-bottom: 0.1875rem solid transparent;
+        color: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
       }
-      .library-links a:hover {
-        text-decoration-color: currentColor;
+      .library-links a:is(:hover, :focus-visible) {
+        border-color: var(--primary-foreground, #600);
       }
-      @media (max-width: 760px) {
-        .library-links {
-          gap: 10px 18px;
+      .library-links a:focus-visible {
+        outline: 0.125rem solid currentColor;
+        outline-offset: -0.125rem;
+      }
+      @media (max-width: 36rem) {
+        :scope.app-container :is(.masthead, .library-links) {
+          margin-inline-end: 2.5rem;
+        }
+        .masthead {
+          gap: 0.375rem;
+          padding-top: 0.5rem;
+        }
+        .masthead h1 {
+          font-size: 1.375rem;
         }
       }
     }
     @scope (#dotview .library) {
-      /* Shared layout for each gallery demo, including a section copied on its own. */
+      /* Shared layout for the gallery and individually copied demos. */
       :scope {
+        --panel-edge: var(--bs-border-color, #ccc);
+        --panel-bg: var(--bs-body-bg, #fff);
+        --panel-bar: var(--bs-tertiary-bg, #eee);
+        --panel-accent: var(--primary-foreground, #600);
         box-sizing: border-box;
-        font-family: "DM Sans", system-ui, sans-serif;
-        color: #172923;
+        isolation: isolate;
+        scroll-margin-top: var(--gallery-header-height, 0rem);
+        min-height: calc(100dvh - var(--gallery-header-height, 0rem));
+        display: grid;
+        grid-template-columns: minmax(17rem, 4fr) minmax(0, 7fr);
+        grid-template-rows: auto repeat(2, minmax(15rem, 1fr));
+        gap: 1rem;
+        border-bottom: 0.0625rem solid var(--panel-edge);
+        padding: 1.5rem 0 2rem;
+        color: var(--bs-body-color, #111);
+        font-family: var(--bs-body-font-family, system-ui, sans-serif);
       }
       :scope *,
       :scope *::before,
       :scope *::after {
         box-sizing: border-box;
       }
-      .library-title p,
-      .fields label {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-      }
-      :scope {
-        --panel-height: clamp(260px, 33vh, 370px);
-        scroll-margin-top: var(--gallery-header-height, 0px);
-        isolation: isolate;
-        display: grid;
-        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-        grid-template-rows: auto repeat(2, var(--panel-height));
-        gap: 14px 20px;
-        border-bottom: 1px solid #bbc7bf;
-        padding: clamp(32px, 5vw, 66px) 0;
-      }
       .controls {
         display: contents;
       }
       .library-title {
         grid-column: 1 / -1;
-        margin-bottom: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.5rem 1rem;
       }
       .library-title h2 {
-        margin: 0;
-        font-size: clamp(38px, 4.6vw, 62px);
-        line-height: 1.08;
-        font-weight: 670;
-        letter-spacing: -0.065em;
+        margin: 0 auto 0 0;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        line-height: 1.25;
+        font-weight: 700;
+        letter-spacing: normal;
       }
       .library-title p {
-        margin: 6px 0 0;
-        color: #496456;
-        font-size: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        margin: 0;
+        font-size: 0.875rem;
+      }
+      .library-title a {
+        color: var(--panel-accent);
+        text-underline-offset: 0.1875rem;
+      }
+      .library-title a:hover {
+        text-decoration: underline;
       }
       .card {
-        min-width: 0;
-        min-height: 0;
         display: flex;
         flex-direction: column;
-        background: white;
-        border: 1px solid #c2cfc5;
-        border-radius: 7px;
+        contain: size;
+        min-width: 0;
+        min-height: 0;
+        background: var(--panel-bg);
+        border: 0.0625rem solid var(--panel-edge);
+        border-radius: 0;
+        box-shadow: none;
       }
       .source {
         grid-column: 1;
@@ -553,50 +793,50 @@ stations:
         grid-row: 2 / 4;
       }
       .panel-head {
-        padding: 11px 18px;
-        min-height: 52px;
         display: flex;
-        flex: none;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        border-bottom: 1px solid #d6e0d8;
+        gap: 0.5rem;
+        flex: none;
+        min-height: 3rem;
+        padding: 0.5rem 0.75rem;
+        border-bottom: 0.0625rem solid var(--panel-edge);
       }
       .panel-head h3 {
         margin: 0;
-        font-size: 16px;
-        font-weight: 650;
+        font-size: 1rem;
+        font-weight: 600;
       }
       .panel-head button {
-        border: 1px solid #a7b8ac;
-        border-radius: 4px;
-        background: #fff;
-        color: #172923;
-        padding: 6px 9px;
-        font:
-          12px system-ui,
-          sans-serif;
+        padding: 0.25rem 0.5rem;
+        color: var(--panel-accent);
+        background: transparent;
+        border: 0.0625rem solid currentColor;
+        border-radius: 0;
+        font: inherit;
+        font-size: 0.875rem;
         cursor: pointer;
       }
       .panel-head button:hover {
-        background: #edf5ef;
+        background: var(--primary-color, #600);
+        border-color: var(--primary-color, #600);
+        color: #fff;
       }
       .fields {
         display: flex;
         flex-direction: column;
         flex: 1;
         min-height: 0;
-        gap: 9px;
-        padding: 14px 16px 16px;
+        gap: 0.5rem;
+        padding: 0.75rem;
       }
       .fields label {
         display: flex;
         flex: 1;
         min-height: 0;
         flex-direction: column;
-        gap: 6px;
-        font-size: 12px;
-        color: #41584d;
+        gap: 0.25rem;
+        font-size: 0.875rem;
       }
       .fields textarea {
         flex: 1;
@@ -604,31 +844,32 @@ stations:
         min-height: 0;
         overflow: auto;
         resize: none;
-        padding: 10px;
-        color: #254f3e;
-        background: #f8faf7;
-        border: 1px solid #d6e0d8;
-        border-radius: 3px;
+        padding: 0.5rem;
+        background: var(--panel-bar);
+        color: inherit;
+        border: 0.0625rem solid var(--bs-secondary-color, #777);
+        border-radius: 0;
         font:
-          13px/1.55 "IBM Plex Mono",
-          ui-monospace,
+          0.875rem/1.5 ui-monospace,
           monospace;
         tab-size: 2;
       }
       .fields textarea[aria-invalid="true"] {
-        border-color: #a74739;
+        border-color: var(--bs-danger-text-emphasis, #900);
       }
-      :scope :is(button, a, textarea):focus-visible {
-        outline: 2px solid #218560;
-        outline-offset: 2px;
+      .library-title a:focus-visible,
+      .panel-head button:focus-visible,
+      .fields textarea:focus-visible {
+        outline: 0.125rem solid var(--panel-accent);
+        outline-offset: 0.125rem;
       }
       .error {
         flex: none;
-        margin: 0 16px 12px;
+        margin: 0 0.75rem 0.5rem;
         max-height: 3.5em;
         overflow: auto;
-        color: #91392a;
-        font-size: 13px;
+        color: var(--bs-danger-text-emphasis, #900);
+        font-size: 0.875rem;
       }
       .error:empty {
         display: none;
@@ -636,13 +877,15 @@ stations:
       .output {
         min-height: 0;
         flex: 1;
-        padding: 16px;
+        padding: 0.75rem;
         overflow: auto;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 60rem) {
         :scope {
           grid-template-columns: minmax(0, 1fr);
-          grid-template-rows: auto 220px 200px 380px;
+          grid-template-rows: auto 16rem 14rem minmax(24rem, 1fr);
+          gap: 0.75rem;
+          padding: 1rem 0 1.5rem;
         }
         .preview {
           grid-column: 1;
@@ -653,13 +896,67 @@ stations:
   </style>
   <script>
     (() => {
+      function readSettings(section, text) {
+        const settings = JSON.parse(text);
+        if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new Error("Enter a JSON object of library options.");
+
+        const { fontFamily, lineHeight, controlsFont, backgroundColor, containerBackgroundColor, textColor, customThemeCSS, ...options } = settings;
+        const preview = section.querySelector(".preview");
+        preview.querySelector("style[data-appearance]")?.remove();
+        if (!fontFamily && !lineHeight && !controlsFont && !backgroundColor && !containerBackgroundColor && !textColor && !customThemeCSS) return options;
+
+        const name = section.id.split(".")[0];
+        const viewer = section.id === "md.edit" ? ".byMDeditor" : ".by" + name.toUpperCase() + "document";
+        const scope = "#" + CSS.escape(section.id) + " .output " + viewer;
+        const style = document.createElement("style");
+        style.dataset.appearance = "";
+        preview.append(style);
+        function addRule(selector) {
+          const index = style.sheet.insertRule(selector + " {}");
+          return style.sheet.cssRules[index].style;
+        }
+        const base = addRule(scope);
+        if (fontFamily && CSS.supports("font-family", fontFamily)) {
+          base.fontFamily = fontFamily;
+          base.setProperty("--by-view-content-font", fontFamily);
+        }
+        if (Number.isFinite(lineHeight) && lineHeight > 0) {
+          base.lineHeight = lineHeight;
+          base.setProperty("--by-view-line-height", lineHeight);
+        }
+        if (controlsFont && CSS.supports("font-family", controlsFont)) base.setProperty("--by-view-controls-font", controlsFont);
+
+        // Only copy color tokens from the playground's exported palette. Never install user selectors.
+        function color(target, property, value) {
+          if (typeof value === "string" && CSS.supports("color", value) && !/var\(|\\/i.test(value)) target.setProperty(property, value);
+        }
+        if (options.palette === "custom" && customThemeCSS) {
+          const palette = new CSSStyleSheet();
+          palette.replaceSync(customThemeCSS);
+          for (const mode of ["light", "dark"]) {
+            const suffix = "." + mode + '[data-theme="custom"]';
+            const rule = Array.from(palette.cssRules).find((rule) => rule.selectorText === viewer + suffix);
+            if (!rule) continue;
+            const target = addRule(scope + suffix);
+            for (const key of rule.style) {
+              if (key.startsWith("--by-")) color(target, key, rule.style.getPropertyValue(key));
+            }
+          }
+        }
+        color(base, "--by-view-document-bg", backgroundColor);
+        color(base, "--by-view-container-bg", containerBackgroundColor);
+        const ink = name === "md" ? "--by-md-text" : name === "json" ? "--by-json-text" : "--by-view-text";
+        color(base, ink, textColor);
+        return options;
+      }
+
       function mountDemo(section, createInstance, readSource) {
         const source = section.querySelector('[name="source"]');
         const before = section.querySelector('[name="before"]');
         const settings = section.querySelector('[name="settings"]');
         const status = section.querySelector(".preview .error");
         let value = readSource(source, before);
-        let options = JSON.parse(settings.value);
+        let options = readSettings(section, settings.value);
         const view = createInstance(section.querySelector(".output"), value, options, (text) => {
           value = source.value = text;
         });
@@ -680,9 +977,7 @@ stations:
           const error = field.closest(".card").querySelector(".error");
           try {
             if (field === settings) {
-              const next = JSON.parse(settings.value);
-              if (!next || typeof next !== "object" || Array.isArray(next)) throw new Error("Enter a JSON object of library options.");
-              options = next;
+              options = readSettings(section, settings.value);
             } else {
               value = readSource(source, before);
             }
@@ -726,6 +1021,10 @@ stations:
         observer.observe(header);
 
         if (root.classList.contains("app-container")) {
+          const button = header.querySelector(".theme-toggle");
+          byCommon.toggleTheme(root, { theme: byStorage.getItem("DEMO_THEME") === "dark" ? "dark" : "light", button });
+          button.onclick = () => byStorage.setItem("DEMO_THEME", byCommon.toggleTheme(root, { button }));
+
           // A section jump must keep the hash route intact in SPA.js.
           for (const link of header.querySelectorAll("a")) {
             link.addEventListener("click", (event) => {
