@@ -662,14 +662,14 @@
               <div class="card-body">
                 <h2 id="demo-pickr-title" class="h4">Pickr</h2>
                 <p class="text-body-secondary">Choose a color and adjust its opacity.</p>
-                <div class="input-group">
-                  <button id="demo-color" type="button" class="input-group-text" aria-label="Choose color" title="Choose color">
+                <button id="demo-color" type="button" class="input-group p-0 border-0 bg-transparent text-start" aria-label="Choose color" aria-describedby="demo-color-value" title="Choose color">
+                  <span class="input-group-text">
                     <svg class="color-preview" viewBox="0 0 16 16" aria-hidden="true">
                       <circle id="demo-color-dot" cx="8" cy="8" r="7" fill="#660000" />
                     </svg>
-                  </button>
+                  </span>
                   <output id="demo-color-value" class="form-control" aria-live="polite">#660000</output>
-                </div>
+                </button>
               </div>
             </div>
           </section>
@@ -697,7 +697,7 @@
                 <form id="demo-font-form">
                   <div class="mb-3">
                     <label for="demo-font" class="form-label">Font family</label>
-                    <select id="demo-font" name="fontFamily" class="form-select" data-font-picker aria-describedby="demo-font-help">
+                    <select id="demo-font" name="fontFamily" class="form-select" data-font-picker data-dropdown-parent="#libraries-demo" aria-describedby="demo-font-help">
                       <option value="Arial" selected>Arial</option>
                     </select>
                   </div>
@@ -951,9 +951,15 @@
     picker.on("save", () => picker.hide());
     disposers.push(() => picker.destroyAndRemove());
 
+    // Keep the choices in the field and search only above the results.
+    const select2 = $.fn.select2.amd.require;
+    const { Decorate } = select2("select2/utils");
+    const choices = Decorate(select2("select2/selection/multiple"), select2("select2/selection/placeholder"));
     const select = $("#demo-select").select2({
       width: "100%",
       placeholder: "Choose your tools",
+      selectionAdapter: Decorate(choices, select2("select2/selection/eventRelay")),
+      dropdownAdapter: $.fn.select2.defaults.apply({ multiple: false }).dropdownAdapter,
       dropdownParent: $("#libraries-demo")
     });
     disposers.push(() => select.select2("destroy"));

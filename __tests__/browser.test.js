@@ -658,6 +658,28 @@ test("UI kit label sizes keep the field gap and update only the labels in the ex
   }
 });
 
+test("UI kit pickers match an input, open from the color value and search above multiple choices", async (t) => {
+  const page = await loadKit(t);
+  const tools = page.locator("#demo-select + .select2-container .select2-selection");
+  await tools.waitFor();
+  const height = await page.locator("#bootstrap-username").evaluate((field) => field.offsetHeight);
+  const fields = page.locator("#shards-username, #material-username, #kit-select, #demo-color, #libraries-demo .select2-selection");
+  assert.deepEqual(await fields.evaluateAll((items) => items.map((item) => item.offsetHeight)), Array(6).fill(height));
+  await page.locator("#demo-color-value").click();
+  await page.locator(".pcr-app.visible").waitFor();
+  await page.keyboard.press("Escape");
+
+  const search = page.locator("#libraries-demo .select2-search--dropdown input");
+  for (const term of ["boot", "jquery"]) {
+    await tools.click();
+    await search.pressSequentially(term);
+    assert.equal(await page.locator("#select2-demo-select-results li").count(), 1);
+    await search.press("Enter");
+  }
+  assert.deepEqual(await page.locator("#demo-select").evaluate((select) => $(select).val()), ["bootstrap", "jquery"]);
+  assert.equal(await tools.evaluate((field) => field.offsetHeight), height);
+});
+
 test("field variants keep optional, prefilled and invalid values clear of their labels", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());
