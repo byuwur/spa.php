@@ -23,6 +23,8 @@ body {
   --secondary-color: #123;
   --tertiary-color: #900;
   --quarternary-color: #456;
+  --primary-rgb: 102, 0, 0;
+  --secondary-rgb: 17, 34, 51;
   --text-primary-color: #111;
   --text-secondary-color: #222;
   --text-tertiary-color: #333;
@@ -52,30 +54,60 @@ body {
   --bywr-red-dark-clear: #3003;
   --bywr-red-dark-opaque: #300b;
 }
-/* ===== SELECTION ===== */
+/* Separate readable foregrounds from solid brand fills. Reset for nested light surfaces. */
+:root,
+[data-bs-theme="light"] {
+  --primary-foreground: var(--primary-color);
+  --secondary-foreground: var(--secondary-color);
+  --tertiary-foreground: var(--tertiary-color);
+  --quarternary-foreground: var(--quarternary-color);
+}
+[data-bs-theme="dark"] {
+  --primary-foreground: color-mix(in srgb, var(--primary-color) 35%, white);
+  --secondary-foreground: color-mix(in srgb, var(--secondary-color) 35%, white);
+  --tertiary-foreground: color-mix(in srgb, var(--tertiary-color) 35%, white);
+  --quarternary-foreground: color-mix(in srgb, var(--quarternary-color) 35%, white);
+}
+/* Text on solid controls follows the fill, independently of the page theme. */
+:root,
+[data-bs-theme] {
+  --on-primary: #fff;
+  --on-secondary: #fff;
+  --on-light: #000;
+  --on-dark: #fff;
+  @supports (color: contrast-color(#000)) {
+    --on-primary: contrast-color(var(--primary-color));
+    --on-secondary: contrast-color(var(--secondary-color));
+    --on-light: contrast-color(var(--light-color));
+    --on-dark: contrast-color(var(--dark-color));
+  }
+}
+/* Bootstrap sets colors again on nested theme surfaces. */
+:root,
+[data-bs-theme] {
+  --bs-primary-rgb: var(--primary-rgb);
+  --bs-secondary-rgb: var(--secondary-rgb);
+  --bs-primary: var(--primary-color);
+  --bs-secondary: var(--secondary-color);
+  --bs-primary-text-emphasis: var(--primary-foreground);
+  --bs-secondary-text-emphasis: var(--secondary-foreground);
+  --bs-primary-bg-subtle: color-mix(in srgb, var(--primary-color) 12.5%, var(--bs-body-bg));
+  --bs-primary-border-subtle: color-mix(in srgb, var(--primary-foreground) 35%, var(--bs-body-bg));
+  --bs-code-color: var(--accent-text, var(--primary-foreground));
+  --bs-link-color: var(--primary-foreground);
+  --bs-link-hover-color: var(--bs-link-color);
+  --bs-link-color-rgb: var(--bs-primary-rgb);
+  --bs-link-hover-color-rgb: var(--bs-link-color-rgb);
+  --swiper-theme-color: var(--primary-foreground);
+  --bs-focus-ring-color: var(--primary-foreground);
+  accent-color: var(--primary-color);
+}
 ::selection {
-  background-color: #45f;
-  color: #fff;
+  background-color: var(--primary-color);
+  color: contrast-color(var(--primary-color));
 }
-::-webkit-selection {
-  background-color: #45f;
-  color: #fff;
-}
-::-moz-selection {
-  background-color: #45f;
-  color: #fff;
-}
-/* ===== PLACEHOLDER ===== */
-::-ms-input-placeholder {
-  color: #444;
-  font-weight: 300;
-}
-::-webkit-input-placeholder {
-  color: #444;
-  font-weight: 300;
-}
-::-moz-placeholder {
-  color: #444;
+::placeholder {
+  color: var(--bs-secondary-color);
   font-weight: 300;
 }
 /* ===== SCROLLBAR ===== */
@@ -133,6 +165,9 @@ hr {
 p {
   margin-bottom: 0.5rem;
 }
+code {
+  padding: 0;
+}
 pre {
   margin: 0;
   padding: 0.125rem 0.25rem;
@@ -173,18 +208,40 @@ i.select-icon {
   right: 1.5rem;
 }
 a {
-  color: var(--primary-color);
+  color: var(--bs-link-color);
   text-decoration: none !important;
   white-space: nowrap !important;
 }
-a:hover,
-a:hover * {
-  text-decoration: underline !important;
-  color: #67f !important;
-  text-shadow: 0 0 var(--transparent) !important;
-}
+a:hover:not(.text-decoration-none),
 .link {
   text-decoration: underline !important;
+}
+/* Match Bootstrap and Shards hover specificity without changing the link's shade. */
+a.text-success:any-link,
+.link-success:any-link {
+  color: rgba(var(--bs-success-rgb), var(--bs-link-opacity, var(--bs-text-opacity, 1))) !important;
+}
+a.text-info:any-link,
+.link-info:any-link {
+  color: rgba(var(--bs-info-rgb), var(--bs-link-opacity, var(--bs-text-opacity, 1))) !important;
+}
+a.text-warning:any-link,
+.link-warning:any-link {
+  color: rgba(var(--bs-warning-rgb), var(--bs-link-opacity, var(--bs-text-opacity, 1))) !important;
+}
+a.text-danger:any-link,
+.link-danger:any-link {
+  color: rgba(var(--bs-danger-rgb), var(--bs-link-opacity, var(--bs-text-opacity, 1))) !important;
+}
+a.text-light:any-link,
+.link-light:any-link {
+  color: rgba(var(--bs-light-rgb), var(--bs-link-opacity, var(--bs-text-opacity, 1))) !important;
+}
+.link-dark:any-link {
+  color: rgba(var(--bs-dark-rgb), var(--bs-link-opacity, 1)) !important;
+}
+.link-body-emphasis:any-link {
+  color: rgba(var(--bs-emphasis-color-rgb), var(--bs-link-opacity, 1)) !important;
 }
 h1,
 h2,
@@ -241,27 +298,83 @@ th {
 /* ===== BACKGROUND COLORS AND TEXTS ===== */
 .bg-primary {
   background: var(--primary-color) !important;
+  color: contrast-color(var(--primary-color));
 }
 .bg-secondary {
   background: var(--secondary-color) !important;
+  color: contrast-color(var(--secondary-color));
 }
 .bg-tertiary {
   background: var(--tertiary-color) !important;
+  color: contrast-color(var(--tertiary-color));
 }
 .bg-quarternary {
   background: var(--quarternary-color) !important;
+  color: contrast-color(var(--quarternary-color));
 }
 .bg-black {
   background: #000 !important;
+  color: #fff;
 }
 .bg-white {
   background: #fff !important;
+  color: #000;
 }
 .bg-dark {
   background: var(--dark-color) !important;
+  color: contrast-color(var(--dark-color));
 }
 .bg-light {
   background: var(--light-color) !important;
+  color: contrast-color(var(--light-color));
+}
+.bg-success {
+  color: contrast-color(rgb(var(--bs-success-rgb)));
+}
+.bg-danger {
+  color: contrast-color(rgb(var(--bs-danger-rgb)));
+}
+.bg-warning {
+  color: contrast-color(rgb(var(--bs-warning-rgb)));
+}
+.bg-info {
+  color: contrast-color(rgb(var(--bs-info-rgb)));
+}
+@supports not (color: contrast-color(#000)) {
+  ::selection {
+    color: var(--light-color);
+  }
+  .bg-primary,
+  .bg-secondary,
+  .bg-tertiary,
+  .bg-quarternary,
+  .bg-dark,
+  .bg-success,
+  .bg-danger {
+    color: #fff;
+  }
+  .bg-light,
+  .bg-warning,
+  .bg-info {
+    color: #000;
+  }
+}
+.bg-primary,
+.bg-secondary,
+.bg-tertiary,
+.bg-quarternary,
+.bg-black,
+.bg-white,
+.bg-dark,
+.bg-light,
+.bg-success,
+.bg-danger,
+.bg-warning,
+.bg-info,
+.text-bg-primary,
+.text-bg-secondary {
+  --bs-link-color: currentColor;
+  --bs-code-color: currentColor;
 }
 .bg-light-transparent {
   background: var(--light-transparent);
@@ -339,10 +452,12 @@ th {
     0 0.25rem 0.25rem var(--light-color),
     0 -0.25rem 0.25rem var(--light-color);
 }
+a.text-white:any-link,
 .text-white,
 .text-white * {
   color: var(--light-color) !important;
 }
+a.text-dark:any-link,
 .text-dark,
 .text-dark * {
   color: var(--dark-color) !important;
@@ -351,21 +466,30 @@ th {
 .text-transparent * {
   color: var(--transparent) !important;
 }
+:root :is(.link-primary, .link-secondary) {
+  text-decoration-color: currentColor !important;
+}
+.link-primary,
+.link-primary:is(:hover, :focus),
+a.text-primary:any-link,
 .text-primary,
 .text-primary * {
-  color: var(--primary-foreground, var(--primary-color)) !important;
+  color: var(--primary-foreground) !important;
 }
+.link-secondary,
+.link-secondary:is(:hover, :focus),
+a.text-secondary:any-link,
 .text-secondary,
 .text-secondary * {
-  color: var(--secondary-foreground, var(--secondary-color)) !important;
+  color: var(--secondary-foreground) !important;
 }
 .text-tertiary,
 .text-tertiary * {
-  color: var(--tertiary-foreground, var(--tertiary-color)) !important;
+  color: var(--tertiary-foreground) !important;
 }
 .text-quarternary,
 .text-quarternary * {
-  color: var(--quarternary-foreground, var(--quarternary-color)) !important;
+  color: var(--quarternary-foreground) !important;
 }
 .text-primary-color,
 .text-primary-color * {
@@ -411,29 +535,19 @@ th {
 .text-center * {
   text-align: center !important;
 }
-.text-bg-primary,
-.text-bg-primary * {
-  color: var(--light-color) !important;
+.text-bg-primary {
   background-color: var(--primary-color) !important;
 }
-.light-links a:hover,
-.light-links a:hover * {
-  color: var(--light-links) !important;
-}
-.dark-links a:hover,
-.dark-links a:hover * {
-  color: var(--dark-links) !important;
+@supports (color: contrast-color(#000)) {
+  .text-bg-primary {
+    color: contrast-color(var(--primary-color)) !important;
+  }
+  .text-bg-secondary {
+    color: contrast-color(rgb(var(--bs-secondary-rgb))) !important;
+  }
 }
 .uncolor-links,
 .uncolor-links * {
-  color: inherit !important;
-}
-.uncolor-links:hover,
-.uncolor-links:hover * {
-  color: inherit !important;
-}
-.uncolor-links-hover:hover,
-.uncolor-links-hover:hover * {
   color: inherit !important;
 }
 .hidden {
@@ -486,121 +600,101 @@ th {
 }
 .btn.btn-primary,
 .btn.btn-secondary:hover {
+  color: var(--on-primary) !important;
   border: 0.0625rem solid var(--light-color) !important;
   background: var(--primary-color) !important;
 }
 .btn.btn-secondary,
 .btn.btn-primary:hover {
+  color: var(--on-light) !important;
   border: 0.0625rem solid var(--primary-color) !important;
   background: var(--light-color) !important;
 }
 .btn.btn-tertiary,
 .btn.btn-quarternary:hover {
+  color: var(--on-secondary) !important;
   border: 0.0625rem solid var(--light-color) !important;
   background: var(--secondary-color) !important;
 }
 .btn.btn-quarternary,
 .btn.btn-tertiary:hover {
+  color: var(--on-light) !important;
   border: 0.0625rem solid var(--secondary-color) !important;
   background: var(--light-color) !important;
 }
-.btn.btn-primary,
-.btn.btn-secondary:hover,
-.btn.btn-tertiary,
-.btn.btn-quarternary:hover,
-.btn.btn-primary *,
-.btn.btn-secondary:hover *,
-.btn.btn-tertiary *,
-.btn.btn-quarternary:hover * {
-  color: var(--light-color) !important;
+.btn:is(.btn-primary, .btn-secondary, .btn-tertiary, .btn-quarternary) * {
+  color: inherit !important;
 }
-.btn.btn-secondary,
-.btn.btn-primary:hover,
-.btn.btn-secondary *,
-.btn.btn-primary:hover * {
-  color: var(--primary-color) !important;
-}
-.btn.btn-quarternary,
-.btn.btn-tertiary:hover,
-.btn.btn-quarternary *,
-.btn.btn-tertiary:hover * {
-  color: var(--secondary-color) !important;
-}
-.btn.btn-primary,
-.btn.btn-primary:hover,
-.btn.btn-secondary,
-.btn.btn-secondary:hover,
-.btn.btn-tertiary,
-.btn.btn-tertiary:hover,
-.btn.btn-quarternary,
-.btn.btn-quarternary:hover,
-.btn.btn-primary *,
-.btn.btn-primary:hover *,
-.btn.btn-secondary *,
-.btn.btn-secondary:hover *,
-.btn.btn-tertiary *,
-.btn.btn-tertiary:hover *,
-.btn.btn-quarternary *,
-.btn.btn-quarternary:hover * {
-  text-shadow: 0 0 var(--transparent) !important;
+.btn:is(.btn-primary, .btn-secondary, .btn-tertiary, .btn-quarternary),
+.btn:is(.btn-primary, .btn-secondary, .btn-tertiary, .btn-quarternary) * {
+  text-shadow: none !important;
 }
 .progress {
   --bs-progress-bar-bg: var(--primary-color);
+  --bs-progress-bar-color: var(--on-primary);
 }
 .pagination {
-  --bs-pagination-color: var(--primary-foreground, var(--primary-color));
-  --bs-pagination-hover-color: var(--primary-foreground, var(--primary-color));
-  --bs-pagination-focus-color: var(--primary-foreground, var(--primary-color));
+  --bs-pagination-color: var(--primary-foreground);
+  --bs-pagination-hover-color: var(--primary-foreground);
+  --bs-pagination-focus-color: var(--primary-foreground);
   --bs-pagination-active-bg: var(--primary-color);
+  --bs-pagination-active-color: var(--on-primary);
   --bs-pagination-active-border-color: var(--primary-color);
 }
-.nav {
-  --bs-nav-link-color: var(--primary-foreground, var(--primary-color));
-  --bs-nav-link-hover-color: var(--tertiary-foreground, var(--tertiary-color));
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--primary-color);
+  --bs-nav-pills-link-active-color: var(--on-primary);
+}
+.nav-link {
+  --bs-nav-link-hover-color: var(--bs-nav-link-color);
+}
+.btn-link {
+  --bs-btn-hover-color: var(--bs-btn-color);
 }
 .list-group {
+  --bs-list-group-action-hover-color: var(--bs-list-group-action-color);
   --bs-list-group-active-bg: var(--primary-color);
+  --bs-list-group-active-color: var(--on-primary);
   --bs-list-group-active-border-color: var(--primary-color);
 }
 .page-item.active .page-link {
+  color: var(--on-primary);
   background-color: var(--primary-color);
   border-color: var(--primary-color);
 }
 .btn.btn-outline-primary {
-  color: var(--primary-foreground, var(--primary-color));
+  color: var(--primary-foreground);
   background-color: transparent;
-  border-color: var(--primary-foreground, var(--primary-color));
-  box-shadow: none;
+  border-color: var(--primary-foreground);
 }
 .btn.btn-outline-primary:not(:disabled):not(.disabled):is(:hover, :active, .active),
 .show > .btn.btn-outline-primary.dropdown-toggle {
-  color: var(--light-color);
+  color: var(--on-primary);
   background-color: var(--primary-color);
   border-color: var(--primary-color);
 }
 .btn.btn-outline-light:not(:disabled):not(.disabled):is(:hover, :active, .active),
 .btn.btn-outline-light:not(:disabled):not(.disabled):is(:hover, :active, .active) *,
 .show > .btn.btn-outline-light.dropdown-toggle {
-  color: var(--dark-color) !important;
+  color: var(--on-light) !important;
   background-color: var(--light-color);
   border-color: var(--light-color);
 }
 .btn.btn-outline-dark:not(:disabled):not(.disabled):is(:hover, :active, .active),
 .btn.btn-outline-dark:not(:disabled):not(.disabled):is(:hover, :active, .active) *,
 .show > .btn.btn-outline-dark.dropdown-toggle {
-  color: var(--light-color) !important;
+  color: var(--on-dark) !important;
   background-color: var(--dark-color);
   border-color: var(--dark-color);
 }
 .btn.btn-outline-secondary {
-  color: var(--secondary-foreground, var(--secondary-color));
+  color: var(--secondary-foreground);
   background-color: transparent;
-  border-color: var(--secondary-foreground, var(--secondary-color));
-  box-shadow: none;
+  border-color: var(--secondary-foreground);
 }
 .btn.btn-outline-secondary:not(:disabled):not(.disabled):is(:hover, :active, .active),
 .show > .btn.btn-outline-secondary.dropdown-toggle {
-  color: var(--light-color);
+  color: var(--on-secondary);
   background-color: var(--secondary-color);
   border-color: var(--secondary-color);
 }
@@ -675,19 +769,6 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   height: 1.5rem;
   flex-shrink: 0;
 }
-/* Separate readable foregrounds from solid brand fills. Reset for nested light surfaces. */
-[data-bs-theme="light"] {
-  --primary-foreground: var(--primary-color);
-  --secondary-foreground: var(--secondary-color);
-  --tertiary-foreground: var(--tertiary-color);
-  --quarternary-foreground: var(--quarternary-color);
-}
-[data-bs-theme="dark"] {
-  --primary-foreground: color-mix(in srgb, var(--primary-color) 35%, white);
-  --secondary-foreground: color-mix(in srgb, var(--secondary-color) 35%, white);
-  --tertiary-foreground: color-mix(in srgb, var(--tertiary-color) 35%, white);
-  --quarternary-foreground: color-mix(in srgb, var(--quarternary-color) 35%, white);
-}
 [data-bs-theme="dark"] .form-control[readonly] {
   color: var(--bs-body-color);
   background-color: var(--bs-tertiary-bg);
@@ -722,7 +803,7 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   --bs-btn-color: var(--bs-danger-text-emphasis);
   --bs-btn-border-color: var(--bs-danger-text-emphasis);
 }
-[data-bs-theme="dark"] .swiper-controls > .swiper-pagination-bullets {
+.swiper-controls > .swiper-pagination-bullets {
   --swiper-pagination-color: var(--primary-foreground);
   --swiper-pagination-bullet-inactive-color: var(--bs-body-color);
 }
@@ -926,8 +1007,10 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   left: auto;
 }
 .dropdown-menu {
-  border-radius: 0.5rem;
-  border: none;
+  --bs-dropdown-link-active-bg: var(--primary-color);
+  --bs-dropdown-link-active-color: var(--on-primary);
+  --bs-dropdown-link-hover-color: var(--bs-dropdown-link-color);
+  border: var(--bs-dropdown-border-width) solid var(--bs-dropdown-border-color);
   box-shadow: none;
   max-height: 50vh;
   overflow-x: hidden;
@@ -938,6 +1021,12 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
 }
 .navbar-nav .nav-link {
   padding: 0.5rem;
+}
+.navbar-light .navbar-nav a.nav-link:not(.active, .show, .disabled, .active > *, .show > *) {
+  color: rgb(0 0 0 / 50%);
+}
+.navbar-dark .navbar-nav a.nav-link:not(.active, .show, .disabled, .active > *, .show > *) {
+  color: rgb(255 255 255 / 50%);
 }
 /* Otherwise, Bootstrap owns positioning through navbar-expand-* and Popper. */
 .dropdown-floating > .dropdown-menu {
@@ -1711,7 +1800,6 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
 }
 #bywr-accessibility a:hover {
   background-color: #00f;
-  color: #eee !important;
 }
 #bywr-accessibility-buttons.hide {
   transform: scaleX(0);

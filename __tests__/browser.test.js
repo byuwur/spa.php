@@ -572,21 +572,111 @@ test("navigation waits for external and inline fragment scripts before announcin
   assert.deepEqual(result, { order: ["external", "inline", "loaded"], content: "Loaded" });
 });
 
-test("nested sidebar flyouts keep their trigger, flip at the edge and use the same accordion on a phone", async (t) => {
-  const page = await browser.newPage({ viewport: { width: 1100, height: 650 }, reducedMotion: "reduce" });
-  t.after(() => page.close());
+async function waitForTransitions(page) {
+  await page.waitForFunction(() => !document.getAnimations().some((animation) => animation instanceof CSSTransition));
+}
+
+async function loadCommonStyles(page) {
   await page.route("https://submenu.test/*.css", (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);
     return ["_common.css", "_fonts.css", "_transitions.css"].includes(file) ? route.fulfill({ path: path.join(__dirname, "..", file), contentType: "text/css" }) : route.abort();
   });
+  await page.addStyleTag({ path: path.join(__dirname, "../css/bootstrap.min.css") });
+  await page.addStyleTag({ url: "https://submenu.test/_common.css" });
+  await waitForTransitions(page);
+}
+
+test("nested themes retain brand colors for Bootstrap borders, badges, links and code", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <main data-bs-theme="light">
+      <span class="bg-primary border border-primary">Primary</span>
+      <span class="bg-secondary border border-secondary">Secondary</span>
+      <span class="text-bg-primary">Badge</span>
+      <span class="text-primary">Text</span>
+      <code>Command</code>
+      <button class="link-primary">Link</button>
+    </main>
+  `);
+  await loadCommonStyles(page);
+  const color = (selector) => page.locator(selector).evaluate((element) => getComputedStyle(element).color);
+  const background = (selector) => page.locator(selector).evaluate((element) => getComputedStyle(element).backgroundColor);
+  const border = (selector) => page.locator(selector).evaluate((element) => getComputedStyle(element).borderTopColor);
+  for (const theme of ["light", "dark"]) {
+    await page.locator("main").evaluate((main, value) => {
+      main.dataset.bsTheme = value;
+    }, theme);
+    await page.locator("button").hover();
+    await waitForTransitions(page);
+    assert.equal(await border(".border-primary"), await background(".bg-primary"));
+    assert.equal(await border(".border-secondary"), await background(".bg-secondary"));
+    assert.equal(await background(".text-bg-primary"), await background(".bg-primary"));
+    assert.equal(await color("button"), await color(".text-primary"));
+    assert.equal(await color("code"), await color(".text-primary"));
+  }
+});
+
+test("selected text contrasts with the current primary color", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent("<p>Selected text</p>");
+  await loadCommonStyles(page);
+  await page.locator("p").selectText();
+  const colors = await page.locator("p").evaluate((p) => {
+    return ["#600", "#ffe"].map((background) => {
+      p.style.setProperty("--primary-color", background);
+      const style = getComputedStyle(p, "::selection");
+      return [style.backgroundColor, style.color];
+    });
+  });
+  assert.deepEqual(colors, [
+    ["rgb(102, 0, 0)", "rgb(255, 255, 255)"],
+    ["rgb(255, 255, 238)", "rgb(0, 0, 0)"]
+  ]);
+});
+
+test("solid backgrounds follow the palette and respect explicit text colors", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div class="bg-primary">
+      <span>Label</span>
+      <a href="#sample">Link</a>
+      <code>Code</code>
+      <span class="text-white">Override</span>
+    </div>
+    <button class="btn btn-primary">Button</button>
+    <div class="pagination"><div class="page-item active"><button class="page-link">1</button></div></div>
+  `);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/shards.css") });
+  await loadCommonStyles(page);
+  await page.locator("a").hover();
+  const colors = await page.evaluate(() => {
+    const root = document.documentElement;
+    root.classList.add("no-motion");
+    return ["#600", "#ffe"].map((background) => {
+      root.style.setProperty("--primary-color", background);
+      return [...document.querySelectorAll(".bg-primary > *, button")].map((item) => getComputedStyle(item).color);
+    });
+  });
+  const white = "rgb(255, 255, 255)";
+  const black = "rgb(0, 0, 0)";
+  const override = "rgb(238, 238, 238)";
+  assert.deepEqual(colors[0], [white, white, white, override, white, white]);
+  assert.deepEqual(colors[1], [black, black, black, override, black, black]);
+});
+
+test("nested sidebar flyouts keep their trigger, flip at the edge and use the same accordion on a phone", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 650 }, reducedMotion: "reduce" });
+  t.after(() => page.close());
   await page.setContent(`<nav id="sidebar" style="position:absolute;top:100px;left:250px">
     <button id="first" type="button" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#one" aria-controls="one" aria-expanded="false">First</button>
     <div id="one" class="collapse" data-bs-parent="#sidebar"><button id="second" type="button" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#two" aria-controls="two" aria-expanded="false">Second</button>
     <div id="two" class="collapse"><a href="#page">Page</a></div></div>
     <button id="inline" data-bs-toggle="collapse" data-bs-target="#three">Inline</button>
     <div id="three" class="collapse" data-bs-parent="#sidebar">Inline content</div></nav><button id="outside">Outside</button>`);
-  await page.addStyleTag({ path: path.join(__dirname, "../css/bootstrap.min.css") });
-  await page.addStyleTag({ url: "https://submenu.test/_common.css" });
+  await loadCommonStyles(page);
   for (const file of ["js/jquery.min.js", "js/bootstrap.min.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
   await page.evaluate(() => byCommon.initSubmenus());
   const first = page.locator("#first"),
