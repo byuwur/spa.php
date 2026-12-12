@@ -308,6 +308,18 @@ th {
   outline: 0.125rem solid var(--bs-emphasis-color, var(--primary-color));
   outline-offset: 0.125rem;
 }
+.accordion {
+  --bs-accordion-active-color: var(--bs-accordion-btn-color);
+  --bs-accordion-active-bg: color-mix(in srgb, currentColor 12.5%, var(--bs-accordion-btn-bg));
+}
+.accordion-button::after,
+.accordion-button:not(.collapsed)::after {
+  background: currentColor;
+  mask: var(--bs-accordion-btn-icon) center / contain no-repeat;
+}
+.accordion-button:focus-visible {
+  outline-offset: -0.125rem;
+}
 /* ===== BACKGROUND COLORS AND TEXTS ===== */
 .bg-primary {
   background: var(--primary-color) !important;
@@ -1498,18 +1510,16 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   background: linear-gradient(180deg, #0004 0%, #2004 100%);
 }
 /* ===== ACCORDIONS ===== */
+.bywr-accordion .accordion-button,
+.bywr-accordion .accordion-item {
+  color: inherit;
+}
 .bywr-accordion .accordion-item {
   background: var(--transparent);
   border: 0;
 }
-.bywr-accordion .accordion-button {
-  background: var(--transparent);
-}
 .bywr-accordion .accordion-button:not(.collapsed) {
   background: #fff3;
-}
-.bywr-accordion .accordion-button:after {
-  filter: invert(1);
 }
 .bywr-sidebar-header,
 .bywr-accordion .bywr-sidebar-option {
@@ -1563,9 +1573,6 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
 .bywr-flyout .inline-logo {
   height: 1.125rem;
   flex-shrink: 0;
-}
-.bywr-accordion[data-bs-theme="dark"] .accordion-button::after {
-  filter: none;
 }
 @media (min-width: 48rem) {
   .accordion-button.bywr-flyout-trigger::after {

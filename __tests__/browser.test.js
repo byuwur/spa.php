@@ -667,6 +667,27 @@ test("solid backgrounds follow the palette and respect explicit text colors", as
   assert.deepEqual(colors[1], [black, black, black, override, black, black]);
 });
 
+test("accordion arrows follow the label in both states and cards stay flat", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div class="card accordion bywr-accordion" style="color: teal">
+      <div class="accordion-item"><button class="accordion-button collapsed">Language</button></div>
+    </div>
+  `);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/shards.css") });
+  await loadCommonStyles(page);
+  assert.equal(await page.locator(".card").evaluate((card) => getComputedStyle(card).boxShadow), "none");
+  for (const collapsed of [true, false]) {
+    const arrow = await page.locator("button").evaluate((button, state) => {
+      button.classList.toggle("collapsed", state);
+      const icon = getComputedStyle(button, "::after");
+      return [getComputedStyle(button).color, icon.backgroundColor, icon.filter];
+    }, collapsed);
+    assert.deepEqual(arrow, ["rgb(0, 128, 128)", "rgb(0, 128, 128)", "none"]);
+  }
+});
+
 test("nested sidebar flyouts keep their trigger, flip at the edge and use the same accordion on a phone", async (t) => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 650 }, reducedMotion: "reduce" });
   t.after(() => page.close());
