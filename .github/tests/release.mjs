@@ -119,8 +119,11 @@ test("release notes link short hashes, escape subjects, and display the actual t
   });
   assert.ok(notes.includes(`- ([aaaaaaa](https://github.com/${config.repository}/commit/${"a".repeat(40)})) \\[Fix\\] Keep \\<markup\\> and \\*literal\\* text`));
   assert.ok(notes.includes("/compare/v1.0...v1.1"));
-  for (const tag of ["v1.0", "v1.0.1", "v1.0.1-rc.1"]) assert.equal(validateTag(tag), tag);
-  for (const tag of ["main", "../v1.0", "v01.0", "v1.0-01"]) assert.throws(() => validateTag(tag));
+});
+
+test("release tags accept one to three numeric components", () => {
+  for (const tag of ["v22", "v22-rc.1+build.4", "v1.0", "v1.0.1", "v1.0.1-rc.1"]) assert.equal(validateTag(tag), tag);
+  for (const tag of ["main", "../v1.0", "v022", "v22.", "v22.0.0.0", "v22-01", "v01.0", "v1.0-01"]) assert.throws(() => validateTag(tag));
 });
 
 test("download links stay stable across release versions", () => {

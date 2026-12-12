@@ -28,7 +28,7 @@ export const git = (...args) => execFileSync("git", args, { cwd: root, encoding:
 
 // ===== RELEASE TAGS AND NOTES =====
 /**
- * Accept the repositories' established two-part tags and three-part SemVer tags.
+ * Accept one to three version numbers after the v prefix.
  * @param {string} tag Version beginning with v, with optional prerelease/build identifiers.
  * @returns {string} Validated tag, safe for artifact names and URLs.
  * @throws {Error} Rejects unsafe or malformed versions.
@@ -37,7 +37,7 @@ export function validateTag(tag) {
   const number = "(?:0|[1-9][0-9]*)";
   // Numeric prerelease identifiers cannot have leading zeros. Identifiers containing a letter or hyphen may start with a digit.
   const identifier = "(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)";
-  assert.match(tag, new RegExp(`^v${number}\\.${number}(?:\\.${number})?(?:-${identifier}(?:\\.${identifier})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`), `Invalid release tag: ${tag}`);
+  assert.match(tag, new RegExp(`^v${number}(?:\\.${number}){0,2}(?:-${identifier}(?:\\.${identifier})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`), `Invalid release tag: ${tag}`);
   return tag;
 }
 
