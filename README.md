@@ -159,6 +159,21 @@ Load `_privacy.js` in the website shell. After the body is ready, call `const co
 
 Place `<div data-privacy-inline></div>` on the privacy page to display the same controls in the page flow, including the current choice. Other pages show the compact cookie banner until the visitor chooses or dismisses it. Link to the privacy page or `#cookie-controls` from your site's navigation so visitors can change their choice later.
 
+### Field variants
+
+Wrap a `.form-label` and its `.form-control` in `.field-bootstrap`, `.field-shards` or `.field-material`. The same wrapper accepts `data-field="bootstrap"`, `data-field="shards"` or `data-field="material"`. Choose one spelling. Set `--field-accent` on the wrapper to customize the focus color.
+
+`.form-label` defaults to `0.75rem` with a `0.25rem` gap. Add `.form-label-sm` for `0.625rem` or `.form-label-lg` for `0.875rem`. Material labels use the selected size when floating and `1rem` inside an empty field.
+
+```html
+<div class="field-material">
+  <label class="form-label" for="username">Username</label>
+  <input class="form-control" id="username" name="username" autocomplete="username" placeholder=" " />
+</div>
+```
+
+For Material inputs and textareas, keep the placeholder space so the label can rest inside an empty field. Focus or a value lifts it. A `.form-select` keeps the label above its options. See the [UI kit source](demo/kit.html) for working examples.
+
 ### Compressed URL data
 
 `compress_url_data(text)` and `decompress_url_data(token, maxBytes = 1048576)` return native Promises and use raw DEFLATE with unpadded Base64url, without jQuery or SPA initialization.

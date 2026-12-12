@@ -612,6 +612,43 @@ async function loadCommonStyles(page) {
   await waitForTransitions(page);
 }
 
+test("field variants keep optional, prefilled and invalid values clear of their labels", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <form>
+      <div class="field-material">
+        <label class="form-label" for="name">Name</label>
+        <input id="name" class="form-control" placeholder=" " />
+      </div>
+      <div data-field="material">
+        <label class="form-label" for="email">Email</label>
+        <input id="email" class="form-control" type="email" placeholder=" " value="invalid" />
+      </div>
+    </form>
+  `);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/shards.css") });
+  await loadCommonStyles(page);
+  const name = page.getByLabel("Name");
+  const top = (id) => page.locator(`label[for="${id}"]`).evaluate((label) => label.getBoundingClientRect().top - label.control.getBoundingClientRect().top);
+  const resting = await top("name");
+  assert.ok(resting > 0);
+  assert.ok((await top("email")) < resting);
+  const moving = await name.evaluate((input) => {
+    input.focus();
+    return input.parentElement.getAnimations({ subtree: true }).filter((animation) => animation.transitionProperty === "transform").length;
+  });
+  assert.equal(moving, 2, "the label and underline move together");
+  await waitForTransitions(page);
+  assert.ok((await top("name")) < resting);
+  await name.fill("Alex");
+  await name.blur();
+  assert.ok((await top("name")) < resting);
+  await page.locator("form").evaluate((form) => form.reset());
+  await waitForTransitions(page);
+  assert.equal(await top("name"), resting);
+});
+
 test("nested themes retain brand colors for Bootstrap borders, badges, links and code", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());

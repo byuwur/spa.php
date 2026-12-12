@@ -19,6 +19,8 @@ body {
   --sidebar-width: 5rem;
   --sidebar-height: 4.5rem;
   --sidebar-expanded-width: 20rem;
+  --form-control-height: calc(2.25rem + 2 * var(--bs-border-width, 0.0625rem));
+  --field-label-scale: 0.75;
   --primary-color: #600;
   --secondary-color: #123;
   --tertiary-color: #900;
@@ -727,6 +729,102 @@ a.text-secondary:any-link,
 .form-control:focus,
 .form-select:focus {
   border-color: var(--primary-foreground);
+}
+/* ===== FIELD VARIANTS ===== */
+.form-label {
+  margin-bottom: 0.25rem;
+  font-size: calc(1rem * var(--field-label-scale));
+}
+.form-label-sm {
+  --field-label-scale: 0.625;
+}
+.form-label-lg {
+  --field-label-scale: 0.875;
+}
+/* Bootstrap is the default. Both spellings accept a local accent. */
+:is(.field-bootstrap, [data-field="bootstrap"], .field-shards, [data-field="shards"]) > :is(.form-control, .form-select) {
+  &:focus {
+    border-color: var(--field-accent, var(--primary-foreground));
+  }
+  @media (forced-colors: none) {
+    &:not(:focus-visible) {
+      outline: 0.125rem solid transparent;
+    }
+  }
+}
+.field-shards,
+[data-field="shards"] {
+  & > :is(.form-control, .form-select) {
+    border-color: var(--bs-border-color-translucent, #bcd);
+    min-height: var(--form-control-height);
+    padding-inline-start: 1rem;
+    font-size: 0.95rem;
+    font-weight: 300;
+    border-radius: 0.375rem;
+  }
+}
+/* Only the label, control and underline overlap. Help and validation stay in flow. */
+.field-material,
+[data-field="material"] {
+  --field-border: var(--bs-secondary-color, #777);
+  --field-ink: var(--field-accent, var(--primary-foreground));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > :is(.form-control, .form-select) {
+    grid-area: 1 / 1;
+    margin-top: 0.875rem;
+    padding-inline-start: 0;
+    border: 0;
+    border-bottom: calc(2 * var(--bs-border-width)) solid var(--field-border);
+    border-radius: 0;
+  }
+  & > :is(.form-control, .form-select):not(:disabled, [readonly]) {
+    background-color: transparent;
+  }
+  & > .form-label {
+    grid-area: 1 / 1;
+    place-self: start;
+    z-index: 1;
+    margin: 0;
+    color: var(--field-ink);
+    font-size: 1rem;
+    line-height: 1.5;
+    transform-origin: left top;
+    transform: scale(var(--field-label-scale));
+    cursor: text;
+  }
+  & > .form-label:dir(rtl) {
+    transform-origin: right top;
+  }
+  &:has(> .form-control:placeholder-shown:not(:focus)) > .form-label {
+    color: var(--bs-secondary-color);
+    transform: translateY(1.25rem);
+  }
+  & > .form-control:not(:focus)::placeholder {
+    color: transparent;
+  }
+  &::after {
+    content: "";
+    grid-area: 1 / 1;
+    align-self: end;
+    border-bottom: 0.25rem solid var(--field-ink);
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: inherit;
+  }
+  &:focus-within::after {
+    transform: scaleX(1);
+  }
+  &:has(> .is-invalid, > [aria-invalid="true"]) {
+    --field-ink: var(--bs-form-invalid-color);
+    --field-border: var(--field-ink);
+  }
+  @media (forced-colors: none) {
+    & > :is(.form-control, .form-select):focus-visible {
+      outline: none;
+    }
+  }
 }
 .form-check-input:checked,
 .form-check-input[type="checkbox"]:indeterminate {
