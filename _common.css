@@ -1599,6 +1599,18 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   border-style: solid !important;
   border-color: var(--light-transparent) !important;
 }
+.bywr-sidebar :where(a, button).bywr-sidebar-option:hover,
+.bywr-sidebar .accordion-button:hover {
+  border-left: 0.25rem solid #fff !important;
+  text-decoration: underline !important;
+}
+.bywr-sidebar .bywr-sidebar-option.active {
+  border-width: 0.125rem 0 0.125rem 0.75rem !important;
+  border-color: #fff !important;
+}
+.bywr-sidebar i::before {
+  display: inline-block;
+}
 .bywr-sidebar.bywr-sidebar-expanded {
   width: var(--sidebar-expanded-width);
   overflow-y: auto;
@@ -1680,6 +1692,7 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   }
   .app-container {
     padding: var(--sidebar-width) 0 0 0;
+    scroll-padding-top: var(--sidebar-width);
   }
   .app-container.bywr-sidebar-expanded {
     padding-top: 0;

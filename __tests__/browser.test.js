@@ -344,6 +344,32 @@ test("the loader paints the configured fade and resets immediately for the next 
   assert.equal(display, "none");
 });
 
+test("sidebar selection follows the loaded route and respects the app's current page", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  const states = await page.evaluate(async () => {
+    document.body.insertAdjacentHTML("beforeend", /* HTML */ `<nav id="bywr-sidebar">
+      <div class="bywr-sidebar-options">
+        <a class="bywr-sidebar-option" href="https://outside.test/known">Outside</a>
+        <a class="bywr-sidebar-option" href="/app/known" download>Download</a>
+        <a class="bywr-sidebar-option" href="/app/known/">Known</a>
+        <a class="bywr-sidebar-option" href="/next">Next</a>
+      </div>
+      <a class="bywr-sidebar-option" href="/app/known">Language</a>
+    </nav>`);
+    const selected = () => $("#bywr-sidebar .active").map((_, link) => link.textContent).get();
+    await bySPA.load("/known/$/id/42?mode=list");
+    const known = selected();
+    await bySPA.load("/next");
+    const next = selected();
+    await bySPA.load("/slow");
+    const other = selected();
+    $("#bywr-sidebar a[href='/app/known/']").attr("aria-current", "page");
+    await bySPA.load("/next");
+    return [known, next, other, selected()];
+  });
+  assert.deepEqual(states, [["Known"], ["Next"], [], ["Known"]]);
+});
+
 test("route metadata overrides shell defaults and releases them on the next navigation", { skip: Boolean(reference) }, async (t) => {
   const page = await application(t);
   const snapshot = await page.evaluate(async () => {
@@ -686,6 +712,46 @@ test("accordion arrows follow the label in both states and cards stay flat", asy
     }, collapsed);
     assert.deepEqual(arrow, ["rgb(0, 128, 128)", "rgb(0, 128, 128)", "none"]);
   }
+});
+
+test("sidebar borders identify the current page and hover keeps link and icon colors", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav class="bywr-sidebar bywr-sidebar-expanded bywr-accordion text-white">
+      <div class="bywr-sidebar-options">
+        <a class="bywr-sidebar-option active" href="#home">Home</a>
+        <a class="bywr-sidebar-option" href="#kit"><i>+</i><span>UI Kit</span></a>
+      </div>
+    </nav>
+    <main style="margin-left: 22rem">
+      <a href="#custom" style="color: teal"><i style="color: coral">+</i>Custom</a>
+      <a href="#light" class="link-light text-decoration-underline">Light</a>
+      <a href="#primary" class="text-primary link">Primary</a>
+      <a href="#white" class="text-white">White</a>
+      <a href="#kit" class="link-body-emphasis text-decoration-none">Kit</a>
+    </main>
+  `);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/shards.css") });
+  await loadCommonStyles(page);
+  const current = page.locator(".active");
+  const option = page.locator("nav a:not(.active)");
+  const colors = (link) => link.evaluate((a) => [a, ...a.children].map((el) => getComputedStyle(el).color));
+  for (const link of await page.locator("a").all()) {
+    const before = await colors(link);
+    await link.hover();
+    await waitForTransitions(page);
+    assert.deepEqual(await colors(link), before, await link.innerText());
+    const decoration = await link.evaluate((a) => getComputedStyle(a).textDecorationLine);
+    assert.equal(decoration, (await link.getAttribute("class"))?.includes("text-decoration-none") ? "none" : "underline");
+  }
+  await option.hover();
+  await waitForTransitions(page);
+  assert.equal(await option.evaluate((a) => getComputedStyle(a).borderLeftWidth), "4px");
+  await current.hover();
+  await waitForTransitions(page);
+  assert.equal(await current.evaluate((a) => getComputedStyle(a).borderWidth), "2px 0px 2px 12px");
+  assert.equal(await option.evaluate((a) => getComputedStyle(a).borderLeftWidth), "0px");
 });
 
 test("nested sidebar flyouts keep their trigger, flip at the edge and use the same accordion on a phone", async (t) => {

@@ -112,6 +112,8 @@ Since v14, `_var.php` is `_init.php`; update old includes. No compatibility alia
 
 For a sidebar submenu, use a Bootstrap collapse button with `type="button"`, `aria-controls` and `data-bs-target` pointing to the same panel. Add `data-by-submenu="flyout"` to that button to open its list beside it on wide screens. Use the same markup inside a panel for another level, giving each panel a unique ID. Bootstrap handles the same slide and expanded state in both positions. Narrow screens and browsers without CSS anchor positioning or popovers use the inline accordion. `byCommon.init()` enhances page fragments. Call `byCommon.initSubmenus()` after inserting menu buttons dynamically.
 
+After a page loads, the router applies `.active` to the matching `a.bywr-sidebar-option` inside `#bywr-sidebar .bywr-sidebar-options`. Matching uses the route path, ignoring the query and `/$/` parameters. To identify the current link for an alias, render it with `aria-current="page"`.
+
 ## Navigation
 
 - Fragments use POST and path history. Route GET/POST values override `/$/` parameters, which override queries. Component GET values override URI queries; `uri=false` remains authoritative.

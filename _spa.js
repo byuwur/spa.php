@@ -228,6 +228,44 @@
     return { path, url, uri, file: route?.FILE, get, post, component: route?.COMPONENT, metadata };
   }
 
+  // Clicks and sidebar selection use the same application URL, including the mount.
+  function linkURL(link) {
+    if (link.target || $(link).is('[download], [custom-folder="true"]')) return null;
+    const href = $(link).attr("href");
+    if (!href || href.startsWith("javascript:")) return null;
+    if (href.startsWith("#")) return null;
+    try {
+      const absolute = new URL(link.href);
+      if (absolute.origin != window.location.origin) return null;
+      // Ordinary anchors belong to the browser/common scrolling handler.
+      if (absolute.hash) return null;
+      const home = new URL(`${bySPA.HOME_PATH.replace(/\/$/, "")}/`, document.baseURI);
+      const insideHome = absolute.pathname === home.pathname.replace(/\/$/, "") || absolute.pathname.startsWith(home.pathname);
+      // Same-origin virtual routes may be root-relative, including unknown routes for SPA errors.
+      return (insideHome ? absolute.pathname.slice(home.pathname.length - 1) || "/" : absolute.pathname) + absolute.search;
+    } catch {
+      return null;
+    }
+  }
+
+  function updateSidebar(path) {
+    const $links = $("#bywr-sidebar .bywr-sidebar-options a.bywr-sidebar-option[href]");
+    if (!$links.length) return;
+    $links.removeClass("active");
+    // Server-rendered menus can identify the canonical link for an alias.
+    const $page = $links.filter('[aria-current="page"]');
+    if ($page.length) {
+      $page.addClass("active");
+      return;
+    }
+    $links
+      .filter(function () {
+        const url = linkURL(this);
+        return url && bySPA.parseURL(url).path === path;
+      })
+      .addClass("active");
+  }
+
   /**
    * Runs page/component lifecycle hooks after dynamic content is swapped.
    * @param {object} routing The loaded route data, including its navigationId.
@@ -236,6 +274,7 @@
   function afterLoad(routing) {
     if (typeof byCommon !== "undefined" && typeof byCommon.init === "function") byCommon.init();
     if (routing.navigationId !== bySPA.NAVIGATION_ID) return;
+    updateSidebar(routing.get.uri);
     if (routing.metadata) apply_route_metadata(routing.metadata);
     document.dispatchEvent(new CustomEvent("bySPA:load", { detail: routing }));
   }
@@ -272,23 +311,8 @@
     // Attaches click event handlers to links for SPA navigation.
     $(document).on("click", "a[href]", function (e) {
       if (e.defaultPrevented || (typeof e.isDefaultPrevented === "function" && e.isDefaultPrevented()) || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (this.target || $(this).is('[download], [custom-folder="true"]')) return;
-      const href = $(this).attr("href");
-      if (!href || href.startsWith("javascript:")) return;
-      if (href.startsWith("#")) return;
-      let nextURL = href;
-      try {
-        const absolute = new URL(this.href);
-        if (absolute.origin != window.location.origin) return;
-        // Ordinary anchors belong to the browser/common scrolling handler.
-        if (absolute.hash) return;
-        const home = new URL(`${bySPA.HOME_PATH.replace(/\/$/, "")}/`, document.baseURI);
-        const insideHome = absolute.pathname === home.pathname.replace(/\/$/, "") || absolute.pathname.startsWith(home.pathname);
-        // Same-origin virtual routes may be root-relative, including unknown routes for SPA errors.
-        nextURL = (insideHome ? absolute.pathname.slice(home.pathname.length - 1) || "/" : absolute.pathname) + absolute.search;
-      } catch (error) {
-        return;
-      }
+      const nextURL = linkURL(this);
+      if (!nextURL) return;
       e.preventDefault();
       bySPA.load(nextURL);
     });
