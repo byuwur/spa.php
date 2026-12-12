@@ -91,7 +91,6 @@
         border: 0.0625rem solid var(--panel-edge);
         border-top: 0.125rem solid light-dark(#922, #822);
         border-radius: 0;
-        box-shadow: 0 0.25rem 0.75rem #0003;
         font: inherit;
         font-size: 0.875rem;
         line-height: 1.5;
@@ -129,7 +128,7 @@
       .by-privacy-panel [data-close] { --ink: light-dark(#445, #dde); --fill: light-dark(#eee, #333); padding: 0.125rem 0.375rem; }
       .by-privacy-panel button:hover, .by-privacy-panel button[aria-pressed=true] { border-color: currentColor; }
       .by-privacy-panel :focus-visible { outline: 0.125rem solid currentColor; outline-offset: 0.125rem; }
-      [data-privacy-inline] > .by-privacy-panel { position:static; width:100%; max-height:none; margin:0 0 1.25rem; box-shadow:none; }
+      [data-privacy-inline] > .by-privacy-panel { position:static; width:100%; max-height:none; margin:0 0 1.25rem; }
       .by-privacy-panel[hidden],.by-privacy-panel [hidden] { display:none!important; }`;
     const link = panel.querySelector("[data-policy]");
     const cookies = panel.querySelector("[data-cookies]");
