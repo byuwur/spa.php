@@ -181,6 +181,8 @@ Test the actual entry points. A handwritten imitation of the implementation can 
 
 For shared options in related components, keep equivalent names, defaults, validation, and dependency behavior aligned across the runtime API, form controls, configuration, generated exports, documentation, and tests wherever those paths exist. Dependent controls become unavailable without discarding their configured value. Keep component-specific and format-specific behavior local.
 
+Expose every serializable public option in playground and showcase JSON editors, including optional settings and their explicit defaults. Preserve `false`, `0`, `""`, and `null`. Omit callbacks and other values JSON cannot represent.
+
 ## 13. Fix invariants and test actual risks
 
 Before implementing a change, list the files you expect to edit and read each existing file in full at least once. Use that first pass to plan related edits and make them together. If another file becomes necessary, read it in full before editing it.
@@ -225,7 +227,11 @@ Prioritize correctness, then clarity, then measurement, then optimization. Take 
 
 Resource bounds are part of correctness when input can exhaust memory, storage, connections, or processing time. A small encoded input can expand into a large workload. Evaluate the resource actually consumed, not only the convenient size available at the boundary.
 
-Keep the first useful draw immediate. Initial appearance motion is opt-in and separate from interaction animations. Prefer short transitions on opacity, transforms, and a few background surfaces; avoid blanket `*` transitions, `transition: all`, and document-wide font-size or layout animation. When revealing editor syntax requires movement, limit it to the active block. When motion is configurable, an explicit enable/disable choice takes precedence over the system motion preference. Preserve the project's documented default. Avoid building hidden controls, animating every node, or introducing an animation framework for a few simple effects.
+Keep the first useful draw immediate. Initial appearance motion is opt-in and separate from interaction animations. Prefer short CSS transitions on opacity, transforms, and a few background surfaces. Add JavaScript to coordinate transitions only when measurements show a meaningful benefit.
+
+Avoid `transition: all` and document-wide font-size or layout animation. Scope transitions to the affected components by default. SPA.js and SPA.php may share a short, explicit `transition-property` list on `*`. Keep responsive resizing immediate. Limit transitions on width, height, margin, and padding to components that intentionally animate those properties.
+
+When revealing editor syntax requires movement, limit it to the active block. When motion is configurable, an explicit enable/disable choice takes precedence over the system motion preference. Preserve the project's documented default. Avoid building hidden controls, animating every node, or introducing an animation framework for a few simple effects.
 
 ## 16. Refactor to reduce concepts
 
@@ -323,11 +329,17 @@ For source-based editors, the original document format remains authoritative, wh
 
 ### CSS and layout
 
-Use `rem` for authored interface lengths, including embedded styles, breakpoints and the landing and configurator UI. Keep an explicit design base on `html` or `:root` in pixels, typically `font-size: 16px`. Pages that inherit the browser default can omit this declaration. A 1px hairline is `0.0625rem` at the 16px reference size. Use `em` inside .view and .edit controls. Set the toolbar’s base font size independently in `rem` so resizing the document leaves the controls usable. Keep content typography proportional to the viewer’s text-size setting. Use absolute `px` for stream.HTML overlay and resource styles and their user-editable size parameters. Retain percentages, viewport units, grid fractions and unitless line heights and ratios where the layout depends on them. Preserve print dimensions, intrinsic artwork and coordinates measured by browser or canvas APIs.
+Use unprefixed CSS unless a supported browser requires a vendor prefix.
+
+Use `rem` for authored interface lengths, including embedded styles, breakpoints and the landing and configurator UI. Follow the same unit conventions and exceptions in documentation, examples and technical discussions.
+
+Keep an explicit design base on `html` or `:root` in pixels, typically `font-size: 16px`. Pages that inherit the browser default can omit this declaration. A 1px hairline is `0.0625rem` at the 16px reference size. Use `em` inside .view and .edit controls. Set the toolbar’s base font size independently in `rem` so resizing the document leaves the controls usable. Keep content typography proportional to the viewer’s text-size setting. Use absolute `px` for stream.HTML overlay and resource styles and their user-editable size parameters. Retain percentages, viewport units, grid fractions and unitless line heights and ratios where the layout depends on them. Preserve print dimensions, intrinsic artwork and coordinates measured by browser or canvas APIs.
 
 Prefer powers of two such as 8, 16 and 32, followed by other even integers such as 12, 20 and 24. Keep a deliberate integer when rounding would materially change a layout or breakpoint. Round decimals within 0.1 of an integer to that integer. Prefer quarter steps (0.25, 0.5, 0.75), then eighths (including 0.125, 0.625 and 0.875) where the finer step matters. Write the leading zero. Preserve hairlines, responsive breakpoint boundaries and the units of settings supplied by users.
 
-Use shorthand HEX and alpha HEX for authored UI colors. Choose a nearby shorthand color when contrast, distinct states and the intended palette survive the change. Keep the full value when a format or external color contract requires it, including native color inputs. Preserve user-supplied colors. Use CSS custom properties for shared theme values. Keep necessary calculations that combine different dimensions.
+Use shorthand HEX and alpha HEX for authored UI colors. Choose a nearby shorthand color when contrast, distinct states and the intended palette survive the change. Keep the full value when a format or external color contract requires it, including native color inputs. Preserve user-supplied colors. For `color-mix()`, prefer multiples of 5% or simple fractions such as 12.5%, 25%, 33%, 50%, 66%, and 75%. Keep necessary calculations that combine different dimensions.
+
+Use spacing, borders and background contrast to separate surfaces. Avoid decorative shadows. Reserve shadows for functional needs such as a visible focus ring or a fallback for text strokes.
 
 Keep containers and controls consistent across related components: comparable spacing, size options, and alternative toolbar positions. Special content rules need a concrete reason; flowing documents can require different spacing from framed data/code panels. Tables may overflow horizontally; filters and copy-cell controls must preserve stable cell spacing and readable labels.
 
@@ -335,21 +347,33 @@ Keep containers and controls consistent across related components: comparable sp
 
 Favor a compact, organized default view with controls that are easy to operate and customization that meets user or host needs. Style equivalent controls consistently. Preserve native semantics, accessible names, keyboard operation, visible focus, and understandable feedback for actions and state changes. Small two- or three-choice settings can use accessible segmented controls.
 
+Match single-line form controls, including third-party selects and pickers, to the height of a standard input at the same text size. Let multiline fields and wrapped selections grow. Make the whole visible surface of a single-action control interactive. For example, both the swatch and the displayed color value should open the picker.
+
+In SPA.js and SPA.php, default field labels to `0.75rem` with a `0.25rem` gap above the field. Support `.form-label-sm` and `.form-label-lg` consistently across Bootstrap, Shards and Material. Apply the selected size to Material labels when they float.
+
 In `.view` projects, make supported controls hideable through options.
 
 In configurable playgrounds, group parameters as preview appearance, component controls, rendering, then extras where applicable. Make dependencies explicit: header controls depend on the header, panel status depends on its panel, and entry animation depends on animations. Preserve intentional differences when a component has no such container or header.
 
 For embeddable content components, keep the outer background independent from inner content surfaces. Theme-based control/button and content-panel backgrounds must remain readable when the document is transparent or customized; attribution itself has no background. Explicit appearance options should work independently of whether their controls are shown.
 
-Use subtle hover, press, disclosure, and state feedback without delaying useful content. Entry effects for secondary lists must leave the page title and useful initial content visible immediately. Verify entering and leaving states, including after editor line breaks and reparsing.
+Make hover, focus, pressed, active, and expanded states visually distinct. Preserve each link's text color on hover and use an underline, border, or similar cue. Keep feedback subtle and immediate. Entry effects for secondary lists must leave the page title and useful initial content visible immediately. Verify entering and leaving states, including after editor line breaks and reparsing.
 
 ### Themes and localization
+
+Use CSS custom properties for shared theme values. Define the project's raw colors on `:root` and derive framework and component variables from them. Choose foreground colors for the actual background, including on solid controls and text selections. Provide a readable fallback when using `contrast-color()`.
+
+Use `currentColor` for icons, disclosure arrows and similar indicators so they follow the surrounding text in every state. Override third-party colors through shared theme variables. Reserve accent colors for deliberate emphasis.
 
 Keep structural styles before palette overrides. Core palettes belong at the end of the main stylesheet; expanded palettes belong in an optional theme stylesheet. When a feature needs an unavailable companion or a known extra palette is selected without its stylesheet, issue an actionable warning with the appropriate import or documentation link and retain the documented fallback. Avoid warning about unused optional features or valid custom palettes. Preserve built-in Light/Dark behavior, custom theme names, and instance isolation.
 
 Localize controls, accessible labels, dialogs, and necessary messages within the component that owns them. Keep translated showcase content in the demo/playground. Use descriptive language data/access names rather than opaque shorthand helpers. Switching the interface language must preserve user-authored content.
 
 ### Playgrounds, imports, and examples
+
+Start playgrounds and catalogs with a short title followed immediately by the working demo or resource list. Put longer explanations after it. Give independent showcase sections room to stand alone. When each demo should fill the viewport, prefer `min-height: 100dvh` so taller content can grow.
+
+Maintain the SPA.js and SPA.php UI kits as working references for reusable components, their variants and meaningful states. Keep examples interactive and update the displayed and copied markup to match the selected options.
 
 Keep analytics and privacy controls in the host page. The shared SPA privacy component supplies presentation and choices. Each participating site supplies its own notice links, localized copy and collection behavior. Keep SPA distributions, distributed .view and .edit libraries, and stream.HTML overlay or resource output free of measurement. The hosted viewer playground pages and the stream.HTML catalog and configurators may count visits and allowlisted actions. Use stable resource IDs and the country supplied by the host when available. Reject retains basic visits only. Browser Google Analytics loads after Accept. Show the notice until dismissed on ordinary pages and open the controls on every privacy or cookie notice load. Keep fixed controls clear of the footer and accessibility controls in both themes.
 

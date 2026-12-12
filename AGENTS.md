@@ -32,6 +32,9 @@ Current user instructions and authorized scope take precedence over saved prefer
 
 Work on authored source. Exclude minified/generated files, bundles, vendored code, installed modules, and submodule contents from bulk edits. Coordinate a dependency change in its owning repository when that is within scope. Updating an import URL does not require editing the referenced generated asset.
 
+- After changing `package.json`, run `npm run update:all` in Git Bash from the package directory if the script exists. Never edit lockfiles by hand.
+- Preserve GitHub Actions `uses` versions unless the user explicitly requests a change.
+
 Preserve existing formatting, section order, encoding, line endings, and tool annotations unless their change is part of the task. Keep unrelated formatting separate from behavior changes.
 
 Use existing documentation and test files first. Create additional documentation or test files only when explicitly requested or genuinely necessary.
