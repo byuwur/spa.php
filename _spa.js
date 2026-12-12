@@ -22,7 +22,7 @@
   const $ = global.jQuery;
 
   // ===== METADATA =====
-  bySPA.VERSION = "21"; // 2026-12-07
+  bySPA.VERSION = "22"; // 2026-12-12
 
   // ===== STATE =====
   // Initializes values retrieved from localStorage and sets up environment variables.
