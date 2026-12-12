@@ -649,6 +649,76 @@ test("field variants keep optional, prefilled and invalid values clear of their 
   assert.equal(await top("name"), resting);
 });
 
+test("field focus rings and the theme switch follow the shared motion setting", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div class="field-shards"><input class="form-control" /></div>
+    <button class="theme-toggle" aria-pressed="false"></button>
+  `);
+  await loadCommonStyles(page);
+  const result = await page.evaluate(() => {
+    document.querySelector("input").focus();
+    document.querySelector("button").setAttribute("aria-pressed", "true");
+    const properties = document.getAnimations().map((animation) => animation.transitionProperty);
+    document.documentElement.classList.add("no-motion");
+    return { properties, running: document.getAnimations().length };
+  });
+  for (const property of ["border-top-color", "outline-color", "outline-offset", "transform"]) {
+    assert.ok(result.properties.includes(property), property);
+  }
+  assert.equal(result.running, 0);
+});
+
+test("theme changes share text colors while backgrounds and the switch move", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <main data-bs-theme="light" class="text-body">
+      <button class="theme-toggle" aria-pressed="false"></button>
+      <section class="bg-body"><span>Title</span><span class="text-body-secondary">Detail</span></section>
+    </main>
+  `);
+  await loadCommonStyles(page);
+  for (const file of ["js/jquery.min.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
+  const result = await page.evaluate(() => {
+    const theme = byCommon.toggleTheme("main", { button: "button" });
+    return {
+      theme,
+      properties: document.getAnimations().map((animation) => animation.transitionProperty),
+      labels: [...document.querySelectorAll("span")].flatMap((label) => label.getAnimations()).length
+    };
+  });
+  assert.equal(result.theme, "dark");
+  assert.equal(result.labels, 0);
+  assert.ok(result.properties.includes("background-color"));
+  assert.ok(result.properties.includes("transform"));
+  await waitForTransitions(page);
+  assert.equal(await page.locator("button").getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("section").evaluate((section) => getComputedStyle(section).backgroundColor), "rgb(33, 37, 41)");
+});
+
+test("responsive widths follow the viewport while the sidebar and its content move together", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav class="bywr-sidebar"></nav>
+    <main class="app-container" data-bs-theme="light"><div style="width: 50vw"></div></main>
+  `);
+  await loadCommonStyles(page);
+  for (const [width, dimension, padding] of [[800, "width", "padding-left"], [390, "height", "padding-top"]]) {
+    await page.setViewportSize({ width, height: 600 });
+    assert.equal(await page.locator("main div").evaluate((box) => box.offsetWidth), width / 2);
+    await waitForTransitions(page);
+    const properties = await page.evaluate(() => {
+      for (const element of document.querySelectorAll("nav, main")) element.classList.toggle("bywr-sidebar-expanded");
+      return document.getAnimations().map((animation) => animation.transitionProperty);
+    });
+    assert.ok(properties.includes(dimension));
+    assert.ok(properties.includes(padding));
+  }
+});
+
 test("nested themes retain brand colors for Bootstrap borders, badges, links and code", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());

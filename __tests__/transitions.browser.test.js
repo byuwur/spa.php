@@ -94,6 +94,28 @@ async function pageFor(t, common = false) {
 }
 
 // ===== TRANSITIONS TESTS =====
+test("shared styles animate surface changes and no-motion finishes them immediately", async (t) => {
+  const page = await pageFor(t, true);
+  const result = await page.evaluate(() => {
+    const panel = document.getElementById("plain");
+    panel.style.borderLeft = "0 solid";
+    panel.getBoundingClientRect();
+    panel.style.borderLeftWidth = "12px";
+    panel.style.borderRadius = "4px";
+    panel.style.backgroundColor = "navy";
+    panel.style.color = "white";
+    panel.style.boxShadow = "0 0 4px black";
+    const properties = panel.getAnimations().map((animation) => animation.transitionProperty);
+    document.documentElement.classList.add("no-motion");
+    return { properties, width: getComputedStyle(panel).borderLeftWidth, running: panel.getAnimations().length };
+  });
+  for (const property of ["border-left-width", "border-top-left-radius", "background-color", "color", "box-shadow"]) {
+    assert.ok(result.properties.includes(property), property);
+  }
+  assert.equal(result.width, "12px");
+  assert.equal(result.running, 0);
+});
+
 test("explicit content changes preserve nodes, use host timing, and restore overflow", { timeout: 30000 }, async (t) => {
   const page = await pageFor(t);
   const result = await page.evaluate(async () => {

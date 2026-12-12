@@ -186,54 +186,16 @@ function e(string $value): string
     * {
       min-width: 0;
       box-sizing: border-box;
-      /* scroll */
       scrollbar-color: #111 #fff;
-      /* anim */
-      -webkit-transition:
-        opacity 0.3s ease,
-        height 0.3s ease,
-        width 0.3s ease,
-        transform 0.3s ease,
-        margin 0.3s ease,
-        padding 0.3s ease,
-        background-color 0.3s ease,
-        filter 0.3s ease !important;
-      -o-transition:
-        opacity 0.3s ease,
-        height 0.3s ease,
-        width 0.3s ease,
-        transform 0.3s ease,
-        margin 0.3s ease,
-        padding 0.3s ease,
-        background-color 0.3s ease,
-        filter 0.3s ease !important;
-      -ms-transition:
-        opacity 0.3s ease,
-        height 0.3s ease,
-        width 0.3s ease,
-        transform 0.3s ease,
-        margin 0.3s ease,
-        padding 0.3s ease,
-        background-color 0.3s ease,
-        filter 0.3s ease !important;
-      -moz-transition:
-        opacity 0.3s ease,
-        height 0.3s ease,
-        width 0.3s ease,
-        transform 0.3s ease,
-        margin 0.3s ease,
-        padding 0.3s ease,
-        background-color 0.3s ease,
-        filter 0.3s ease !important;
-      transition:
-        opacity 0.3s ease,
-        height 0.3s ease,
-        width 0.3s ease,
-        transform 0.3s ease,
-        margin 0.3s ease,
-        padding 0.3s ease,
-        background-color 0.3s ease,
-        filter 0.3s ease !important;
+      transition-property:
+        opacity, transform,
+        width, height,
+        margin, padding,
+        color, background,
+        border, border-radius,
+        box-shadow, filter !important;
+      transition-duration: var(--transition-duration, 0.3s) !important;
+      transition-timing-function: ease !important;
     }
     html {
       font-size: 16px;

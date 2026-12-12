@@ -7,7 +7,10 @@
 
 /* ===== MOTION SETTINGS ===== */
 :root {
+  --transition-effects: opacity, transform, background, border-width, border-radius, outline-color, outline-offset, box-shadow, filter;
+  --transition-properties: var(--transition-effects), color, border-color;
   --transition-duration: 0.3s;
+  --transition-timing: ease;
 }
 
 :root.no-motion {
@@ -16,63 +19,50 @@
 
 * {
   min-width: 0;
-  /*min-height: 0;*/
-  /* scroll */
   scrollbar-color: #111 #fff;
-  /* anim */
-  -webkit-transition:
-    opacity var(--transition-duration) ease,
-    height var(--transition-duration) ease,
-    width var(--transition-duration) ease,
-    transform var(--transition-duration) ease,
-    margin var(--transition-duration) ease,
-    padding var(--transition-duration) ease,
-    background-color var(--transition-duration) ease,
-    filter var(--transition-duration) ease !important;
-  -o-transition:
-    opacity var(--transition-duration) ease,
-    height var(--transition-duration) ease,
-    width var(--transition-duration) ease,
-    transform var(--transition-duration) ease,
-    margin var(--transition-duration) ease,
-    padding var(--transition-duration) ease,
-    background-color var(--transition-duration) ease,
-    filter var(--transition-duration) ease !important;
-  -ms-transition:
-    opacity var(--transition-duration) ease,
-    height var(--transition-duration) ease,
-    width var(--transition-duration) ease,
-    transform var(--transition-duration) ease,
-    margin var(--transition-duration) ease,
-    padding var(--transition-duration) ease,
-    background-color var(--transition-duration) ease,
-    filter var(--transition-duration) ease !important;
-  -moz-transition:
-    opacity var(--transition-duration) ease,
-    height var(--transition-duration) ease,
-    width var(--transition-duration) ease,
-    transform var(--transition-duration) ease,
-    margin var(--transition-duration) ease,
-    padding var(--transition-duration) ease,
-    background-color var(--transition-duration) ease,
-    filter var(--transition-duration) ease !important;
-  transition:
-    opacity var(--transition-duration) ease,
-    height var(--transition-duration) ease,
-    width var(--transition-duration) ease,
-    transform var(--transition-duration) ease,
-    margin var(--transition-duration) ease,
-    padding var(--transition-duration) ease,
-    background-color var(--transition-duration) ease,
-    filter var(--transition-duration) ease !important;
+  transition-property: var(--transition-properties) !important;
+  transition-duration: var(--transition-duration) !important;
+  transition-timing-function: var(--transition-timing) !important;
+}
+
+/* Animate the controls that change size and let responsive layouts follow the viewport. */
+.bywr-sidebar,
+.progress-bar {
+  transition-property: var(--transition-properties), width !important;
+}
+@media (max-width: 36rem) {
+  .bywr-sidebar {
+    transition-property: var(--transition-properties), height !important;
+  }
+}
+.app-container {
+  transition-property: var(--transition-properties), padding !important;
+}
+.collapsing {
+  transition-property: width, height !important;
+}
+
+/* Switch the shared palette halfway through the background fade. */
+[data-bs-theme] {
+  --transition-properties: var(--transition-effects);
+  --transition-timing: ease, ease, linear;
+  transition-property: background-color, color, --bs-body-color, --bs-secondary-color, --bs-border-color, --primary-foreground, opacity, transform, padding !important;
+  transition-timing-function: linear, steps(2, jump-none), linear, linear, linear, linear, ease, ease, ease !important;
+  transition-delay: 0s !important;
+  transition-behavior: allow-discrete !important;
+}
+.btn,
+:is(.field-material, [data-field="material"]) > .form-label {
+  transition-property: var(--transition-properties), color !important;
+}
+.form-control,
+.form-select,
+.form-check-input {
+  transition-property: var(--transition-properties), border-color !important;
 }
 
 /* ===== REDUCED MOTION ===== */
 .no-motion * {
-  -webkit-transition: none !important;
-  -o-transition: none !important;
-  -ms-transition: none !important;
-  -moz-transition: none !important;
   transition: none !important;
 }
 
@@ -88,10 +78,6 @@
 :is(.tooltip, .popover) *::before,
 :is(.tooltip, .popover) *::after {
   animation: none !important;
-  -webkit-transition: none !important;
-  -o-transition: none !important;
-  -ms-transition: none !important;
-  -moz-transition: none !important;
   transition: none !important;
 }
 
