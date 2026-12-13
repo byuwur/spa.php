@@ -3,8 +3,8 @@
     <header class="gallery-header">
       <div class="masthead">
         <h1>dotview</h1>
-        <span class="framework">Vanilla JS</span
-        ><button type="button" class="theme-toggle" title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
+        <span class="framework">Vanilla JS</span>
+        <button type="button" class="theme-toggle" title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
           </svg>
@@ -15,8 +15,15 @@
         </button>
       </div>
       <nav class="library-links" aria-label="Libraries">
-        <a href="#md.view">MD.view</a> <a href="#md.edit">MD.edit</a> <a href="#code.view">CODE.view</a> <a href="#json.view">JSON.view</a> <a href="#csv.view">CSV.view</a> <a href="#diff.view">DIFF.view</a> <a href="#log.view">LOG.view</a>
-        <a href="#xml.view">XML.view</a> <a href="#yaml.view">YAML.view</a>
+        <a href="#md.view">MD.view</a>
+        <a href="#md.edit">MD.edit</a>
+        <a href="#code.view">CODE.view</a>
+        <a href="#json.view">JSON.view</a>
+        <a href="#csv.view">CSV.view</a>
+        <a href="#diff.view">DIFF.view</a>
+        <a href="#log.view">LOG.view</a>
+        <a href="#xml.view">XML.view</a>
+        <a href="#yaml.view">YAML.view</a>
       </nav>
     </header>
 
@@ -32,8 +39,9 @@
           <a href="https://github.com/byuwur/md.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="md.view-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="md.view-source-error">
 # North Ridge
 
 Field notes from the **autumn transect**.
@@ -43,8 +51,9 @@ Field notes from the **autumn transect**.
 - Visibility: clear</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="md.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="md.view-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -97,8 +106,9 @@ Field notes from the **autumn transect**.
           <a href="https://github.com/byuwur/md.edit">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="md.edit-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="md.edit-source-error">
 # Field notebook
 
 Edit this entry here or in the Markdown editor.
@@ -107,8 +117,9 @@ Edit this entry here or in the Markdown editor.
 - Cedar Pass</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="md.edit-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="md.edit-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -139,23 +150,23 @@ Edit this entry here or in the Markdown editor.
   "historyLimit": 200,
   "codeHighlighting": true,
   "tools": [
-    "heading",
-    "undo",
-    "redo",
-    "bold",
-    "italic",
-    "strikethrough",
-    "inlineCode",
-    "bulletList",
-    "orderedList",
-    "checklist",
-    "link",
-    "image",
-    "table",
-    "codeBlock",
-    "blockquote",
-    "details",
-    "horizontalRule"
+"heading",
+"undo",
+"redo",
+"bold",
+"italic",
+"strikethrough",
+"inlineCode",
+"bulletList",
+"orderedList",
+"checklist",
+"link",
+"image",
+"table",
+"codeBlock",
+"blockquote",
+"details",
+"horizontalRule"
   ]
 }</textarea
         >
@@ -174,8 +185,9 @@ Edit this entry here or in the Markdown editor.
           <a href="https://github.com/byuwur/code.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="code.view-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="code.view-source-error">
 export function average(readings) {
   const total = readings.reduce((sum, value) =&gt; sum + value, 0);
   return total / readings.length;
@@ -184,8 +196,9 @@ export function average(readings) {
 const temperature = average([12.4, 17.8]);</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="code.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="code.view-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -232,33 +245,35 @@ const temperature = average([12.4, 17.8]);</textarea
           <a href="https://github.com/byuwur/json.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="json.view-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="json.view-source-error">
 {
   "station": "North Ridge",
   "survey": "Autumn transect",
   "elevation_m": 1840,
   "active": true,
   "readings": [
-    {
-      "time": "08:00",
-      "temperature_c": 12.4
-    },
-    {
-      "time": "12:00",
-      "temperature_c": 17.8
-    }
+{
+  "time": "08:00",
+  "temperature_c": 12.4
+},
+{
+  "time": "12:00",
+  "temperature_c": 17.8
+}
   ],
   "sensors": [
-    "barometer",
-    "thermometer",
-    "anemometer"
+"barometer",
+"thermometer",
+"anemometer"
   ]
 }</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="json.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="json.view-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -309,16 +324,18 @@ const temperature = average([12.4, 17.8]);</textarea
           <a href="https://github.com/byuwur/csv.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="csv.view-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="csv.view-source-error">
 Station,Elevation (m),Temperature (C)
 North Ridge,1840,12.4
 Cedar Pass,1620,14.1
 Lake Basin,980,18.6</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="csv.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="csv.view-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -371,21 +388,25 @@ Lake Basin,980,18.6</textarea
           <a href="https://github.com/byuwur/diff.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Before<textarea name="before" spellcheck="false" aria-describedby="diff.view-source-error">
+      <label>
+        Before
+        <textarea name="before" spellcheck="false" aria-describedby="diff.view-source-error">
 station: North Ridge
 elevation: 1800
 status: pending</textarea
-        ></label
-      ><label
-        >After<textarea name="source" spellcheck="false" aria-describedby="diff.view-source-error">
+        >
+      </label>
+      <label>
+        After
+        <textarea name="source" spellcheck="false" aria-describedby="diff.view-source-error">
 station: North Ridge
 elevation: 1840
 status: verified</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="diff.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="diff.view-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -437,15 +458,17 @@ status: verified</textarea
           <a href="https://github.com/byuwur/log.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="log.view-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="log.view-source-error">
 2026-10-01 08:00:00 INFO Survey started
 2026-10-01 08:04:18 WARN North Ridge signal weak
 2026-10-01 08:04:25 INFO Connection restored</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="log.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="log.view-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -497,16 +520,18 @@ status: verified</textarea
           <a href="https://github.com/byuwur/xml.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="xml.view-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="xml.view-source-error">
 &lt;survey season="autumn"&gt;
   &lt;station name="North Ridge" elevation="1840" /&gt;
   &lt;station name="Cedar Pass" elevation="1620" /&gt;
 &lt;/survey&gt;</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="xml.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="xml.view-settings-error">
 {
   "theme": "light",
   "palette": "github",
@@ -555,18 +580,20 @@ status: verified</textarea
           <a href="https://github.com/byuwur/yaml.view">GitHub</a>
         </p>
       </div>
-      <label
-        >Input<textarea name="source" spellcheck="false" aria-describedby="yaml.view-source-error">
+      <label>
+        Input
+        <textarea name="source" spellcheck="false" aria-describedby="yaml.view-source-error">
 survey: Autumn transect
 stations:
   - name: North Ridge
-    elevation: 1840
+elevation: 1840
   - name: Cedar Pass
-    elevation: 1620</textarea
+elevation: 1620</textarea
         >
       </label>
-      <label
-        >Options (JSON)<textarea name="settings" spellcheck="false" aria-describedby="yaml.view-settings-error">
+      <label>
+        Options (JSON)
+        <textarea name="settings" spellcheck="false" aria-describedby="yaml.view-settings-error">
 {
   "theme": "light",
   "palette": "github",

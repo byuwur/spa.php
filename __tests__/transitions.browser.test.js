@@ -58,7 +58,8 @@ async function pageFor(t, common = false) {
       });
     return route.fulfill({
       contentType: "text/html; charset=UTF-8",
-      body: /* HTML */ `<!doctype html>
+      body: /* HTML */ `
+        <!doctype html>
         <html>
           <head>
             <meta charset="UTF-8" />
@@ -84,7 +85,8 @@ async function pageFor(t, common = false) {
             <div id="plain">Plain</div>
             <div class="byCODEdocument"><span id="embedded">Code</span></div>
           </body>
-        </html>`
+        </html>
+      `
     });
   });
   await page.goto("https://motion.test/");

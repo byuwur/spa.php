@@ -63,11 +63,24 @@
     panel.id = "privacy-controls";
     panel.className = "by-privacy-panel";
     panel.setAttribute("aria-labelledby", "by-privacy-title");
-    panel.innerHTML = /* HTML */ `<header><strong id="by-privacy-title"></strong><button type="button" data-close></button></header>
+    panel.innerHTML = /* HTML */ `
+      <header>
+        <strong id="by-privacy-title"></strong>
+        <button type="button" data-close></button>
+      </header>
       <p data-message></p>
-      <p data-links><a data-policy></a><span data-divider aria-hidden="true"> · </span><a data-cookies></a></p>
+      <p data-links>
+        <a data-policy></a>
+        <span data-divider aria-hidden="true">·</span>
+        <a data-cookies></a>
+      </p>
       <p id="by-privacy-status" data-status role="status" hidden></p>
-      <div class="by-privacy-actions"><button type="button" data-choice="yes"></button><button type="button" data-choice="no"></button><button type="button" data-settings aria-controls="by-privacy-status"></button></div>`;
+      <div class="by-privacy-actions">
+        <button type="button" data-choice="yes"></button>
+        <button type="button" data-choice="no"></button>
+        <button type="button" data-settings aria-controls="by-privacy-status"></button>
+      </div>
+    `;
     const settings = panel.querySelector("[data-settings]");
     const status = panel.querySelector("[data-status]");
     const style = document.createElement("style");

@@ -425,13 +425,37 @@ function make_http_request(options) {
     .then(function (response) {
       if (appIsDEV) console.log(`Response (${elementId}):`, response);
       if (loudFail && ![200, 201, 202].includes(response?.status))
-        return show_modal_front("modal_front", "danger", "ERROR", /* HTML */ `Ocurrió un error.<br />Disculpe las molestias, intente nuevamente.<br /><code>(${escape_html(response?.message)})</code>`, true);
+        return show_modal_front(
+          "modal_front",
+          "danger",
+          "ERROR",
+          /* HTML */ `
+            Ocurrió un error.
+            <br />
+            Disculpe las molestias, intente nuevamente.
+            <br />
+            <code>(${escape_html(response?.message)})</code>
+          `,
+          true
+        );
       return response?.data ?? response;
     })
     .catch(function (xhr, status, error) {
       console.error(`Error (${elementId}): ${xhr?.status} ${status} ${error} "${xhr?.responseJSON?.message ?? xhr?.responseText}"`, appIsDEV ? xhr : "");
       if (loudFail)
-        show_modal_front("modal_front", "danger", "ERROR", /* HTML */ `Ocurrió un error.<br />Disculpe las molestias, intente nuevamente.<br /><code>(${escape_html(xhr?.responseJSON?.message ?? xhr?.responseText)})</code>`, true);
+        show_modal_front(
+          "modal_front",
+          "danger",
+          "ERROR",
+          /* HTML */ `
+            Ocurrió un error.
+            <br />
+            Disculpe las molestias, intente nuevamente.
+            <br />
+            <code>(${escape_html(xhr?.responseJSON?.message ?? xhr?.responseText)})</code>
+          `,
+          true
+        );
       return null;
     });
 }
@@ -508,14 +532,38 @@ function element_make_http_request(options) {
         .then(function (response) {
           if (appIsDEV) console.log(`Response (${elementId}):`, response);
           if (loudFail && ![200, 201, 202].includes(response?.status))
-            return show_modal_front("modal_front", "danger", "ERROR", /* HTML */ `Ocurrió un error.<br />Disculpe las molestias, intente nuevamente.<br /><code>(${escape_html(response?.message)})</code>`, true);
+            return show_modal_front(
+              "modal_front",
+              "danger",
+              "ERROR",
+              /* HTML */ `
+                Ocurrió un error.
+                <br />
+                Disculpe las molestias, intente nuevamente.
+                <br />
+                <code>(${escape_html(response?.message)})</code>
+              `,
+              true
+            );
           doneFn(response?.data ?? response);
           return response?.data ?? response;
         })
         .catch(function (xhr, status, error) {
           console.error(`Error (${elementId}): ${xhr?.status} ${status} ${error} "${xhr?.responseJSON?.message ?? xhr?.responseText}"`, appIsDEV ? xhr : "");
           if (loudFail)
-            show_modal_front("modal_front", "danger", "ERROR", /* HTML */ `Ocurrió un error.<br />Disculpe las molestias, intente nuevamente.<br /><code>(${escape_html(xhr?.responseJSON?.message ?? xhr?.responseText)})</code>`, true);
+            show_modal_front(
+              "modal_front",
+              "danger",
+              "ERROR",
+              /* HTML */ `
+                Ocurrió un error.
+                <br />
+                Disculpe las molestias, intente nuevamente.
+                <br />
+                <code>(${escape_html(xhr?.responseJSON?.message ?? xhr?.responseText)})</code>
+              `,
+              true
+            );
           failFn();
           return null;
         })
@@ -571,7 +619,9 @@ function init_websocket(options) {
   const logToEl = (label, data = "") => {
     if (!logging) return;
     const now = new Date().toISOString().replace("T", "_").replaceAll(":", "-").split(".")[0];
-    const $pre = $(/* HTML */ `<pre></pre>`).text(`${label}: [${now}]\n${data}`);
+    const $pre = $(/* HTML */ `
+      <pre></pre>
+    `).text(`${label}: [${now}]\n${data}`);
     $(elId).append($pre);
   };
 

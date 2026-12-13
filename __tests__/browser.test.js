@@ -40,7 +40,10 @@ test("privacy links and buttons reopen one panel without changing consent or the
   await page.route(url, (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: /* HTML */ `<a href="#cookie-controls">Cookies</a><button data-target="#privacy-controls">Preferences</button>`
+      body: /* HTML */ `
+        <a href="#cookie-controls">Cookies</a>
+        <button data-target="#privacy-controls">Preferences</button>
+      `
     })
   );
   await page.goto(url + "#privacy-controls");
@@ -104,11 +107,13 @@ test("closing the themed banner persists across hosts without recording consent"
   await context.route("https://*.example.test/**", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: /* HTML */ `<html lang="en" data-bs-theme="light">
-        <body>
-          <a href="#privacy-controls">Manage privacy</a>
-        </body>
-      </html>`
+      body: /* HTML */ `
+        <html lang="en" data-bs-theme="light">
+          <body>
+            <a href="#privacy-controls">Manage privacy</a>
+          </body>
+        </html>
+      `
     })
   );
   const page = await context.newPage();
@@ -186,8 +191,11 @@ test("local HTML and CSRF utilities work without jQuery or SPA initialization", 
   await page.route("https://utilities.test/**", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: /* HTML */ `<!doctype html><head></head>
-        <body></body>`
+      body: /* HTML */ `
+        <!doctype html>
+        <head></head>
+        <body></body>
+      `
     })
   );
   await page.goto("https://utilities.test/");
@@ -245,12 +253,14 @@ async function application(t, preferences = {}) {
   await page.route("**/*", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: /* HTML */ `<main id="spa-content"></main>
+      body: /* HTML */ `
+        <main id="spa-content"></main>
         <div id="spa-loader"></div>
         <div id="component"></div>
         <div id="section"></div>
         <form id="form"><button type="submit"></button></form>
-        <form id="other"></form>`
+        <form id="other"></form>
+      `
     })
   );
   await page.goto("https://example.test/app/known?q=a?b");
@@ -300,12 +310,16 @@ async function initializePage(page, preferences = {}) {
           else
             pending.resolve(
               /_error\.(php|html)/.test(options.url)
-                ? /* HTML */ `<html>
-                    <body>
-                      Error fixture
-                    </body>
-                  </html>`
-                : /* HTML */ `<p>Fragment</p>`
+                ? /* HTML */ `
+                    <html>
+                      <body>
+                        Error fixture
+                      </body>
+                    </html>
+                  `
+                : /* HTML */ `
+                    <p>Fragment</p>
+                  `
             );
         },
         options.url.includes("slow.php") ? 100 : 0
@@ -348,16 +362,24 @@ test("the loader paints the configured fade and resets immediately for the next 
 test("sidebar selection follows the loaded route and respects the app's current page", { skip: Boolean(reference) }, async (t) => {
   const page = await application(t);
   const states = await page.evaluate(async () => {
-    document.body.insertAdjacentHTML("beforeend", /* HTML */ `<nav id="bywr-sidebar">
-      <div class="bywr-sidebar-options">
-        <a class="bywr-sidebar-option" href="https://outside.test/known">Outside</a>
-        <a class="bywr-sidebar-option" href="/app/known" download>Download</a>
-        <a class="bywr-sidebar-option" href="/app/known/">Known</a>
-        <a class="bywr-sidebar-option" href="/next">Next</a>
-      </div>
-      <a class="bywr-sidebar-option" href="/app/known">Language</a>
-    </nav>`);
-    const selected = () => $("#bywr-sidebar .active").map((_, link) => link.textContent).get();
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      /* HTML */ `
+        <nav id="bywr-sidebar">
+          <div class="bywr-sidebar-options">
+            <a class="bywr-sidebar-option" href="https://outside.test/known">Outside</a>
+            <a class="bywr-sidebar-option" href="/app/known" download>Download</a>
+            <a class="bywr-sidebar-option" href="/app/known/">Known</a>
+            <a class="bywr-sidebar-option" href="/next">Next</a>
+          </div>
+          <a class="bywr-sidebar-option" href="/app/known">Language</a>
+        </nav>
+      `
+    );
+    const selected = () =>
+      $("#bywr-sidebar .active")
+        .map((_, link) => link.textContent)
+        .get();
     await bySPA.load("/known/$/id/42?mode=list");
     const known = selected();
     await bySPA.load("/next");
@@ -399,7 +421,9 @@ test("route metadata overrides shell defaults and releases them on the next navi
     bySPA.ROUTES["/late"] = { URI: "/late-fragment", METADATA: { title: "Late" } };
     const superseded = bySPA.load("/late");
     await bySPA.load("/known");
-    slow.resolve(/* HTML */ `<p>Late fragment</p>`);
+    slow.resolve(/* HTML */ `
+      <p>Late fragment</p>
+    `);
     await superseded;
     $.ajax = () => $.Deferred().reject({ status: 500 }, "error", "test").promise();
     await bySPA.load("/kit");
@@ -622,12 +646,15 @@ async function loadKit(t) {
     await page.addScriptTag({ path: path.join(__dirname, "../js", file + ".min.js") });
   }
   for (const file of ["_fonts.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
-  await page.evaluate((kit) => {
-    window.byStorage = { getItem: () => null };
-    window.bySPA = { HOME_PATH: "" };
-    $(document.body).html(kit);
-    byFont.init();
-  }, fs.readFileSync(path.join(__dirname, "../demo/kit.html"), "utf8"));
+  await page.evaluate(
+    (kit) => {
+      window.byStorage = { getItem: () => null };
+      window.bySPA = { HOME_PATH: "" };
+      $(document.body).html(kit);
+      byFont.init();
+    },
+    fs.readFileSync(path.join(__dirname, "../demo/kit.html"), "utf8")
+  );
 
   await page.locator("#kit-fields + details").waitFor();
   return page;
@@ -639,7 +666,11 @@ test("UI kit label sizes keep the field gap and update only the labels in the ex
   const initial = await code.inputValue();
   await page.locator("#bootstrap-username").fill("Private input");
 
-  for (const [modifier, size] of [["form-label-sm", 0.625], ["form-label-lg", 0.875], ["", 0.75]]) {
+  for (const [modifier, size] of [
+    ["form-label-sm", 0.625],
+    ["form-label-lg", 0.875],
+    ["", 0.75]
+  ]) {
     await page.locator("#kit-label-size").selectOption(modifier);
     await waitForTransitions(page);
     const dimensions = await page.locator("#kit-fields label").evaluateAll((labels) => {
@@ -648,7 +679,7 @@ test("UI kit label sizes keep the field gap and update only the labels in the ex
       const sizes = labels.map((label) => {
         const style = getComputedStyle(label);
         const scale = style.transform === "none" ? 1 : new DOMMatrixReadOnly(style.transform).a;
-        return parseFloat(style.fontSize) * scale / rem;
+        return (parseFloat(style.fontSize) * scale) / rem;
       });
       return { gap: gap / rem, sizes };
     });
@@ -744,7 +775,10 @@ test("theme changes share text colors while backgrounds and the switch move", as
   await page.setContent(/* HTML */ `
     <main data-bs-theme="light" class="text-body">
       <button class="theme-toggle" aria-pressed="false"></button>
-      <section class="bg-body"><span>Title</span><span class="text-body-secondary">Detail</span></section>
+      <section class="bg-body">
+        <span>Title</span>
+        <span class="text-body-secondary">Detail</span>
+      </section>
     </main>
   `);
   await loadCommonStyles(page);
@@ -774,7 +808,10 @@ test("responsive widths follow the viewport while the sidebar and its content mo
     <main class="app-container" data-bs-theme="light"><div style="width: 50vw"></div></main>
   `);
   await loadCommonStyles(page);
-  for (const [width, dimension, padding] of [[800, "width", "padding-left"], [390, "height", "padding-top"]]) {
+  for (const [width, dimension, padding] of [
+    [800, "width", "padding-left"],
+    [390, "height", "padding-top"]
+  ]) {
     await page.setViewportSize({ width, height: 600 });
     assert.equal(await page.locator("main div").evaluate((box) => box.offsetWidth), width / 2);
     await waitForTransitions(page);
@@ -848,7 +885,9 @@ test("solid backgrounds follow the palette and respect explicit text colors", as
       <span class="text-white">Override</span>
     </div>
     <button class="btn btn-primary">Button</button>
-    <div class="pagination"><div class="page-item active"><button class="page-link">1</button></div></div>
+    <div class="pagination">
+      <div class="page-item active"><button class="page-link">1</button></div>
+    </div>
   `);
   await page.addStyleTag({ path: path.join(__dirname, "../css/shards.css") });
   await loadCommonStyles(page);
@@ -896,11 +935,17 @@ test("sidebar borders identify the current page and hover keeps link and icon co
     <nav class="bywr-sidebar bywr-sidebar-expanded bywr-accordion text-white">
       <div class="bywr-sidebar-options">
         <a class="bywr-sidebar-option active" href="#home">Home</a>
-        <a class="bywr-sidebar-option" href="#kit"><i>+</i><span>UI Kit</span></a>
+        <a class="bywr-sidebar-option" href="#kit">
+          <i>+</i>
+          <span>UI Kit</span>
+        </a>
       </div>
     </nav>
     <main style="margin-left: 22rem">
-      <a href="#custom" style="color: teal"><i style="color: coral">+</i>Custom</a>
+      <a href="#custom" style="color: teal">
+        <i style="color: coral">+</i>
+        Custom
+      </a>
       <a href="#light" class="link-light text-decoration-underline">Light</a>
       <a href="#primary" class="text-primary link">Primary</a>
       <a href="#white" class="text-white">White</a>

@@ -2,7 +2,9 @@
 require_once "../_init.php";
 require_once "{$TO_HOME}/_functions.php";
 ?>
-<?= date("Y") . PHP_EOL ?><script>console.log(Math.floor(Date.now()/1000));</script><?= time() . PHP_EOL ?>
+<?= date("Y") . PHP_EOL ?><script>
+  console.log(Math.floor(Date.now() / 1000));
+</script><?= time() . PHP_EOL ?>
 <?php
 $test = validate_value("0");
 echo $test != "0" ? "true" : "false" . PHP_EOL;
