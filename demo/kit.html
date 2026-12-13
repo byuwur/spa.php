@@ -1,1160 +1,1205 @@
-<!--
+<!doctype html>
+<html lang="en">
+  <!--
   File: demo/kit.html
   Desc: Demonstrates the shared UI components and their widget lifecycles.
-  Deps: jQuery, byCommon, byStorage, Bootstrap, Select2, Dropzone and Pickr.
+  Deps: byLoad, jQuery, Popper, Bootstrap, Font Awesome, Shards, Swiper, Select2, Pickr, Dropzone, byCommon and byFont.
   Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 -->
-
-<!-- Keep this presentation-only fragment identical in spa.js and spa.php. -->
-<div class="bg-body-tertiary text-body app-container" lang="en" data-demo-surface data-bs-theme="light" id="ui-kit">
-  <header class="py-4 bg-body border-bottom">
-    <div class="container ps-4 pe-2 pe-sm-4">
-      <div class="d-flex align-items-center justify-content-between gap-2 py-3 me-5 mb-3">
-        <h1 class="display-4 fw-bold mb-0">BONYUR's SPA UI kit.</h1>
-        <button type="button" class="theme-toggle" data-demo-theme title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
-          </svg>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
-          </svg>
-        </button>
-      </div>
-      <blockquote class="blockquote border-start border-3 ps-3 mb-0">
-        <p>Simple is complicated enough.</p>
-        <footer class="blockquote-footer">Our approach to building</footer>
-      </blockquote>
-      <nav class="d-flex flex-wrap column-gap-3 row-gap-2 mt-4" aria-label="UI kit sections">
-        <a href="#kit-colors" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Colors
-        </a>
-        <a href="#kit-typography" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Typography
-        </a>
-        <a href="#kit-layout" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Layout
-        </a>
-        <a href="#kit-icons" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Icons
-        </a>
-        <a href="#kit-buttons" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Buttons
-        </a>
-        <a href="#kit-forms" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Forms
-        </a>
-        <a href="#kit-cards" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Cards
-        </a>
-        <a href="#kit-tables" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Tables
-        </a>
-        <a href="#kit-navigation" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Navigation
-        </a>
-        <a href="#kit-feedback" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Feedback
-        </a>
-        <a href="#kit-overlays" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Overlays
-        </a>
-        <a href="#libraries-demo" class="link-body-emphasis small">
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-          Libraries
-        </a>
-      </nav>
-    </div>
-  </header>
-  <div class="container px-4">
-    <section id="kit-colors" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-colors-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">01</span>
-      <h2 id="kit-colors-title" class="h3 mt-2 mb-3">Colors</h2>
-      <p class="text-body-secondary mb-4">Solid backgrounds choose black or white text automatically.</p>
-      <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2 g-md-3 text-center">
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-primary py-4 py-md-5">Primary</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-primary</code>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BONYUR's SPA UI kit</title>
+  </head>
+  <body>
+    <div class="bg-body-tertiary text-body app-container" lang="en" data-demo-surface data-bs-theme="light" id="ui-kit">
+      <header class="py-4 bg-body border-bottom">
+        <div class="container ps-4 pe-2 pe-sm-4">
+          <div class="d-flex align-items-center justify-content-between gap-2 py-3 me-5 mb-3">
+            <h1 class="display-4 fw-bold mb-0">BONYUR's SPA UI kit.</h1>
+            <button type="button" class="theme-toggle" data-demo-theme title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
+              </svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
+              </svg>
+            </button>
           </div>
+          <blockquote class="blockquote border-start border-3 ps-3 mb-0">
+            <p>Simple is complicated enough.</p>
+            <footer class="blockquote-footer">Our approach to building</footer>
+          </blockquote>
+          <nav class="d-flex flex-wrap column-gap-3 row-gap-2 mt-4" aria-label="UI kit sections">
+            <a href="#kit-colors" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Colors
+            </a>
+            <a href="#kit-typography" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Typography
+            </a>
+            <a href="#kit-layout" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Layout
+            </a>
+            <a href="#kit-icons" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Icons
+            </a>
+            <a href="#kit-buttons" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Buttons
+            </a>
+            <a href="#kit-forms" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Forms
+            </a>
+            <a href="#kit-cards" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Cards
+            </a>
+            <a href="#kit-tables" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Tables
+            </a>
+            <a href="#kit-navigation" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Navigation
+            </a>
+            <a href="#kit-feedback" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Feedback
+            </a>
+            <a href="#kit-overlays" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Overlays
+            </a>
+            <a href="#libraries-demo" class="link-body-emphasis small">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              Libraries
+            </a>
+          </nav>
         </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-secondary py-4 py-md-5">Secondary</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-secondary</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-tertiary py-4 py-md-5">Tertiary</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-tertiary</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-quarternary py-4 py-md-5">Quaternary</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-quarternary</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-success py-4 py-md-5">Success</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-success</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-danger py-4 py-md-5">Danger</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-danger</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-warning py-4 py-md-5">Warning</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-warning</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-info py-4 py-md-5">Info</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-info</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-light py-4 py-md-5">Light</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-light</code>
-          </div>
-        </div>
-        <div class="col">
-          <div class="overflow-hidden border rounded bg-body">
-            <div class="bg-dark py-4 py-md-5">Dark</div>
-            <code class="d-block text-break py-2 py-sm-3">.bg-dark</code>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="kit-typography" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-typography-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">02</span>
-      <h2 id="kit-typography-title" class="h3 mt-2 mb-3">Typography</h2>
-      <p class="text-body-secondary mb-4">A scale for everything from a first impression to the fine print.</p>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Type scale</h3>
-        <dl class="mb-0">
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Display</dt>
-            <dd class="display-4 col-sm-9 mb-0">Less, but better.</dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 1</dt>
-            <dd class="h1 col-sm-9 mb-0">A clear beginning.</dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 2</dt>
-            <dd class="h2 col-sm-9 mb-0">Room for ideas.</dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 3</dt>
-            <dd class="h3 col-sm-9 mb-0">Every detail matters.</dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 4</dt>
-            <dd class="h4 col-sm-9 mb-0">Make it readable.</dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 5</dt>
-            <dd class="h5 col-sm-9 mb-0">Keep it simple.</dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 6</dt>
-            <dd class="h6 col-sm-9 mb-0">Down to the smallest detail.</dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Body</dt>
-            <dd class="col-sm-9 mb-0">
-              Good interfaces give content room to breathe. Use
-              <strong>weight</strong>
-              ,
-              <em>emphasis</em>
-              , and
-              <mark>highlights</mark>
-              with purpose.
-            </dd>
-          </div>
-          <div class="row py-3 border-bottom">
-            <dt class="col-sm-3 small fw-normal text-body-secondary">Small / muted</dt>
-            <dd class="small text-body-secondary col-sm-9 mb-0">A little context goes a long way.</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-    <section id="kit-layout" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-layout-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">03</span>
-      <h2 id="kit-layout-title" class="h3 mt-2 mb-3">Layout</h2>
-      <p class="text-body-secondary mb-4">Stack content on small screens. Give the main panel eight columns on larger screens and keep four for details.</p>
-      <div id="kit-grid" class="row g-3">
-        <div class="col-12 col-lg-8">
-          <div class="bg-body border p-3 h-100">
-            <h3 class="h6">Main panel</h3>
-            <code>.col-12 .col-lg-8</code>
-          </div>
-        </div>
-        <div class="col-12 col-lg-4">
-          <aside class="bg-body border p-3 h-100">
-            <h3 class="h6">Details</h3>
-            <code>.col-12 .col-lg-4</code>
-          </aside>
-        </div>
-      </div>
-    </section>
-    <section id="kit-icons" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-icons-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">04</span>
-      <h2 id="kit-icons-title" class="h3 mt-2 mb-3">Icons</h2>
-      <p class="text-body-secondary mb-4">Small visual cues from the bundled Font Awesome collection.</p>
-      <div class="p-3 bg-body border rounded mb-3 row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mx-0 text-center">
-        <div class="col">
-          <i class="fas fa-house d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
-          <span class="small text-body-secondary">Home</span>
-        </div>
-        <div class="col">
-          <i class="fas fa-magnifying-glass d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
-          <span class="small text-body-secondary">Search</span>
-        </div>
-        <div class="col">
-          <i class="fas fa-heart d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
-          <span class="small text-body-secondary">Favorite</span>
-        </div>
-        <div class="col">
-          <i class="fas fa-bell d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
-          <span class="small text-body-secondary">Notification</span>
-        </div>
-        <div class="col">
-          <i class="fas fa-user d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
-          <span class="small text-body-secondary">Profile</span>
-        </div>
-        <div class="col">
-          <i class="fas fa-gear d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
-          <span class="small text-body-secondary">Settings</span>
-        </div>
-      </div>
-    </section>
-    <section id="kit-buttons" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-buttons-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">05</span>
-      <h2 id="kit-buttons-title" class="h3 mt-2 mb-3">Buttons</h2>
-      <p class="text-body-secondary mb-4">Filled, outlined, rounded, and sized to fit the moment.</p>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Theme &amp; semantic variants</h3>
-        <div class="d-flex flex-wrap align-items-center gap-3">
-          <button type="button" class="btn btn-primary">Primary</button>
-          <button type="button" class="btn btn-secondary">Secondary</button>
-          <button type="button" class="btn btn-tertiary">Tertiary</button>
-          <button type="button" class="btn btn-quarternary">Quaternary</button>
-          <button type="button" class="btn btn-success">Success</button>
-          <button type="button" class="btn btn-danger">Danger</button>
-          <button type="button" class="btn btn-warning">Warning</button>
-          <button type="button" class="btn btn-info">Info</button>
-          <button type="button" class="btn btn-light">Light</button>
-          <button type="button" class="btn btn-dark">Dark</button>
-        </div>
-      </div>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Outline</h3>
-        <div class="d-flex flex-wrap align-items-center gap-3">
-          <button type="button" class="btn btn-outline-primary">Primary</button>
-          <button type="button" class="btn btn-outline-secondary">Secondary</button>
-          <button type="button" class="btn btn-outline-success">Success</button>
-          <button type="button" class="btn btn-outline-danger">Danger</button>
-          <button type="button" class="btn btn-outline-warning">Warning</button>
-          <button type="button" class="btn btn-outline-info">Info</button>
-          <div class="bg-dark rounded p-2 d-flex flex-wrap align-items-center gap-2">
-            <span class="small">Light on dark surface</span>
-            <button type="button" class="btn btn-outline-light">Light</button>
-          </div>
-          <div class="bg-light rounded p-2 d-flex flex-wrap align-items-center gap-2">
-            <span class="small">Dark on light surface</span>
-            <button type="button" class="btn btn-outline-dark">Dark</button>
-          </div>
-        </div>
-      </div>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Shapes, sizes &amp; states</h3>
-        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-          <button type="button" class="btn btn-primary rounded-0">Squared</button>
-          <button type="button" class="btn btn-primary rounded-pill">Pill-shaped</button>
-          <button type="button" class="btn btn-outline-primary rounded-pill">
-            <i class="fas fa-arrow-down me-2" aria-hidden="true"></i>
-            Download
-          </button>
-          <button type="button" class="btn btn-primary" disabled="">Disabled</button>
-          <button type="button" class="btn btn-dark btn-lg">Large</button>
-          <button type="button" class="btn btn-dark">Default</button>
-          <button type="button" class="btn btn-dark btn-sm">Small</button>
-          <div class="btn-group" role="group" aria-label="Alignment examples">
-            <button type="button" class="btn btn-outline-secondary">Left</button>
-            <button type="button" class="btn btn-outline-secondary">Center</button>
-            <button type="button" class="btn btn-outline-secondary">Right</button>
-          </div>
-        </div>
-      </div>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Shared color utilities</h3>
-        <div class="d-flex flex-wrap gap-3 mb-3">
-          <span class="bg-primary rounded p-3">Primary background</span>
-          <span class="bg-secondary rounded p-3">Secondary background</span>
-          <span class="bg-tertiary rounded p-3">Tertiary background</span>
-          <span class="bg-quarternary rounded p-3">Quaternary background</span>
-        </div>
-        <div class="d-flex flex-wrap gap-3">
-          <span class="text-primary">Primary text</span>
-          <span class="text-secondary">Secondary text</span>
-          <span class="text-tertiary">Tertiary text</span>
-          <span class="text-quarternary">Quaternary text</span>
-        </div>
-      </div>
-    </section>
-    <section id="kit-forms" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-forms-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">06</span>
-      <h2 id="kit-forms-title" class="h3 mt-2 mb-3">Form controls</h2>
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 me-5">
-        <p class="text-body-secondary mb-0">
-          Choose a class or attribute on the field wrapper. Set
-          <code>--field-accent</code>
-          to change the focus color.
-        </p>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <label class="form-label mb-0" for="kit-label-size">Label size</label>
-          <select class="form-select form-select-sm w-auto" id="kit-label-size">
-            <option value="form-label-sm">Small · .form-label-sm</option>
-            <option value="" selected>Default · .form-label</option>
-            <option value="form-label-lg">Large · .form-label-lg</option>
-          </select>
-        </div>
-      </div>
-      <div id="kit-fields" class="row g-3">
-        <div class="col-12 col-lg-4">
-          <div class="p-3 bg-body border h-100">
-            <h3 class="h6 mb-2">Bootstrap</h3>
-            <p class="small">
-              <code>.field-bootstrap</code>
-              <br />
-              <code>data-field="bootstrap"</code>
-            </p>
-            <div class="field-bootstrap">
-              <label for="bootstrap-username" class="form-label">Username</label>
-              <input id="bootstrap-username" class="form-control" placeholder=" " autocomplete="off" />
-            </div>
-            <div data-field="bootstrap" class="mt-3">
-              <label for="bootstrap-email" class="form-label">Email address</label>
-              <input id="bootstrap-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
-            </div>
-          </div>
-        </div>
-        <div class="col-12 col-lg-4">
-          <div class="p-3 bg-body border h-100">
-            <h3 class="h6 mb-2">Shards</h3>
-            <p class="small">
-              <code>.field-shards</code>
-              <br />
-              <code>data-field="shards"</code>
-            </p>
-            <div class="field-shards">
-              <label for="shards-username" class="form-label">Username</label>
-              <input id="shards-username" class="form-control" placeholder=" " autocomplete="off" />
-            </div>
-            <div data-field="shards" class="mt-3">
-              <label for="shards-email" class="form-label">Email address</label>
-              <input id="shards-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
-            </div>
-          </div>
-        </div>
-        <div class="col-12 col-lg-4">
-          <div class="p-3 bg-body border h-100">
-            <h3 class="h6 mb-2">Material</h3>
-            <p class="small">
-              <code>.field-material</code>
-              <br />
-              <code>data-field="material"</code>
-            </p>
-            <div class="field-material">
-              <label for="material-username" class="form-label">Username</label>
-              <input id="material-username" class="form-control" placeholder=" " autocomplete="off" />
-            </div>
-            <div data-field="material" class="mt-3">
-              <label for="material-email" class="form-label">Email address</label>
-              <input id="material-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <p class="form-text mb-4">
-        For Material fields, use
-        <code>placeholder=" "</code>
-        . Focus an empty field, type, then leave it to see the label stay above the value.
-      </p>
-      <div class="row g-3">
-        <div class="col-lg-6">
-          <div class="p-3 p-md-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-3">Form validation</h3>
-            <p class="small text-body-secondary">Try an empty form or an invalid email. This example runs locally.</p>
-            <form id="kit-form" novalidate>
-              <div class="mb-3" data-field="material">
-                <label for="kit-name" class="form-label">Name (required)</label>
-                <input id="kit-name" name="name" class="form-control" placeholder=" " autocomplete="name" required pattern=".*\S.*" aria-describedby="kit-name-error" />
-                <div id="kit-name-error" class="invalid-feedback">Enter your name.</div>
+      </header>
+      <div class="container px-4">
+        <section id="kit-colors" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-colors-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">01</span>
+          <h2 id="kit-colors-title" class="h3 mt-2 mb-3">Colors</h2>
+          <p class="text-body-secondary mb-4">Solid backgrounds choose black or white text automatically.</p>
+          <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-2 g-md-3 text-center">
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-primary py-4 py-md-5">Primary</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-primary</code>
               </div>
-              <label for="kit-email" class="form-label">Email address (required)</label>
-              <div class="input-group has-validation mb-3">
-                <span class="input-group-text" aria-hidden="true">@</span>
-                <input id="kit-email" name="email" type="email" class="form-control" placeholder="alex@example.com" autocomplete="email" required aria-describedby="kit-email-error" />
-                <div id="kit-email-error" class="invalid-feedback">Enter an email address like alex@example.com.</div>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-secondary py-4 py-md-5">Secondary</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-secondary</code>
               </div>
-              <div class="field-shards mb-3">
-                <label for="kit-select" class="form-label">Category</label>
-                <select id="kit-select" name="category" class="form-select">
-                  <option>Design</option>
-                  <option>Development</option>
-                  <option>Photography</option>
-                </select>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-tertiary py-4 py-md-5">Tertiary</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-tertiary</code>
               </div>
-              <div class="field-material mb-3" style="--field-accent: var(--secondary-foreground)">
-                <label for="kit-message" class="form-label">Message (optional)</label>
-                <textarea id="kit-message" name="message" class="form-control" rows="3" placeholder=" "></textarea>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-quarternary py-4 py-md-5">Quaternary</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-quarternary</code>
               </div>
-              <div class="d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary">Check form</button>
-                <button type="reset" class="btn btn-outline-secondary">Reset</button>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-success py-4 py-md-5">Success</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-success</code>
               </div>
-              <p role="status" class="small mt-2 mb-0"></p>
-            </form>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-danger py-4 py-md-5">Danger</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-danger</code>
+              </div>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-warning py-4 py-md-5">Warning</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-warning</code>
+              </div>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-info py-4 py-md-5">Info</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-info</code>
+              </div>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-light py-4 py-md-5">Light</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-light</code>
+              </div>
+            </div>
+            <div class="col">
+              <div class="overflow-hidden border rounded bg-body">
+                <div class="bg-dark py-4 py-md-5">Dark</div>
+                <code class="d-block text-break py-2 py-sm-3">.bg-dark</code>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="col-lg-6">
+        </section>
+        <section id="kit-typography" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-typography-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">02</span>
+          <h2 id="kit-typography-title" class="h3 mt-2 mb-3">Typography</h2>
+          <p class="text-body-secondary mb-4">A scale for everything from a first impression to the fine print.</p>
           <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">States &amp; feedback</h3>
-            <label for="kit-valid" class="form-label">Valid input</label>
-            <input id="kit-valid" class="form-control is-valid" value="Available username" aria-describedby="kit-valid-help" />
-            <div id="kit-valid-help" class="valid-feedback mb-3">Looks good!</div>
-            <label for="kit-invalid" class="form-label">Invalid input</label>
-            <input id="kit-invalid" class="form-control is-invalid" value="not-an-email" aria-invalid="true" aria-describedby="kit-invalid-help" />
-            <div id="kit-invalid-help" class="invalid-feedback mb-3">Please enter a valid email address.</div>
-            <label for="kit-disabled" class="form-label">Disabled</label>
-            <input id="kit-disabled" class="form-control mb-3" value="Not available" disabled="" />
-            <label for="kit-readonly" class="form-label">Read only</label>
-            <input id="kit-readonly" class="form-control" value="You can read and select this text" readonly="" />
+            <h3 class="h6 mb-4">Type scale</h3>
+            <dl class="mb-0">
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Display</dt>
+                <dd class="display-4 col-sm-9 mb-0">Less, but better.</dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 1</dt>
+                <dd class="h1 col-sm-9 mb-0">A clear beginning.</dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 2</dt>
+                <dd class="h2 col-sm-9 mb-0">Room for ideas.</dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 3</dt>
+                <dd class="h3 col-sm-9 mb-0">Every detail matters.</dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 4</dt>
+                <dd class="h4 col-sm-9 mb-0">Make it readable.</dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 5</dt>
+                <dd class="h5 col-sm-9 mb-0">Keep it simple.</dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Heading 6</dt>
+                <dd class="h6 col-sm-9 mb-0">Down to the smallest detail.</dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Body</dt>
+                <dd class="col-sm-9 mb-0">
+                  Good interfaces give content room to breathe. Use
+                  <strong>weight</strong>
+                  ,
+                  <em>emphasis</em>
+                  , and
+                  <mark>highlights</mark>
+                  with purpose.
+                </dd>
+              </div>
+              <div class="row py-3 border-bottom">
+                <dt class="col-sm-3 small fw-normal text-body-secondary">Small / muted</dt>
+                <dd class="small text-body-secondary col-sm-9 mb-0">A little context goes a long way.</dd>
+              </div>
+            </dl>
           </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">Checks, radios &amp; switches</h3>
-            <div class="row g-3">
-              <div class="col-sm-6">
-                <div class="form-check">
-                  <input id="kit-check" type="checkbox" class="form-check-input" checked="" />
-                  <label for="kit-check" class="form-check-label">Selected</label>
-                </div>
-                <div class="form-check">
-                  <input id="kit-check-off" type="checkbox" class="form-check-input" />
-                  <label for="kit-check-off" class="form-check-label">Unselected</label>
-                </div>
-                <div class="form-check">
-                  <input id="kit-check-disabled" type="checkbox" class="form-check-input" disabled="" />
-                  <label for="kit-check-disabled" class="form-check-label">Disabled</label>
-                </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="form-check">
-                  <input id="kit-radio-one" name="kit-radio" type="radio" class="form-check-input" checked="" />
-                  <label for="kit-radio-one" class="form-check-label">First option</label>
-                </div>
-                <div class="form-check">
-                  <input id="kit-radio-two" name="kit-radio" type="radio" class="form-check-input" />
-                  <label for="kit-radio-two" class="form-check-label">Second option</label>
-                </div>
-              </div>
-            </div>
-            <hr />
-            <div class="row g-3">
-              <div class="col-sm-6">
-                <div class="small text-body-secondary mb-2">Standard</div>
-                <div class="form-check form-switch">
-                  <input id="kit-switch" type="checkbox" role="switch" class="form-check-input" checked="" />
-                  <label for="kit-switch" class="form-check-label">Notifications</label>
-                </div>
-                <div class="form-check form-switch">
-                  <input id="kit-switch-off" type="checkbox" role="switch" class="form-check-input" />
-                  <label for="kit-switch-off" class="form-check-label">Weekly digest</label>
-                </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="small text-body-secondary mb-2">Thick</div>
-                <div class="form-check form-switch form-switch-lg">
-                  <input id="kit-switch-lg" type="checkbox" role="switch" class="form-check-input" checked="" />
-                  <label for="kit-switch-lg" class="form-check-label">Notifications</label>
-                </div>
-                <div class="form-check form-switch form-switch-lg">
-                  <input id="kit-switch-lg-off" type="checkbox" role="switch" class="form-check-input" />
-                  <label for="kit-switch-lg-off" class="form-check-label">Weekly digest</label>
-                </div>
+        </section>
+        <section id="kit-layout" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-layout-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">03</span>
+          <h2 id="kit-layout-title" class="h3 mt-2 mb-3">Layout</h2>
+          <p class="text-body-secondary mb-4">Stack content on small screens. Give the main panel eight columns on larger screens and keep four for details.</p>
+          <div id="kit-grid" class="row g-3">
+            <div class="col-12 col-lg-8">
+              <div class="bg-body border p-3 h-100">
+                <h3 class="h6">Main panel</h3>
+                <code>.col-12 .col-lg-8</code>
               </div>
             </div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">Range, date &amp; file</h3>
-            <label for="kit-range" class="form-label">Volume</label>
-            <input id="kit-range" type="range" class="form-range mb-0" min="0" max="100" value="40" />
-            <div class="d-flex justify-content-between small text-body-secondary mb-3" aria-hidden="true">
-              <span>0</span>
-              <span>100</span>
-            </div>
-            <label for="kit-date" class="form-label">Date</label>
-            <input id="kit-date" type="date" class="form-control mb-3" value="2026-09-30" />
-            <label for="kit-file" class="form-label">Choose a file</label>
-            <input id="kit-file" type="file" class="form-control" aria-describedby="kit-file-help" />
-            <div id="kit-file-help" class="form-text">Local selection only. No file is uploaded.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="kit-cards" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-cards-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">07</span>
-      <h2 id="kit-cards-title" class="h3 mt-2 mb-3">Cards</h2>
-      <p class="text-body-secondary mb-4">A flexible frame for a story, a collection, or a little inspiration.</p>
-      <div class="row g-4">
-        <div class="col-lg-4">
-          <article class="card h-100">
-            <div data-bs-theme="light" class="text-center p-5 display-4 bg-light text-primary" aria-hidden="true"><i class="fas fa-layer-group"></i></div>
-            <div class="card-body">
-              <span class="badge text-bg-dark mb-3">Collection</span>
-              <h3 class="h5 card-title">Start with the essentials.</h3>
-              <p class="card-text">A title, a short description, and just enough space to let the content speak.</p>
-              <button type="button" class="btn btn-outline-primary btn-sm">Explore</button>
-            </div>
-            <div class="card-footer text-body-secondary small">Collection card / with footer</div>
-          </article>
-        </div>
-        <div class="col-lg-4">
-          <article class="card h-100">
-            <div class="text-center p-5 display-4 bg-secondary text-white" aria-hidden="true"><i class="fas fa-moon"></i></div>
-            <div class="card-body">
-              <span class="badge text-bg-dark mb-3">Editorial</span>
-              <h3 class="h5 card-title">Space to slow down.</h3>
-              <p class="card-text">Pair a bold visual with a quiet surface. A small contrast makes a big difference.</p>
-              <button type="button" class="btn btn-outline-primary btn-sm">Read story</button>
-            </div>
-            <div class="card-footer text-body-secondary small">Editorial card / with footer</div>
-          </article>
-        </div>
-        <div class="col-lg-4">
-          <article class="card h-100">
-            <div class="text-center p-5 display-4 bg-primary text-white" aria-hidden="true"><i class="fas fa-heart"></i></div>
-            <div class="card-body">
-              <span class="badge text-bg-dark mb-3">Featured</span>
-              <h3 class="h5 card-title">Made with a little care.</h3>
-              <p class="card-text">Familiar pieces, thoughtful details. Build something that feels good to use.</p>
-              <button type="button" class="btn btn-outline-primary btn-sm">Take a look</button>
-            </div>
-            <div class="card-footer text-body-secondary small">Featured card / with footer</div>
-          </article>
-        </div>
-      </div>
-    </section>
-    <section id="kit-tables" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-tables-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">08</span>
-      <h2 id="kit-tables-title" class="h3 mt-2 mb-3">Tables</h2>
-      <p class="text-body-secondary mb-4">Filter a list, handle no matches and scroll wide columns on small screens.</p>
-      <div class="bg-body border p-3" id="kit-projects">
-        <label class="form-label" for="kit-filter">Find a project</label>
-        <div class="input-group">
-          <input type="search" class="form-control" id="kit-filter" placeholder="Project, language or status" aria-controls="kit-results" />
-          <button type="button" class="btn btn-outline-secondary">Clear</button>
-        </div>
-        <p role="status" class="small my-2">3 projects</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Projects">
-          <table id="kit-results" class="table align-middle mb-0">
-            <caption class="visually-hidden">Project languages and release status</caption>
-            <thead>
-              <tr>
-                <th scope="col">Project</th>
-                <th scope="col">Language</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Portfolio</th>
-                <td>PHP</td>
-                <td><span class="badge text-bg-success">Published</span></td>
-              </tr>
-              <tr>
-                <th scope="row">Playground</th>
-                <td>JavaScript</td>
-                <td><span class="badge text-bg-warning">In review</span></td>
-              </tr>
-              <tr>
-                <th scope="row">Documentation</th>
-                <td>Markdown</td>
-                <td><span class="badge text-bg-secondary">Draft</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-    <section id="kit-navigation" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-navigation-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">09</span>
-      <h2 id="kit-navigation-title" class="h3 mt-2 mb-3">Navigation</h2>
-      <p class="text-body-secondary mb-4">Menus, tabs, and small signposts that bring order to a page.</p>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Navbar &amp; dropdown</h3>
-        <nav class="navbar bg-body-tertiary rounded px-3 gap-3" aria-label="Sample navbar">
-          <span class="navbar-brand mb-0">Studio</span>
-          <div class="d-flex flex-wrap align-items-center gap-3">
-            <button type="button" class="btn btn-sm btn-dark">Overview</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary">Projects</button>
-            <div class="dropdown">
-              <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">More</button>
-              <ul class="dropdown-menu">
-                <li><button type="button" class="dropdown-item">About</button></li>
-                <li><button type="button" class="dropdown-item">Contact</button></li>
-                <li>
-                  <hr class="dropdown-divider" />
-                </li>
-                <li><button type="button" class="dropdown-item" disabled="">Unavailable</button></li>
-              </ul>
+            <div class="col-12 col-lg-4">
+              <aside class="bg-body border p-3 h-100">
+                <h3 class="h6">Details</h3>
+                <code>.col-12 .col-lg-4</code>
+              </aside>
             </div>
           </div>
-        </nav>
-      </div>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Tabs</h3>
-        <div class="nav nav-tabs" role="tablist" aria-label="Sample tabs">
-          <button id="kit-tab-preview" type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#kit-preview" role="tab" aria-controls="kit-preview" aria-selected="true">Preview</button>
-          <button id="kit-tab-details" type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#kit-details" role="tab" aria-controls="kit-details" aria-selected="false">Details</button>
-          <button type="button" class="nav-link" role="tab" aria-selected="false" disabled="">Disabled</button>
-        </div>
-        <div class="tab-content pt-4">
-          <div id="kit-preview" class="tab-pane fade show active" role="tabpanel" aria-labelledby="kit-tab-preview" tabindex="0">A place for the main view. Switch tabs to see another content state.</div>
-          <div id="kit-details" class="tab-pane fade" role="tabpanel" aria-labelledby="kit-tab-details" tabindex="0">The details view uses the same space, with a different perspective.</div>
-        </div>
-      </div>
-      <div class="row g-3">
-        <div class="col-lg-6">
-          <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">Breadcrumb &amp; pagination</h3>
-            <nav aria-label="Sample breadcrumb">
-              <ol class="breadcrumb">
-                <li class="breadcrumb-item">Home</li>
-                <li class="breadcrumb-item">Library</li>
-                <li class="breadcrumb-item active" aria-current="page">Components</li>
-              </ol>
-            </nav>
-            <nav aria-label="Sample pagination">
-              <ul class="pagination mb-0">
-                <li class="page-item disabled"><button type="button" class="page-link" disabled="" aria-label="Previous page">‹</button></li>
-                <li class="page-item active"><button type="button" class="page-link" aria-current="page">1</button></li>
-                <li class="page-item"><button type="button" class="page-link">2</button></li>
-                <li class="page-item"><button type="button" class="page-link">3</button></li>
-                <li class="page-item"><button type="button" class="page-link" aria-label="Next page">›</button></li>
-              </ul>
-            </nav>
+        </section>
+        <section id="kit-icons" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-icons-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">04</span>
+          <h2 id="kit-icons-title" class="h3 mt-2 mb-3">Icons</h2>
+          <p class="text-body-secondary mb-4">Small visual cues from the bundled Font Awesome collection.</p>
+          <div class="p-3 bg-body border rounded mb-3 row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mx-0 text-center">
+            <div class="col">
+              <i class="fas fa-house d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
+              <span class="small text-body-secondary">Home</span>
+            </div>
+            <div class="col">
+              <i class="fas fa-magnifying-glass d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
+              <span class="small text-body-secondary">Search</span>
+            </div>
+            <div class="col">
+              <i class="fas fa-heart d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
+              <span class="small text-body-secondary">Favorite</span>
+            </div>
+            <div class="col">
+              <i class="fas fa-bell d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
+              <span class="small text-body-secondary">Notification</span>
+            </div>
+            <div class="col">
+              <i class="fas fa-user d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
+              <span class="small text-body-secondary">Profile</span>
+            </div>
+            <div class="col">
+              <i class="fas fa-gear d-block fs-2 mb-3 mx-auto" aria-hidden="true"></i>
+              <span class="small text-body-secondary">Settings</span>
+            </div>
           </div>
-        </div>
-        <div class="col-lg-6">
+        </section>
+        <section id="kit-buttons" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-buttons-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">05</span>
+          <h2 id="kit-buttons-title" class="h3 mt-2 mb-3">Buttons</h2>
+          <p class="text-body-secondary mb-4">Filled, outlined, rounded, and sized to fit the moment.</p>
           <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">List group</h3>
-            <ul class="list-group">
-              <li class="list-group-item active d-flex justify-content-between align-items-center">
-                Inbox
-                <span class="badge text-bg-light rounded-pill">12</span>
-              </li>
-              <li class="list-group-item d-flex justify-content-between align-items-center">
-                Drafts
-                <span class="badge text-bg-secondary rounded-pill">3</span>
-              </li>
-              <li class="list-group-item disabled">Archive unavailable</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="kit-feedback" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-feedback-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">10</span>
-      <h2 id="kit-feedback-title" class="h3 mt-2 mb-3">Feedback</h2>
-      <p class="text-body-secondary mb-4">Make the current state easy to recognize.</p>
-      <div class="row g-3">
-        <div class="col-lg-6">
-          <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">Alerts</h3>
-            <div class="alert alert-primary" role="status">A little information before you begin.</div>
-            <div class="alert alert-success" role="status">All set. Everything looks good.</div>
-            <div class="alert alert-warning" role="status">Heads up. Check the details.</div>
-            <div class="alert alert-danger" role="status">Something went wrong. Please try again.</div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">Badges</h3>
+            <h3 class="h6 mb-4">Theme &amp; semantic variants</h3>
             <div class="d-flex flex-wrap align-items-center gap-3">
-              <span class="badge text-bg-primary">Primary</span>
-              <span class="badge text-bg-secondary">Secondary</span>
-              <span class="badge bg-tertiary">Tertiary</span>
-              <span class="badge bg-quarternary">Quaternary</span>
-              <span class="badge text-bg-success">Success</span>
-              <span class="badge text-bg-danger">Danger</span>
-              <span class="badge text-bg-warning">Warning</span>
-              <span class="badge text-bg-info">Info</span>
-              <span class="badge text-bg-light">Light</span>
-              <span class="badge text-bg-dark">Dark</span>
-              <span class="badge text-bg-dark rounded-pill">Pill badge</span>
+              <button type="button" class="btn btn-primary">Primary</button>
+              <button type="button" class="btn btn-secondary">Secondary</button>
+              <button type="button" class="btn btn-tertiary">Tertiary</button>
+              <button type="button" class="btn btn-quarternary">Quaternary</button>
+              <button type="button" class="btn btn-success">Success</button>
+              <button type="button" class="btn btn-danger">Danger</button>
+              <button type="button" class="btn btn-warning">Warning</button>
+              <button type="button" class="btn btn-info">Info</button>
+              <button type="button" class="btn btn-light">Light</button>
+              <button type="button" class="btn btn-dark">Dark</button>
             </div>
           </div>
           <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">Progress &amp; loading</h3>
-            <div class="progress mb-3" role="progressbar" aria-label="Example progress" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
-              <div class="progress-bar w-25">25%</div>
-            </div>
-            <div class="progress mb-3" role="progressbar" aria-label="Example success progress" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
-              <div class="progress-bar bg-success w-50">50%</div>
-            </div>
-            <div class="progress mb-4" role="progressbar" aria-label="Example striped progress" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
-              <div class="progress-bar progress-bar-striped bg-warning text-dark w-75">75%</div>
-            </div>
+            <h3 class="h6 mb-4">Outline</h3>
             <div class="d-flex flex-wrap align-items-center gap-3">
-              <div class="spinner-border position-static text-primary" role="status"><span class="visually-hidden">Loading example</span></div>
-              <div class="spinner-grow position-static text-body-secondary" role="status"><span class="visually-hidden">Growing loading example</span></div>
-              <span class="text-body-secondary small">Waiting for something good.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="kit-overlays" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-overlays-title">
-      <span class="small text-uppercase fw-bold text-body-secondary">11</span>
-      <h2 id="kit-overlays-title" class="h3 mt-2 mb-3">A little more context</h2>
-      <p class="text-body-secondary mb-4">Reveal the right amount of information, right where it belongs.</p>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Modal, tooltips &amp; popovers</h3>
-        <div class="d-flex flex-wrap align-items-center gap-3">
-          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kit-modal">Open sample modal</button>
-          <button type="button" class="btn btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="A little extra context.">Tooltip above</button>
-          <button type="button" class="btn btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Details, right where you need them.">Tooltip below</button>
-          <button
-            type="button"
-            class="btn btn-outline-secondary"
-            data-bs-toggle="popover"
-            data-bs-trigger="focus"
-            data-bs-placement="top"
-            data-bs-title="One more thing"
-            data-bs-content="A small space for helpful context. Click elsewhere to dismiss.">
-            Show popover
-          </button>
-        </div>
-      </div>
-      <div class="p-4 bg-body border rounded mb-3">
-        <h3 class="h6 mb-4">Accordion</h3>
-        <div id="kit-accordion" class="accordion">
-          <div class="accordion-item">
-            <h4 class="accordion-header">
-              <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#kit-answer-one" aria-expanded="true" aria-controls="kit-answer-one">What is in this collection?</button>
-            </h4>
-            <div id="kit-answer-one" class="accordion-collapse collapse show" data-bs-parent="#kit-accordion">
-              <div class="accordion-body">The visual building blocks used across our SPAs, collected on a single page.</div>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <h4 class="accordion-header">
-              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#kit-answer-two" aria-expanded="false" aria-controls="kit-answer-two">Can I try the components?</button>
-            </h4>
-            <div id="kit-answer-two" class="accordion-collapse collapse" data-bs-parent="#kit-accordion">
-              <div class="accordion-body">Yes. Open a menu, change a tab, or adjust a control. The examples do not submit data or save changes.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="libraries-demo" class="py-4 py-lg-5 border-bottom" aria-labelledby="libraries-title">
-      <div>
-        <span class="small text-uppercase fw-bold text-body-secondary">12</span>
-        <h2 id="libraries-title" class="h3 mt-2 mb-3">Libraries</h2>
-        <p class="lead text-body-secondary">A few useful extras, ready to try.</p>
-        <div class="row g-4 mt-3">
-          <section class="col-lg-6" aria-labelledby="demo-pickr-title">
-            <div class="card h-100">
-              <div class="card-body">
-                <h2 id="demo-pickr-title" class="h4">Pickr</h2>
-                <p class="text-body-secondary">Choose a color and adjust its opacity.</p>
-                <button id="demo-color" type="button" class="input-group p-0 border-0 bg-transparent text-start" aria-label="Choose color" aria-describedby="demo-color-value" title="Choose color">
-                  <span class="input-group-text">
-                    <svg class="color-preview" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle id="demo-color-dot" cx="8" cy="8" r="7" fill="#660000" />
-                    </svg>
-                  </span>
-                  <output id="demo-color-value" class="form-control" aria-live="polite">#660000</output>
-                </button>
+              <button type="button" class="btn btn-outline-primary">Primary</button>
+              <button type="button" class="btn btn-outline-secondary">Secondary</button>
+              <button type="button" class="btn btn-outline-success">Success</button>
+              <button type="button" class="btn btn-outline-danger">Danger</button>
+              <button type="button" class="btn btn-outline-warning">Warning</button>
+              <button type="button" class="btn btn-outline-info">Info</button>
+              <div class="bg-dark rounded p-2 d-flex flex-wrap align-items-center gap-2">
+                <span class="small">Light on dark surface</span>
+                <button type="button" class="btn btn-outline-light">Light</button>
+              </div>
+              <div class="bg-light rounded p-2 d-flex flex-wrap align-items-center gap-2">
+                <span class="small">Dark on light surface</span>
+                <button type="button" class="btn btn-outline-dark">Dark</button>
               </div>
             </div>
-          </section>
-          <section class="col-lg-6" aria-labelledby="demo-select-title">
-            <div class="card h-100">
-              <div class="card-body">
-                <h2 id="demo-select-title" class="h4">Select2</h2>
-                <label for="demo-select" class="form-label">Search and select your tools</label>
-                <select id="demo-select" class="form-select" multiple>
-                  <option value="bootstrap">Bootstrap</option>
-                  <option value="jquery">jQuery</option>
-                  <option value="pickr">Pickr</option>
-                  <option value="select2">Select2</option>
-                  <option value="dropzone">Dropzone</option>
-                  <option value="swiper">Swiper</option>
-                </select>
+          </div>
+          <div class="p-4 bg-body border rounded mb-3">
+            <h3 class="h6 mb-4">Shapes, sizes &amp; states</h3>
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+              <button type="button" class="btn btn-primary rounded-0">Squared</button>
+              <button type="button" class="btn btn-primary rounded-pill">Pill-shaped</button>
+              <button type="button" class="btn btn-outline-primary rounded-pill">
+                <i class="fas fa-arrow-down me-2" aria-hidden="true"></i>
+                Download
+              </button>
+              <button type="button" class="btn btn-primary" disabled="">Disabled</button>
+              <button type="button" class="btn btn-dark btn-lg">Large</button>
+              <button type="button" class="btn btn-dark">Default</button>
+              <button type="button" class="btn btn-dark btn-sm">Small</button>
+              <div class="btn-group" role="group" aria-label="Alignment examples">
+                <button type="button" class="btn btn-outline-secondary">Left</button>
+                <button type="button" class="btn btn-outline-secondary">Center</button>
+                <button type="button" class="btn btn-outline-secondary">Right</button>
               </div>
             </div>
-          </section>
-          <section class="col-12" aria-labelledby="demo-font-title">
-            <div class="card">
-              <div class="card-body">
-                <h2 id="demo-font-title" class="h4">Font picker</h2>
-                <p id="demo-font-help" class="text-body-secondary">Search Google Fonts or enter an installed font name.</p>
-                <form id="demo-font-form">
-                  <div class="mb-3">
-                    <label for="demo-font" class="form-label">Font family</label>
-                    <select id="demo-font" name="fontFamily" class="form-select" data-font-picker data-dropdown-parent="#libraries-demo" aria-describedby="demo-font-help">
-                      <option value="Arial" selected>Arial</option>
+          </div>
+          <div class="p-4 bg-body border rounded mb-3">
+            <h3 class="h6 mb-4">Shared color utilities</h3>
+            <div class="d-flex flex-wrap gap-3 mb-3">
+              <span class="bg-primary rounded p-3">Primary background</span>
+              <span class="bg-secondary rounded p-3">Secondary background</span>
+              <span class="bg-tertiary rounded p-3">Tertiary background</span>
+              <span class="bg-quarternary rounded p-3">Quaternary background</span>
+            </div>
+            <div class="d-flex flex-wrap gap-3">
+              <span class="text-primary">Primary text</span>
+              <span class="text-secondary">Secondary text</span>
+              <span class="text-tertiary">Tertiary text</span>
+              <span class="text-quarternary">Quaternary text</span>
+            </div>
+          </div>
+        </section>
+        <section id="kit-forms" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-forms-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">06</span>
+          <h2 id="kit-forms-title" class="h3 mt-2 mb-3">Form controls</h2>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 me-5">
+            <p class="text-body-secondary mb-0">
+              Choose a class or attribute on the field wrapper. Set
+              <code>--field-accent</code>
+              to change the focus color.
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <label class="form-label mb-0" for="kit-label-size">Label size</label>
+              <select class="form-select form-select-sm w-auto" id="kit-label-size">
+                <option value="form-label-sm">Small · .form-label-sm</option>
+                <option value="" selected>Default · .form-label</option>
+                <option value="form-label-lg">Large · .form-label-lg</option>
+              </select>
+            </div>
+          </div>
+          <div id="kit-fields" class="row g-3">
+            <div class="col-12 col-lg-4">
+              <div class="p-3 bg-body border h-100">
+                <h3 class="h6 mb-2">Bootstrap</h3>
+                <p class="small">
+                  <code>.field-bootstrap</code>
+                  <br />
+                  <code>data-field="bootstrap"</code>
+                </p>
+                <div class="field-bootstrap">
+                  <label for="bootstrap-username" class="form-label">Username</label>
+                  <input id="bootstrap-username" class="form-control" placeholder=" " autocomplete="off" />
+                </div>
+                <div data-field="bootstrap" class="mt-3">
+                  <label for="bootstrap-email" class="form-label">Email address</label>
+                  <input id="bootstrap-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-4">
+              <div class="p-3 bg-body border h-100">
+                <h3 class="h6 mb-2">Shards</h3>
+                <p class="small">
+                  <code>.field-shards</code>
+                  <br />
+                  <code>data-field="shards"</code>
+                </p>
+                <div class="field-shards">
+                  <label for="shards-username" class="form-label">Username</label>
+                  <input id="shards-username" class="form-control" placeholder=" " autocomplete="off" />
+                </div>
+                <div data-field="shards" class="mt-3">
+                  <label for="shards-email" class="form-label">Email address</label>
+                  <input id="shards-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-4">
+              <div class="p-3 bg-body border h-100">
+                <h3 class="h6 mb-2">Material</h3>
+                <p class="small">
+                  <code>.field-material</code>
+                  <br />
+                  <code>data-field="material"</code>
+                </p>
+                <div class="field-material">
+                  <label for="material-username" class="form-label">Username</label>
+                  <input id="material-username" class="form-control" placeholder=" " autocomplete="off" />
+                </div>
+                <div data-field="material" class="mt-3">
+                  <label for="material-email" class="form-label">Email address</label>
+                  <input id="material-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="form-text mb-4">
+            For Material fields, use
+            <code>placeholder=" "</code>
+            . Focus an empty field, type, then leave it to see the label stay above the value.
+          </p>
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="p-3 p-md-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-3">Form validation</h3>
+                <p class="small text-body-secondary">Try an empty form or an invalid email. This example runs locally.</p>
+                <form id="kit-form" novalidate>
+                  <div class="mb-3" data-field="material">
+                    <label for="kit-name" class="form-label">Name (required)</label>
+                    <input id="kit-name" name="name" class="form-control" placeholder=" " autocomplete="name" required pattern=".*\S.*" aria-describedby="kit-name-error" />
+                    <div id="kit-name-error" class="invalid-feedback">Enter your name.</div>
+                  </div>
+                  <label for="kit-email" class="form-label">Email address (required)</label>
+                  <div class="input-group has-validation mb-3">
+                    <span class="input-group-text" aria-hidden="true">@</span>
+                    <input id="kit-email" name="email" type="email" class="form-control" placeholder="alex@example.com" autocomplete="email" required aria-describedby="kit-email-error" />
+                    <div id="kit-email-error" class="invalid-feedback">Enter an email address like alex@example.com.</div>
+                  </div>
+                  <div class="field-shards mb-3">
+                    <label for="kit-select" class="form-label">Category</label>
+                    <select id="kit-select" name="category" class="form-select">
+                      <option>Design</option>
+                      <option>Development</option>
+                      <option>Photography</option>
                     </select>
                   </div>
-                  <button type="reset" class="btn btn-secondary">Reset font</button>
+                  <div class="field-material mb-3" style="--field-accent: var(--secondary-foreground)">
+                    <label for="kit-message" class="form-label">Message (optional)</label>
+                    <textarea id="kit-message" name="message" class="form-control" rows="3" placeholder=" "></textarea>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Check form</button>
+                    <button type="reset" class="btn btn-outline-secondary">Reset</button>
+                  </div>
+                  <p role="status" class="small mt-2 mb-0"></p>
                 </form>
               </div>
             </div>
-          </section>
-          <section class="col-12" aria-labelledby="demo-dropzone-title">
-            <div class="card">
-              <div class="card-body">
-                <h2 id="demo-dropzone-title" class="h4">Dropzone</h2>
-                <p id="demo-upload-help" class="text-body-secondary">Simulated upload progress. Nothing is uploaded. Up to four files, 5 MB each.</p>
-                <div id="demo-dropzone" class="dropzone rounded bg-body text-body border" aria-describedby="demo-upload-help">
-                  <div class="dz-message"><button type="button" class="dz-button">Drop files here or click to preview</button></div>
-                </div>
+            <div class="col-lg-6">
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">States &amp; feedback</h3>
+                <label for="kit-valid" class="form-label">Valid input</label>
+                <input id="kit-valid" class="form-control is-valid" value="Available username" aria-describedby="kit-valid-help" />
+                <div id="kit-valid-help" class="valid-feedback mb-3">Looks good!</div>
+                <label for="kit-invalid" class="form-label">Invalid input</label>
+                <input id="kit-invalid" class="form-control is-invalid" value="not-an-email" aria-invalid="true" aria-describedby="kit-invalid-help" />
+                <div id="kit-invalid-help" class="invalid-feedback mb-3">Please enter a valid email address.</div>
+                <label for="kit-disabled" class="form-label">Disabled</label>
+                <input id="kit-disabled" class="form-control mb-3" value="Not available" disabled="" />
+                <label for="kit-readonly" class="form-label">Read only</label>
+                <input id="kit-readonly" class="form-control" value="You can read and select this text" readonly="" />
               </div>
             </div>
-          </section>
-          <section class="col-12" aria-labelledby="demo-swiper-title">
-            <div class="card">
-              <div class="card-body">
-                <h2 id="demo-swiper-title" class="h4">Swiper</h2>
-                <p class="text-body-secondary">Swipe or use the controls to explore three slides.</p>
-                <div id="demo-swiper" class="swiper">
-                  <div class="swiper-wrapper">
-                    <div class="swiper-slide bg-primary rounded p-5">
-                      <div>
-                        <i class="fas fa-layer-group fs-1 mb-3" aria-hidden="true"></i>
-                        <h3 class="h4">Build with familiar pieces.</h3>
-                        <p>Slide 1 / Components</p>
-                      </div>
+            <div class="col-lg-6">
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">Checks, radios &amp; switches</h3>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <div class="form-check">
+                      <input id="kit-check" type="checkbox" class="form-check-input" checked="" />
+                      <label for="kit-check" class="form-check-label">Selected</label>
                     </div>
-                    <div class="swiper-slide bg-secondary rounded p-5">
-                      <div>
-                        <i class="fas fa-palette fs-1 mb-3" aria-hidden="true"></i>
-                        <h3 class="h4">Make it your own.</h3>
-                        <p>Slide 2 / Color</p>
-                      </div>
+                    <div class="form-check">
+                      <input id="kit-check-off" type="checkbox" class="form-check-input" />
+                      <label for="kit-check-off" class="form-check-label">Unselected</label>
                     </div>
-                    <div class="swiper-slide bg-dark rounded p-5">
-                      <div>
-                        <i class="fas fa-heart fs-1 mb-3" aria-hidden="true"></i>
-                        <h3 class="h4">Keep it simple.</h3>
-                        <p>Slide 3 / Details</p>
-                      </div>
+                    <div class="form-check">
+                      <input id="kit-check-disabled" type="checkbox" class="form-check-input" disabled="" />
+                      <label for="kit-check-disabled" class="form-check-label">Disabled</label>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-check">
+                      <input id="kit-radio-one" name="kit-radio" type="radio" class="form-check-input" checked="" />
+                      <label for="kit-radio-one" class="form-check-label">First option</label>
+                    </div>
+                    <div class="form-check">
+                      <input id="kit-radio-two" name="kit-radio" type="radio" class="form-check-input" />
+                      <label for="kit-radio-two" class="form-check-label">Second option</label>
                     </div>
                   </div>
                 </div>
-                <div class="swiper-controls mt-3">
-                  <button id="demo-slide-prev" type="button" class="btn btn-outline-secondary" aria-label="Previous slide">
-                    <i class="fas fa-chevron-left me-2" aria-hidden="true"></i>
-                    Previous
-                  </button>
-                  <div id="demo-pagination" class="text-center bg-body-tertiary rounded-pill px-3 py-2" aria-label="Slide selection"></div>
-                  <button id="demo-slide-next" type="button" class="btn btn-outline-secondary" aria-label="Next slide">
-                    Next
-                    <i class="fas fa-chevron-right ms-2" aria-hidden="true"></i>
-                  </button>
+                <hr />
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <div class="small text-body-secondary mb-2">Standard</div>
+                    <div class="form-check form-switch">
+                      <input id="kit-switch" type="checkbox" role="switch" class="form-check-input" checked="" />
+                      <label for="kit-switch" class="form-check-label">Notifications</label>
+                    </div>
+                    <div class="form-check form-switch">
+                      <input id="kit-switch-off" type="checkbox" role="switch" class="form-check-input" />
+                      <label for="kit-switch-off" class="form-check-label">Weekly digest</label>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="small text-body-secondary mb-2">Thick</div>
+                    <div class="form-check form-switch form-switch-lg">
+                      <input id="kit-switch-lg" type="checkbox" role="switch" class="form-check-input" checked="" />
+                      <label for="kit-switch-lg" class="form-check-label">Notifications</label>
+                    </div>
+                    <div class="form-check form-switch form-switch-lg">
+                      <input id="kit-switch-lg-off" type="checkbox" role="switch" class="form-check-input" />
+                      <label for="kit-switch-lg-off" class="form-check-label">Weekly digest</label>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </section>
-        </div>
-      </div>
-    </section>
-    <footer class="py-4 text-body-secondary small">One collection. The same components in SPA.js and SPA.php.</footer>
-  </div>
-</div>
-<div id="kit-modal" class="modal fade" lang="en" data-demo-surface data-bs-theme="light" tabindex="-1" aria-labelledby="kit-modal-title" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 id="kit-modal-title" class="modal-title fs-5">A moment of focus.</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p class="mb-0">A simple dialog for a message that deserves its own space. This is a visual example; both buttons just close it.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Got it</button>
+            <div class="col-lg-6">
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">Range, date &amp; file</h3>
+                <label for="kit-range" class="form-label">Volume</label>
+                <input id="kit-range" type="range" class="form-range mb-0" min="0" max="100" value="40" />
+                <div class="d-flex justify-content-between small text-body-secondary mb-3" aria-hidden="true">
+                  <span>0</span>
+                  <span>100</span>
+                </div>
+                <label for="kit-date" class="form-label">Date</label>
+                <input id="kit-date" type="date" class="form-control mb-3" value="2026-09-30" />
+                <label for="kit-file" class="form-label">Choose a file</label>
+                <input id="kit-file" type="file" class="form-control" aria-describedby="kit-file-help" />
+                <div id="kit-file-help" class="form-text">Local selection only. No file is uploaded.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="kit-cards" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-cards-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">07</span>
+          <h2 id="kit-cards-title" class="h3 mt-2 mb-3">Cards</h2>
+          <p class="text-body-secondary mb-4">A flexible frame for a story, a collection, or a little inspiration.</p>
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <article class="card h-100">
+                <div data-bs-theme="light" class="text-center p-5 display-4 bg-light text-primary" aria-hidden="true"><i class="fas fa-layer-group"></i></div>
+                <div class="card-body">
+                  <span class="badge text-bg-dark mb-3">Collection</span>
+                  <h3 class="h5 card-title">Start with the essentials.</h3>
+                  <p class="card-text">A title, a short description, and just enough space to let the content speak.</p>
+                  <button type="button" class="btn btn-outline-primary btn-sm">Explore</button>
+                </div>
+                <div class="card-footer text-body-secondary small">Collection card / with footer</div>
+              </article>
+            </div>
+            <div class="col-lg-4">
+              <article class="card h-100">
+                <div class="text-center p-5 display-4 bg-secondary text-white" aria-hidden="true"><i class="fas fa-moon"></i></div>
+                <div class="card-body">
+                  <span class="badge text-bg-dark mb-3">Editorial</span>
+                  <h3 class="h5 card-title">Space to slow down.</h3>
+                  <p class="card-text">Pair a bold visual with a quiet surface. A small contrast makes a big difference.</p>
+                  <button type="button" class="btn btn-outline-primary btn-sm">Read story</button>
+                </div>
+                <div class="card-footer text-body-secondary small">Editorial card / with footer</div>
+              </article>
+            </div>
+            <div class="col-lg-4">
+              <article class="card h-100">
+                <div class="text-center p-5 display-4 bg-primary text-white" aria-hidden="true"><i class="fas fa-heart"></i></div>
+                <div class="card-body">
+                  <span class="badge text-bg-dark mb-3">Featured</span>
+                  <h3 class="h5 card-title">Made with a little care.</h3>
+                  <p class="card-text">Familiar pieces, thoughtful details. Build something that feels good to use.</p>
+                  <button type="button" class="btn btn-outline-primary btn-sm">Take a look</button>
+                </div>
+                <div class="card-footer text-body-secondary small">Featured card / with footer</div>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section id="kit-tables" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-tables-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">08</span>
+          <h2 id="kit-tables-title" class="h3 mt-2 mb-3">Tables</h2>
+          <p class="text-body-secondary mb-4">Filter a list, handle no matches and scroll wide columns on small screens.</p>
+          <div class="bg-body border p-3" id="kit-projects">
+            <label class="form-label" for="kit-filter">Find a project</label>
+            <div class="input-group">
+              <input type="search" class="form-control" id="kit-filter" placeholder="Project, language or status" aria-controls="kit-results" />
+              <button type="button" class="btn btn-outline-secondary">Clear</button>
+            </div>
+            <p role="status" class="small my-2">3 projects</p>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Projects">
+              <table id="kit-results" class="table align-middle mb-0">
+                <caption class="visually-hidden">Project languages and release status</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Project</th>
+                    <th scope="col">Language</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Portfolio</th>
+                    <td>PHP</td>
+                    <td><span class="badge text-bg-success">Published</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Playground</th>
+                    <td>JavaScript</td>
+                    <td><span class="badge text-bg-warning">In review</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Documentation</th>
+                    <td>Markdown</td>
+                    <td><span class="badge text-bg-secondary">Draft</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <section id="kit-navigation" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-navigation-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">09</span>
+          <h2 id="kit-navigation-title" class="h3 mt-2 mb-3">Navigation</h2>
+          <p class="text-body-secondary mb-4">Menus, tabs, and small signposts that bring order to a page.</p>
+          <div class="p-4 bg-body border rounded mb-3">
+            <h3 class="h6 mb-4">Navbar &amp; dropdown</h3>
+            <nav class="navbar bg-body-tertiary rounded px-3 gap-3" aria-label="Sample navbar">
+              <span class="navbar-brand mb-0">Studio</span>
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <button type="button" class="btn btn-sm btn-dark">Overview</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary">Projects</button>
+                <div class="dropdown">
+                  <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">More</button>
+                  <ul class="dropdown-menu">
+                    <li><button type="button" class="dropdown-item">About</button></li>
+                    <li><button type="button" class="dropdown-item">Contact</button></li>
+                    <li>
+                      <hr class="dropdown-divider" />
+                    </li>
+                    <li><button type="button" class="dropdown-item" disabled="">Unavailable</button></li>
+                  </ul>
+                </div>
+              </div>
+            </nav>
+          </div>
+          <div class="p-4 bg-body border rounded mb-3">
+            <h3 class="h6 mb-4">Tabs</h3>
+            <div class="nav nav-tabs" role="tablist" aria-label="Sample tabs">
+              <button id="kit-tab-preview" type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#kit-preview" role="tab" aria-controls="kit-preview" aria-selected="true">Preview</button>
+              <button id="kit-tab-details" type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#kit-details" role="tab" aria-controls="kit-details" aria-selected="false">Details</button>
+              <button type="button" class="nav-link" role="tab" aria-selected="false" disabled="">Disabled</button>
+            </div>
+            <div class="tab-content pt-4">
+              <div id="kit-preview" class="tab-pane fade show active" role="tabpanel" aria-labelledby="kit-tab-preview" tabindex="0">A place for the main view. Switch tabs to see another content state.</div>
+              <div id="kit-details" class="tab-pane fade" role="tabpanel" aria-labelledby="kit-tab-details" tabindex="0">The details view uses the same space, with a different perspective.</div>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">Breadcrumb &amp; pagination</h3>
+                <nav aria-label="Sample breadcrumb">
+                  <ol class="breadcrumb">
+                    <li class="breadcrumb-item">Home</li>
+                    <li class="breadcrumb-item">Library</li>
+                    <li class="breadcrumb-item active" aria-current="page">Components</li>
+                  </ol>
+                </nav>
+                <nav aria-label="Sample pagination">
+                  <ul class="pagination mb-0">
+                    <li class="page-item disabled"><button type="button" class="page-link" disabled="" aria-label="Previous page">‹</button></li>
+                    <li class="page-item active"><button type="button" class="page-link" aria-current="page">1</button></li>
+                    <li class="page-item"><button type="button" class="page-link">2</button></li>
+                    <li class="page-item"><button type="button" class="page-link">3</button></li>
+                    <li class="page-item"><button type="button" class="page-link" aria-label="Next page">›</button></li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">List group</h3>
+                <ul class="list-group">
+                  <li class="list-group-item active d-flex justify-content-between align-items-center">
+                    Inbox
+                    <span class="badge text-bg-light rounded-pill">12</span>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Drafts
+                    <span class="badge text-bg-secondary rounded-pill">3</span>
+                  </li>
+                  <li class="list-group-item disabled">Archive unavailable</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="kit-feedback" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-feedback-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">10</span>
+          <h2 id="kit-feedback-title" class="h3 mt-2 mb-3">Feedback</h2>
+          <p class="text-body-secondary mb-4">Make the current state easy to recognize.</p>
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">Alerts</h3>
+                <div class="alert alert-primary" role="status">A little information before you begin.</div>
+                <div class="alert alert-success" role="status">All set. Everything looks good.</div>
+                <div class="alert alert-warning" role="status">Heads up. Check the details.</div>
+                <div class="alert alert-danger" role="status">Something went wrong. Please try again.</div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">Badges</h3>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <span class="badge text-bg-primary">Primary</span>
+                  <span class="badge text-bg-secondary">Secondary</span>
+                  <span class="badge bg-tertiary">Tertiary</span>
+                  <span class="badge bg-quarternary">Quaternary</span>
+                  <span class="badge text-bg-success">Success</span>
+                  <span class="badge text-bg-danger">Danger</span>
+                  <span class="badge text-bg-warning">Warning</span>
+                  <span class="badge text-bg-info">Info</span>
+                  <span class="badge text-bg-light">Light</span>
+                  <span class="badge text-bg-dark">Dark</span>
+                  <span class="badge text-bg-dark rounded-pill">Pill badge</span>
+                </div>
+              </div>
+              <div class="p-4 bg-body border rounded mb-3">
+                <h3 class="h6 mb-4">Progress &amp; loading</h3>
+                <div class="progress mb-3" role="progressbar" aria-label="Example progress" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar w-25">25%</div>
+                </div>
+                <div class="progress mb-3" role="progressbar" aria-label="Example success progress" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar bg-success w-50">50%</div>
+                </div>
+                <div class="progress mb-4" role="progressbar" aria-label="Example striped progress" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar progress-bar-striped bg-warning text-dark w-75">75%</div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <div class="spinner-border position-static text-primary" role="status"><span class="visually-hidden">Loading example</span></div>
+                  <div class="spinner-grow position-static text-body-secondary" role="status"><span class="visually-hidden">Growing loading example</span></div>
+                  <span class="text-body-secondary small">Waiting for something good.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="kit-overlays" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-overlays-title">
+          <span class="small text-uppercase fw-bold text-body-secondary">11</span>
+          <h2 id="kit-overlays-title" class="h3 mt-2 mb-3">A little more context</h2>
+          <p class="text-body-secondary mb-4">Reveal the right amount of information, right where it belongs.</p>
+          <div class="p-4 bg-body border rounded mb-3">
+            <h3 class="h6 mb-4">Modal, tooltips &amp; popovers</h3>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kit-modal">Open sample modal</button>
+              <button type="button" class="btn btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="A little extra context.">Tooltip above</button>
+              <button type="button" class="btn btn-outline-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Details, right where you need them.">Tooltip below</button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                data-bs-toggle="popover"
+                data-bs-trigger="focus"
+                data-bs-placement="top"
+                data-bs-title="One more thing"
+                data-bs-content="A small space for helpful context. Click elsewhere to dismiss.">
+                Show popover
+              </button>
+            </div>
+          </div>
+          <div class="p-4 bg-body border rounded mb-3">
+            <h3 class="h6 mb-4">Accordion</h3>
+            <div id="kit-accordion" class="accordion">
+              <div class="accordion-item">
+                <h4 class="accordion-header">
+                  <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#kit-answer-one" aria-expanded="true" aria-controls="kit-answer-one">What is in this collection?</button>
+                </h4>
+                <div id="kit-answer-one" class="accordion-collapse collapse show" data-bs-parent="#kit-accordion">
+                  <div class="accordion-body">The visual building blocks used across our SPAs, collected on a single page.</div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h4 class="accordion-header">
+                  <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#kit-answer-two" aria-expanded="false" aria-controls="kit-answer-two">Can I try the components?</button>
+                </h4>
+                <div id="kit-answer-two" class="accordion-collapse collapse" data-bs-parent="#kit-accordion">
+                  <div class="accordion-body">Yes. Open a menu, change a tab, or adjust a control. The examples do not submit data or save changes.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="libraries-demo" class="py-4 py-lg-5 border-bottom" aria-labelledby="libraries-title">
+          <div>
+            <span class="small text-uppercase fw-bold text-body-secondary">12</span>
+            <h2 id="libraries-title" class="h3 mt-2 mb-3">Libraries</h2>
+            <p class="lead text-body-secondary">A few useful extras, ready to try.</p>
+            <div class="row g-4 mt-3">
+              <section class="col-lg-6" aria-labelledby="demo-pickr-title">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h2 id="demo-pickr-title" class="h4">Pickr</h2>
+                    <p class="text-body-secondary">Choose a color and adjust its opacity.</p>
+                    <button id="demo-color" type="button" class="input-group p-0 border-0 bg-transparent text-start" aria-label="Choose color" aria-describedby="demo-color-value" title="Choose color">
+                      <span class="input-group-text">
+                        <svg class="color-preview" viewBox="0 0 16 16" aria-hidden="true">
+                          <circle id="demo-color-dot" cx="8" cy="8" r="7" fill="#660000" />
+                        </svg>
+                      </span>
+                      <output id="demo-color-value" class="form-control" aria-live="polite">#660000</output>
+                    </button>
+                  </div>
+                </div>
+              </section>
+              <section class="col-lg-6" aria-labelledby="demo-select-title">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h2 id="demo-select-title" class="h4">Select2</h2>
+                    <label for="demo-select" class="form-label">Search and select your tools</label>
+                    <select id="demo-select" class="form-select" multiple>
+                      <option value="bootstrap">Bootstrap</option>
+                      <option value="jquery">jQuery</option>
+                      <option value="pickr">Pickr</option>
+                      <option value="select2">Select2</option>
+                      <option value="dropzone">Dropzone</option>
+                      <option value="swiper">Swiper</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+              <section class="col-12" aria-labelledby="demo-font-title">
+                <div class="card">
+                  <div class="card-body">
+                    <h2 id="demo-font-title" class="h4">Font picker</h2>
+                    <p id="demo-font-help" class="text-body-secondary">Search Google Fonts or enter an installed font name.</p>
+                    <form id="demo-font-form">
+                      <div class="mb-3">
+                        <label for="demo-font" class="form-label">Font family</label>
+                        <select id="demo-font" name="fontFamily" class="form-select" data-font-picker data-dropdown-parent="#libraries-demo" aria-describedby="demo-font-help">
+                          <option value="Arial" selected>Arial</option>
+                        </select>
+                      </div>
+                      <button type="reset" class="btn btn-secondary">Reset font</button>
+                    </form>
+                  </div>
+                </div>
+              </section>
+              <section class="col-12" aria-labelledby="demo-dropzone-title">
+                <div class="card">
+                  <div class="card-body">
+                    <h2 id="demo-dropzone-title" class="h4">Dropzone</h2>
+                    <p id="demo-upload-help" class="text-body-secondary">Simulated upload progress. Nothing is uploaded. Up to four files, 5 MB each.</p>
+                    <div id="demo-dropzone" class="rounded bg-body text-body border" aria-describedby="demo-upload-help">
+                      <div class="dz-message"><button type="button" class="dz-button">Drop files here or click to preview</button></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="col-12" aria-labelledby="demo-swiper-title">
+                <div class="card">
+                  <div class="card-body">
+                    <h2 id="demo-swiper-title" class="h4">Swiper</h2>
+                    <p class="text-body-secondary">Swipe or use the controls to explore three slides.</p>
+                    <div id="demo-swiper" class="swiper">
+                      <div class="swiper-wrapper">
+                        <div class="swiper-slide bg-primary rounded p-5">
+                          <div>
+                            <i class="fas fa-layer-group fs-1 mb-3" aria-hidden="true"></i>
+                            <h3 class="h4">Build with familiar pieces.</h3>
+                            <p>Slide 1 / Components</p>
+                          </div>
+                        </div>
+                        <div class="swiper-slide bg-secondary rounded p-5">
+                          <div>
+                            <i class="fas fa-palette fs-1 mb-3" aria-hidden="true"></i>
+                            <h3 class="h4">Make it your own.</h3>
+                            <p>Slide 2 / Color</p>
+                          </div>
+                        </div>
+                        <div class="swiper-slide bg-dark rounded p-5">
+                          <div>
+                            <i class="fas fa-heart fs-1 mb-3" aria-hidden="true"></i>
+                            <h3 class="h4">Keep it simple.</h3>
+                            <p>Slide 3 / Details</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="swiper-controls mt-3">
+                      <button id="demo-slide-prev" type="button" class="btn btn-outline-secondary" aria-label="Previous slide">
+                        <i class="fas fa-chevron-left me-2" aria-hidden="true"></i>
+                        Previous
+                      </button>
+                      <div id="demo-pagination" class="text-center bg-body-tertiary rounded-pill px-3 py-2" aria-label="Slide selection"></div>
+                      <button id="demo-slide-next" type="button" class="btn btn-outline-secondary" aria-label="Next slide">
+                        Next
+                        <i class="fas fa-chevron-right ms-2" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+        <footer class="py-4 text-body-secondary small">One collection. The same components in SPA.js and SPA.php.</footer>
       </div>
     </div>
-  </div>
-</div>
-<script>
-  $(() => {
-    "use strict";
-    const disposers = [];
-    const cleanup = () => {
-      for (const dispose of disposers.splice(0)) dispose();
-    };
-    // This route owns initialization; auto-discovery can race the first PHP fragment.
-    Dropzone.options.demoDropzone = false;
-
-    const themeButton = $("[data-demo-theme]")[0];
-    $(themeButton).on("click", () => {
-      const theme = byCommon.toggleTheme("[data-demo-surface]", { button: themeButton });
-      byStorage.setItem("DEMO_THEME", theme);
-    });
-    byCommon.toggleTheme("[data-demo-surface]", {
-      theme: byStorage.getItem("DEMO_THEME") === "dark" ? "dark" : "light",
-      button: themeButton
-    });
-
-    $(document).one("bySPA:before-unload", cleanup);
-
-    // Capture markup before setup so copied examples start in their original state.
-    function example(selector, setup) {
-      const element = $(selector);
-      const details = $(/* HTML */ `
-        <details class="mt-2 mb-3">
-          <summary class="small fw-bold">View code</summary>
-          <textarea class="form-control font-monospace small my-2" aria-label="Example code" rows="9" readonly spellcheck="false" wrap="off"></textarea>
-          <button type="button" class="btn btn-sm btn-outline-primary">Copy code</button>
-          <span class="small ms-2" role="status"></span>
-        </details>
-      `).insertAfter(element);
-      const code = details.find("textarea");
-      function updateCode(sample = element) {
-        let source = sample[0].outerHTML;
-        const indent = source.match(/\n( +)<\/[^>]+>$/)?.[1] || "";
-        if (indent) source = source.replaceAll("\n" + indent, "\n");
-        if (setup) source += "\n\n<script>\n(" + setup.toString() + ")();\n<\/script>";
-        code.val(source);
-      }
-      updateCode();
-      details.find("button").on("click", async () => {
-        const status = details.find("[role=status]");
-        try {
-          await navigator.clipboard.writeText(code.val());
-          status.text("Copied.");
-        } catch {
-          code[0].select();
-          status.text("Select Copy from the context menu.");
+    <div id="kit-modal" class="modal fade" lang="en" data-demo-surface data-bs-theme="light" tabindex="-1" aria-labelledby="kit-modal-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="kit-modal-title" class="modal-title fs-5">A moment of focus.</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-0">A simple dialog for a message that deserves its own space. This is a visual example; both buttons just close it.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (async () => {
+        "use strict";
+        const kit = document.getElementById("ui-kit");
+        // The SPA already supplies these assets and initializes the shared controls.
+        if (window.byCommon) {
+          $("#spa-content > meta, #spa-content > title").remove();
+        } else {
+          kit.classList.remove("app-container");
+          const host = "https://cdn.jsdelivr.net/gh/byuwur/spa.php@v22";
+          await import(`${host}/_load.min.js`);
+          await byLoad(
+            [
+              "/css/fontawesome.min.css",
+              "/css/shards.min.css",
+              "/css/bootstrap.min.css",
+              "/css/swiper.min.css",
+              "/css/select2.min.css",
+              "/css/pickr.min.css",
+              "/css/dropzone.min.css",
+              "/_common.min.css",
+              "/js/jquery.min.js",
+              "/js/popper.min.js",
+              "/js/bootstrap.min.js",
+              "/js/swiper.min.js",
+              "/js/select2.full.min.js",
+              "/js/pickr.min.js",
+              "/js/dropzone.min.js",
+              "/_fonts.min.js",
+              "/_common.min.js"
+            ],
+            { host }
+          );
+          byCommon.initBootstrap();
+          byCommon.initSelect2Keyboard();
+          byFont.init(kit);
         }
-      });
-      setup?.();
-      return updateCode;
-    }
 
-    example("#kit-grid");
-    const updateFieldsCode = example("#kit-fields");
-    // Apply the size to a clean copy so live field values and styles stay out of the snippet.
-    const fieldSample = $("#kit-fields").clone();
-    const labels = $("#kit-fields").add(fieldSample).find(".form-label");
-    $("#kit-label-size").on("change", function () {
-      labels.removeClass("form-label-sm form-label-lg").addClass(this.value);
-      updateFieldsCode(fieldSample);
-    });
-    example("#kit-form", function () {
-      const form = $("#kit-form");
-      const status = form.find("[role=status]");
-      function validate(field) {
-        const invalid = !field.validity.valid;
-        $(field)
-          .toggleClass("is-invalid", invalid)
-          .attr("aria-invalid", invalid ? "true" : null);
-      }
-      form.on("submit", (event) => {
-        event.preventDefault();
-        form.find("[required]").each((_, field) => validate(field));
-        const first = form.find(".is-invalid")[0];
-        status.text(first ? "Check the highlighted fields." : "Form is valid. Nothing was sent.");
-        first?.focus();
-      });
-      form.on("input", (event) => {
-        status.empty();
-        if (event.target.classList.contains("is-invalid")) validate(event.target);
-      });
-      form.on("reset", () => {
-        form.find(".is-invalid").removeClass("is-invalid").removeAttr("aria-invalid");
-        status.empty();
-      });
-    });
-    example("#kit-projects", function () {
-      const projects = $("#kit-projects");
-      const search = projects.find("input");
-      const rows = projects.find("tbody tr");
-      search.on("input", () => {
-        const term = search.val().trim().toLowerCase();
-        let count = 0;
-        rows.each((_, row) => {
-          row.hidden = !row.textContent.toLowerCase().includes(term);
-          if (!row.hidden) count++;
+        // WebKit does not focus buttons on click. The popover closes on blur.
+        $('#kit-overlays [data-bs-toggle="popover"]').on("click", (event) => event.currentTarget.focus());
+
+        const disposers = [];
+        const cleanup = () => {
+          for (const dispose of disposers.splice(0)) dispose();
+        };
+        const themeButton = $("[data-demo-theme]")[0];
+        $(themeButton).on("click", () => {
+          const theme = byCommon.toggleTheme("[data-demo-surface]", { button: themeButton });
+          window.byStorage?.setItem("DEMO_THEME", theme);
         });
-        projects.find("[role=status]").text(count ? count + (count === 1 ? " project" : " projects") : "No matches. Try another search.");
-      });
-      projects.find("button").on("click", () => search.val("").trigger("input").trigger("focus"));
-    });
+        byCommon.toggleTheme("[data-demo-surface]", {
+          theme: window.byStorage?.getItem("DEMO_THEME") === "dark" ? "dark" : "light",
+          button: themeButton
+        });
 
-    const range = $("#kit-range")[0];
-    if (range) {
-      const tooltip = new bootstrap.Tooltip(range, {
-        title: () => range.value,
-        trigger: "hover focus",
-        placement: "top",
-        animation: false,
-        container: range.parentElement,
-        popperConfig: (config) => ({
-          ...config,
-          modifiers: [
-            ...config.modifiers,
-            {
-              name: "rangeThumb",
-              enabled: true,
-              phase: "beforeRead",
-              fn: ({ state }) => {
-                const min = Number(range.min || 0);
-                const max = Number(range.max || 100);
-                let fraction = max > min ? (Number(range.value) - min) / (max - min) : 0;
-                if (getComputedStyle(range).direction === "rtl") fraction = 1 - fraction;
-                // Bootstrap's range thumb is 1rem; its center stops half a thumb from each edge.
-                const thumb = parseFloat(getComputedStyle(document.documentElement).fontSize);
-                state.rects.reference.x += thumb / 2 + fraction * (state.rects.reference.width - thumb);
-                state.rects.reference.width = 0;
-              }
+        $(document).one("bySPA:before-unload", cleanup);
+
+        // Capture markup before setup so copied examples start in their original state.
+        function example(selector, setup) {
+          const element = $(selector);
+          const details = $(/* HTML */ `
+            <details class="mt-2 mb-3">
+              <summary class="small fw-bold">View code</summary>
+              <textarea class="form-control font-monospace small my-2" aria-label="Example code" rows="9" readonly spellcheck="false" wrap="off"></textarea>
+              <button type="button" class="btn btn-sm btn-outline-primary">Copy code</button>
+              <span class="small ms-2" role="status"></span>
+            </details>
+          `).insertAfter(element);
+          const code = details.find("textarea");
+          function updateCode(sample = element) {
+            let source = sample[0].outerHTML;
+            const indent = source.match(/\n( +)<\/[^>]+>$/)?.[1] || "";
+            if (indent) source = source.replaceAll("\n" + indent, "\n");
+            if (setup) source += "\n\n<script>\n(" + setup.toString() + ")();\n<\/script>";
+            code.val(source);
+          }
+          updateCode();
+          details.find("button").on("click", async () => {
+            const status = details.find("[role=status]");
+            try {
+              await navigator.clipboard.writeText(code.val());
+              status.text("Copied.");
+            } catch {
+              code[0].select();
+              status.text("Select Copy from the context menu.");
             }
-          ]
-        })
-      });
-      const update = () => {
-        const tipId = $(range).attr("aria-describedby");
-        if (tipId)
-          $("#" + $.escapeSelector(tipId))
-            .find(".tooltip-inner")
-            .text(range.value);
-        tooltip.update();
-      };
-      $(range).on("input", update);
-      disposers.push(() => {
-        $(range).off("input", update);
-        tooltip.dispose();
-      });
-    }
+          });
+          setup?.();
+          return updateCode;
+        }
 
-    if (!$("#libraries-demo").length) return;
-
-    const picker = Pickr.create({
-      el: "#demo-color",
-      useAsButton: true,
-      position: "bottom-start",
-      theme: "classic",
-      default: "#660000",
-      defaultRepresentation: "HEX",
-      components: { preview: true, opacity: true, hue: true, interaction: { input: true, save: true } }
-    });
-    const pickerSurface = picker.getRoot().app;
-    $(pickerSurface).attr("data-demo-surface", "");
-    byCommon.toggleTheme(pickerSurface, {
-      theme: $("#ui-kit").attr("data-bs-theme")
-    });
-    picker.on("init", (instance) => instance.setColor(instance.options.default));
-    picker.on("change", (color) => {
-      const value = color.toHEXA().toString();
-      $("#demo-color-value").text(value);
-      $("#demo-color-dot").attr("fill", value);
-    });
-    picker.on("save", () => picker.hide());
-    disposers.push(() => picker.destroyAndRemove());
-
-    // Keep the choices in the field and search only above the results.
-    const select2 = $.fn.select2.amd.require;
-    const { Decorate } = select2("select2/utils");
-    const choices = Decorate(select2("select2/selection/multiple"), select2("select2/selection/placeholder"));
-    const select = $("#demo-select").select2({
-      width: "100%",
-      placeholder: "Choose your tools",
-      selectionAdapter: Decorate(choices, select2("select2/selection/eventRelay")),
-      dropdownAdapter: $.fn.select2.defaults.apply({ multiple: false }).dropdownAdapter,
-      dropdownParent: $("#libraries-demo")
-    });
-    disposers.push(() => select.select2("destroy"));
-
-    const previewTimers = new Map();
-    const dropzone = new Dropzone("#demo-dropzone", {
-      url: `${bySPA.HOME_PATH}/preview-only`,
-      autoProcessQueue: false,
-      autoQueue: false,
-      addRemoveLinks: true,
-      maxFiles: 4,
-      maxFilesize: 5,
-      dictDefaultMessage: "Drop files here or click to preview",
-      accept(file, done) {
-        done();
-        let progress = 0;
-        // Demonstrate Dropzone states locally without making an upload request.
-        const timer = setInterval(() => {
-          if (progress === 0) {
-            file.status = Dropzone.UPLOADING;
-            this.emit("processing", file);
+        example("#kit-grid");
+        const updateFieldsCode = example("#kit-fields");
+        // Apply the size to a clean copy so live field values and styles stay out of the snippet.
+        const fieldSample = $("#kit-fields").clone();
+        const labels = $("#kit-fields").add(fieldSample).find(".form-label");
+        $("#kit-label-size").on("change", function () {
+          labels.removeClass("form-label-sm form-label-lg").addClass(this.value);
+          updateFieldsCode(fieldSample);
+        });
+        example("#kit-form", function () {
+          const form = $("#kit-form");
+          const status = form.find("[role=status]");
+          function validate(field) {
+            const invalid = !field.validity.valid;
+            $(field)
+              .toggleClass("is-invalid", invalid)
+              .attr("aria-invalid", invalid ? "true" : null);
           }
-          progress += 10;
-          this.emit("uploadprogress", file, progress, (file.size * progress) / 100);
-          if (progress === 100) {
-            clearInterval(timer);
-            previewTimers.delete(file);
-            file.status = Dropzone.SUCCESS;
-            this.emit("success", file);
-            this.emit("complete", file);
-          }
-        }, 150);
-        previewTimers.set(file, timer);
-      }
-    });
-    dropzone.on("removedfile", (file) => {
-      clearInterval(previewTimers.get(file));
-      previewTimers.delete(file);
-    });
-    disposers.push(() => {
-      previewTimers.forEach((timer) => clearInterval(timer));
-      previewTimers.clear();
-      dropzone.destroy();
-    });
+          form.on("submit", (event) => {
+            event.preventDefault();
+            form.find("[required]").each((_, field) => validate(field));
+            const first = form.find(".is-invalid")[0];
+            status.text(first ? "Check the highlighted fields." : "Form is valid. Nothing was sent.");
+            first?.focus();
+          });
+          form.on("input", (event) => {
+            status.empty();
+            if (event.target.classList.contains("is-invalid")) validate(event.target);
+          });
+          form.on("reset", () => {
+            form.find(".is-invalid").removeClass("is-invalid").removeAttr("aria-invalid");
+            status.empty();
+          });
+        });
+        example("#kit-projects", function () {
+          const projects = $("#kit-projects");
+          const search = projects.find("input");
+          const rows = projects.find("tbody tr");
+          search.on("input", () => {
+            const term = search.val().trim().toLowerCase();
+            let count = 0;
+            rows.each((_, row) => {
+              row.hidden = !row.textContent.toLowerCase().includes(term);
+              if (!row.hidden) count++;
+            });
+            projects.find("[role=status]").text(count ? count + (count === 1 ? " project" : " projects") : "No matches. Try another search.");
+          });
+          projects.find("button").on("click", () => search.val("").trigger("input").trigger("focus"));
+        });
 
-    const swiper = new Swiper("#demo-swiper", {
-      slidesPerView: 1,
-      spaceBetween: 16,
-      navigation: { nextEl: "#demo-slide-next", prevEl: "#demo-slide-prev" },
-      pagination: { el: "#demo-pagination", clickable: true },
-      a11y: { enabled: true }
-    });
-    disposers.push(() => swiper.destroy(true, true));
-  });
-</script>
+        const range = $("#kit-range")[0];
+        if (range) {
+          const tooltip = new bootstrap.Tooltip(range, {
+            title: () => range.value,
+            trigger: "hover focus",
+            placement: "top",
+            animation: false,
+            container: range.parentElement,
+            popperConfig: (config) => ({
+              ...config,
+              modifiers: [
+                ...config.modifiers,
+                {
+                  name: "rangeThumb",
+                  enabled: true,
+                  phase: "beforeRead",
+                  fn: ({ state }) => {
+                    const min = Number(range.min || 0);
+                    const max = Number(range.max || 100);
+                    let fraction = max > min ? (Number(range.value) - min) / (max - min) : 0;
+                    if (getComputedStyle(range).direction === "rtl") fraction = 1 - fraction;
+                    // Bootstrap's range thumb is 1rem; its center stops half a thumb from each edge.
+                    const thumb = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                    state.rects.reference.x += thumb / 2 + fraction * (state.rects.reference.width - thumb);
+                    state.rects.reference.width = 0;
+                  }
+                }
+              ]
+            })
+          });
+          const update = () => {
+            const tipId = $(range).attr("aria-describedby");
+            if (tipId)
+              $("#" + $.escapeSelector(tipId))
+                .find(".tooltip-inner")
+                .text(range.value);
+            tooltip.update();
+          };
+          $(range).on("input", update);
+          disposers.push(() => {
+            $(range).off("input", update);
+            tooltip.dispose();
+          });
+        }
+
+        if (!$("#libraries-demo").length) return;
+
+        const picker = Pickr.create({
+          el: "#demo-color",
+          useAsButton: true,
+          position: "bottom-start",
+          theme: "classic",
+          default: "#660000",
+          defaultRepresentation: "HEX",
+          components: { preview: true, opacity: true, hue: true, interaction: { input: true, save: true } }
+        });
+        const pickerSurface = picker.getRoot().app;
+        $(pickerSurface).attr("data-demo-surface", "");
+        byCommon.toggleTheme(pickerSurface, {
+          theme: $("#ui-kit").attr("data-bs-theme")
+        });
+        picker.on("init", (instance) => instance.setColor(instance.options.default));
+        picker.on("change", (color) => {
+          const value = color.toHEXA().toString();
+          $("#demo-color-value").text(value);
+          $("#demo-color-dot").attr("fill", value);
+        });
+        picker.on("save", () => picker.hide());
+        disposers.push(() => picker.destroyAndRemove());
+
+        // Keep the choices in the field and search only above the results.
+        const select2 = $.fn.select2.amd.require;
+        const { Decorate } = select2("select2/utils");
+        const choices = Decorate(select2("select2/selection/multiple"), select2("select2/selection/placeholder"));
+        const select = $("#demo-select").select2({
+          width: "100%",
+          placeholder: "Choose your tools",
+          selectionAdapter: Decorate(choices, select2("select2/selection/eventRelay")),
+          dropdownAdapter: $.fn.select2.defaults.apply({ multiple: false }).dropdownAdapter,
+          dropdownParent: $("#libraries-demo")
+        });
+        disposers.push(() => select.select2("destroy"));
+
+        const previewTimers = new Map();
+        // Add the class after loading Dropzone so auto-discovery cannot claim this preview.
+        $("#demo-dropzone").addClass("dropzone");
+        const dropzone = new Dropzone("#demo-dropzone", {
+          url: "./preview-only",
+          autoProcessQueue: false,
+          autoQueue: false,
+          addRemoveLinks: true,
+          maxFiles: 4,
+          maxFilesize: 5,
+          dictDefaultMessage: "Drop files here or click to preview",
+          accept(file, done) {
+            done();
+            let progress = 0;
+            // Demonstrate Dropzone states locally without making an upload request.
+            const timer = setInterval(() => {
+              if (progress === 0) {
+                file.status = Dropzone.UPLOADING;
+                this.emit("processing", file);
+              }
+              progress += 10;
+              this.emit("uploadprogress", file, progress, (file.size * progress) / 100);
+              if (progress === 100) {
+                clearInterval(timer);
+                previewTimers.delete(file);
+                file.status = Dropzone.SUCCESS;
+                this.emit("success", file);
+                this.emit("complete", file);
+              }
+            }, 150);
+            previewTimers.set(file, timer);
+          }
+        });
+        dropzone.on("removedfile", (file) => {
+          clearInterval(previewTimers.get(file));
+          previewTimers.delete(file);
+        });
+        disposers.push(() => {
+          previewTimers.forEach((timer) => clearInterval(timer));
+          previewTimers.clear();
+          dropzone.destroy();
+        });
+
+        const swiper = new Swiper("#demo-swiper", {
+          slidesPerView: 1,
+          spaceBetween: 16,
+          navigation: { nextEl: "#demo-slide-next", prevEl: "#demo-slide-prev" },
+          pagination: { el: "#demo-pagination", clickable: true },
+          a11y: { enabled: true }
+        });
+        disposers.push(() => swiper.destroy(true, true));
+      })();
+    </script>
+  </body>
+</html>
