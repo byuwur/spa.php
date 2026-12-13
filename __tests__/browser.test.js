@@ -193,7 +193,7 @@ test("local HTML and CSRF utilities work without jQuery or SPA initialization", 
   await page.goto("https://utilities.test/");
   await page.addScriptTag({ path: path.join(__dirname, "../_functions.js") });
   const result = await page.evaluate(() => {
-    const escaped = [escape_html(/* HTML */ `<img src="x" onerror="alert(1)" />&`), escape_html(null), escape_html(undefined), escape_html(0), escape_html(false), escape_html("Caf\u00e9 \u{1f600}")];
+    const escaped = [escape_html('<img src="x" onerror="alert(1)" />&'), escape_html(null), escape_html(undefined), escape_html(0), escape_html(false), escape_html("Caf\u00e9 \u{1f600}")];
     sessionStorage.setItem("CSRF_TOKEN", "stored-token");
     const meta = document.createElement("meta");
     meta.name = "csrf-token";
@@ -496,7 +496,7 @@ test("local lifecycle listeners hand navigation ownership to their recovery rout
           if (options.url.includes("next.php")) {
             requests.push(options);
             const pending = $.Deferred();
-            finishRecovery = () => pending.resolve(/* HTML */ `<p>Recovery</p>`);
+            finishRecovery = () => pending.resolve("<p>Recovery</p>");
             return pending.promise();
           }
           if (stage === "transport-error" && options.url.includes("known.php")) return $.Deferred().reject({ status: 503, responseText: "Old error" }, "error", "unavailable").promise();
@@ -524,7 +524,7 @@ test("local lifecycle listeners hand navigation ownership to their recovery rout
       }, stage);
       assert.equal(result.pendingHTML, "");
       assert.equal(result.probes, 0);
-      assert.equal(result.html, /* HTML */ `<p>Recovery</p>`);
+      assert.equal(result.html, "<p>Recovery</p>");
       assert.equal(result.url, "/next");
       assert.equal(result.requests.length, 1);
       assert.ok(result.requests[0].includes("next.php"));
