@@ -35,7 +35,7 @@ require_once "{$TO_HOME}/common.example.php";
    * remain declared and cause redeclaration errors when a fragment loads again.
    */
   $(() => {
-    document.title = <?= js_encode($titles[$title_index]) ?>;
+    $(document).prop("title", <?= js_encode($titles[$title_index]) ?>);
     byCommon.init();
     byCommon.initVideo("bywr-video-player");
   });

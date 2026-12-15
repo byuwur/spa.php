@@ -22,7 +22,7 @@ require_once "{$TO_HOME}/common.example.php";
 </div>
 <script>
   $(() => {
-    document.title = <?= js_encode($titles[$title_index]) ?>;
+    $(document).prop("title", <?= js_encode($titles[$title_index]) ?>);
     byCommon.init();
   });
 </script>
