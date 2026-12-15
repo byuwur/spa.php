@@ -1,12 +1,15 @@
 /*
  * File: _common.css
  * Desc: Defines shared styles for navigation, layout and application controls.
- * Deps: ./_fonts.css, ./_transitions.css, ./img/icon-back.png, ./img/icon-fore.png, ./img/byuwur.png, Bootstrap CSS variables.
+ * Deps: ./_fonts.css, ./_transitions.css, ./_accessibility.css, ./_privacy.css, ./_sidebar.css, ./img/icon-back.png, ./img/icon-fore.png, ./img/byuwur.png, Bootstrap CSS variables.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 
 @import url("./_fonts.css");
 @import url("./_transitions.css");
+@import url("./_accessibility.css");
+@import url("./_privacy.css");
+@import url("./_sidebar.css");
 
 /* ===== BASE TYPOGRAPHY AND THEME VARIABLES ===== */
 html {
@@ -49,9 +52,6 @@ body {
   --button-padding-y: 0.25rem;
   --button-line-height: 1.25;
   --control-scale: 1;
-  --sidebar-width: 5rem;
-  --sidebar-height: 4.5rem;
-  --sidebar-expanded-width: 20rem;
   --form-control-height: calc(2.25rem + 2 * var(--bs-border-width, 0.0625rem));
   --field-label-scale: 0.75;
   --field-label-gap: 0.25rem;
@@ -2010,198 +2010,27 @@ form .btn:not(.btn-sm, .btn-lg),
 .video-foreground {
   background: linear-gradient(180deg, #0004 0%, #2004 100%);
 }
-/* ===== ACCORDIONS ===== */
-.bywr-accordion .accordion-button,
-.bywr-accordion .accordion-item {
-  color: inherit;
-}
-.bywr-accordion .accordion-item {
-  background: var(--transparent);
-  border: 0;
-}
-.bywr-accordion .accordion-button:not(.collapsed) {
-  background: #fff3;
-}
-.bywr-sidebar-header,
-.bywr-accordion .bywr-sidebar-option {
-  display: flex;
-  align-items: center;
-  padding: 0.75rem;
-}
-.bywr-accordion .bywr-sidebar-option {
-  flex-grow: 1;
-}
-.bywr-sidebar-header,
-.bywr-accordion .accordion-button,
-.bywr-accordion .bywr-sidebar-option {
-  background: var(--dark-clear);
-  border-width: 0 0 0.0625rem 0 !important;
-  border-style: solid !important;
-  border-color: var(--light-transparent) !important;
-}
-.p-2o5 {
-  padding: 0.75rem !important;
-}
-/* ===== SIDEBAR ===== */
-/* A side-positioned accordion uses Bootstrap's normal height transition. */
-.bywr-sidebar.text-white {
-  --bywr-submenu-bg: var(--bs-dark, #212529);
-}
-.bywr-flyout:popover-open {
-  position: fixed;
-  inset: auto;
-  position-area: right span-bottom;
-  position-try-fallbacks:
-    flip-inline,
-    flip-block,
-    flip-inline flip-block,
-    right,
-    left;
-  align-self: start;
-  margin: 0;
-  padding: 0;
-  width: max-content;
-  min-width: min(13rem, 95vw);
-  max-width: min(24rem, 95vw);
-  max-height: 100dvh;
-  color: inherit;
-  background-color: var(--bywr-submenu-bg, var(--bs-body-bg, #fff)) !important;
-  border: 0.0625rem solid var(--bs-border-color, #777);
-}
-.bywr-flyout.show:popover-open {
-  overflow: auto;
-}
-.bywr-flyout .inline-logo {
-  height: 1.125rem;
-  flex-shrink: 0;
-}
-@media (min-width: 48rem) {
-  .accordion-button.bywr-flyout-trigger::after {
-    transform: rotate(-90deg);
+/* Keep floating controls clear of the sidebar. Explicit toolbar offsets still win. */
+@media (width > 36rem) {
+  body:has(.bywr-sidebar[data-position$="-right"]) #bywr-accessibility:not([data-position$="-left"]) {
+    right: var(--accessibility-offset-x, var(--sidebar-width));
   }
+}
+@media (width > 48rem) {
+  body:has(.bywr-sidebar-expanded.bywr-sidebar[data-position$="-right"]) #bywr-accessibility:not([data-position$="-left"]) {
+    right: var(--accessibility-offset-x, var(--sidebar-expanded-width));
+  }
+}
+@media (width <= 36rem) {
+  body:has(.bywr-sidebar[data-position^="bottom-"]) #bywr-accessibility[data-position^="bottom-"] {
+    bottom: var(--accessibility-offset-y, var(--sidebar-height));
+  }
+}
+body:has(.bywr-sidebar[data-position^="bottom-"]) > .by-privacy-panel {
+  bottom: var(--sidebar-height);
+  max-height: calc(100dvh - var(--sidebar-height));
 }
 
-.bywr-sidebar {
-  position: fixed;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100vh;
-  width: var(--sidebar-width);
-  margin: 0;
-  z-index: 99;
-  overflow: hidden;
-}
-.bywr-sidebar-options {
-  flex-grow: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  border-width: 0 0 0.0625rem 0 !important;
-  border-style: solid !important;
-  border-color: var(--light-transparent) !important;
-}
-.bywr-sidebar :where(a, button).bywr-sidebar-option:hover,
-.bywr-sidebar .accordion-button:hover {
-  border-left: 0.25rem solid #fff !important;
-  text-decoration: underline !important;
-}
-.bywr-sidebar .bywr-sidebar-option.active {
-  border-width: 0.125rem 0 0.125rem 0.75rem !important;
-  border-color: #fff !important;
-}
-.bywr-sidebar i::before {
-  display: inline-block;
-}
-.bywr-sidebar.bywr-sidebar-expanded {
-  width: var(--sidebar-expanded-width);
-  overflow-y: auto;
-}
-.bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-content {
-  opacity: 0;
-  visibility: hidden;
-}
-.bywr-sidebar-toggle {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: var(--sidebar-height);
-  width: var(--sidebar-width);
-  background: #000;
-  top: 0;
-  right: 0;
-  padding: 0.5rem;
-  border: 0.0625rem solid var(--light-clear);
-  outline: 0.0625rem solid var(--light-clear);
-}
-.bywr-sidebar-hidden {
-  position: absolute;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: var(--sidebar-width);
-  top: var(--sidebar-height);
-  bottom: 0;
-  right: 0;
-  padding: 0.5rem;
-  gap: 1rem;
-  opacity: 0;
-}
-.bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-hidden {
-  display: flex;
-  opacity: 1;
-}
-.app-container {
-  position: relative;
-  min-height: 100vh;
-  width: 100%;
-  padding: 0 0 0 var(--sidebar-width);
-  overflow-x: hidden;
-  overflow-y: auto;
-  z-index: 9;
-}
-.app-container.bywr-sidebar-expanded {
-  padding-left: var(--sidebar-expanded-width);
-}
-@media (max-width: 48rem) {
-  .bywr-sidebar.bywr-sidebar-expanded {
-    width: 100vw;
-  }
-  .app-container {
-    padding: 0 0 0 var(--sidebar-width);
-  }
-  .app-container.bywr-sidebar-expanded {
-    padding-left: 0;
-  }
-  .bywr-sidebar-hidden {
-    pointer-events: none;
-  }
-}
-@media (max-width: 36rem) {
-  .bywr-sidebar {
-    height: var(--sidebar-height);
-    width: 100vw;
-  }
-  .bywr-sidebar.bywr-sidebar-expanded {
-    height: 100vh;
-  }
-  .bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-content {
-    opacity: 1;
-    visibility: visible;
-  }
-  .app-container {
-    padding: var(--sidebar-width) 0 0 0;
-    scroll-padding-top: var(--sidebar-width);
-  }
-  .app-container.bywr-sidebar-expanded {
-    padding-top: 0;
-  }
-  .bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-hidden {
-    display: none;
-  }
-}
 /* ===== APP CONTAINER CONTENT ===== */
 .app-content {
   --panel-spacing: calc(var(--content-spacing) * var(--ui-scale));
@@ -2271,92 +2100,6 @@ form .btn:not(.btn-sm, .btn-lg),
   width: 1rem;
   height: 0.75rem;
   margin-bottom: 0.25rem;
-}
-/* ===== ACCESSIBILITY ===== */
-#bywr-accessibility {
-  position: fixed;
-  top: 12.5vh;
-  right: 0;
-  max-height: 100dvh;
-  max-height: stretch;
-}
-#bywr-accessibility,
-#bywr-accessibility-buttons {
-  display: flex;
-  flex-direction: column;
-  align-items: end;
-  flex-wrap: nowrap;
-  gap: 0.25rem;
-  z-index: 1001;
-  transform-origin: right;
-}
-#bywr-accessibility-buttons {
-  overflow-y: auto;
-}
-@media (max-width: 36rem) {
-  #bywr-accessibility {
-    top: 17.5vh;
-  }
-}
-#bywr-accessibility a {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  height: 3rem;
-  width: 3rem;
-  padding: 1.5rem 0;
-  background-color: #009;
-  color: #fff !important;
-  border-radius: 0;
-  text-align: center;
-  font-size: 1.5rem;
-}
-#bywr-accessibility a:hover {
-  background-color: #00f;
-}
-#bywr-accessibility-buttons.hide {
-  transform: scaleX(0);
-  width: 0;
-  height: 0;
-}
-.dyslexia {
-  font-family: "Open Dyslexic" !important;
-}
-.word-spacing {
-  letter-spacing: 0.125rem !important;
-}
-.highlight-links a {
-  border: 0.125rem solid #7777 !important;
-}
-.protanopia {
-  filter: sepia(100%) saturate(70%) hue-rotate(-17deg);
-}
-.deuteranopia {
-  filter: sepia(100%) saturate(70%) hue-rotate(-42deg);
-}
-.tritanopia {
-  filter: sepia(100%) saturate(60%) hue-rotate(180deg);
-}
-.monochropia {
-  filter: grayscale(100%);
-}
-.invertchropia {
-  filter: invert(100%);
-}
-.high-contrast {
-  filter: contrast(200%) brightness(125%) !important;
-  background-color: black !important;
-  color: yellow !important;
-}
-.high-contrast > a,
-.high-contrast > button,
-.high-contrast > input,
-.high-contrast > select {
-  background-color: yellow !important;
-  color: black !important;
-  text-decoration: underline !important;
-  border: 0.125rem solid white !important;
 }
 /* ===== MARGIN AND PADDING ===== */
 .m--1 {

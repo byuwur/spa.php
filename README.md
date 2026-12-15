@@ -378,6 +378,39 @@ Choose **Work** to mark the current link, then use **Menu** to pin or collapse t
 - **Submenus.** Use a Bootstrap button with `type="button"`, `data-bs-toggle="collapse"`, `aria-controls="topics"` and `data-bs-target="#topics"` for a panel with `id="topics" class="collapse"`. Give nested panels unique IDs. Add `data-by-submenu="flyout"` to open beside the trigger on wide screens with popovers and CSS anchor positioning. Other screens use inline accordions. Without the jQuery Collapse plugin, links stay visible and the triggers are disabled. Call `bySidebar.initSubmenus()` after loading the plugin or adding buttons.
 - **Branding.** With `_common.css`, use a sized `<div class="has-background-contain" role="img" data-sidebar-logo="Site name"></div>` and set its `background-image` in CSS. Use `<strong class="wordmark">SPA<span>.php</span></strong>` inside `.bywr-sidebar-header` as in the [demo sidebar](demo/sidebar.php). In a routed app, `<small data-sidebar-version></small>` shows available versions such as `app: v1.2.3 · spa: v23`. It omits an empty or default `bySPA.APP_VERSION`.
 
+### Shared UI without routing
+
+Use this entry point when several controls share a page. Keep the sibling scripts and stylesheets in the same directory as `_common.js` and `_common.css`.
+
+```html
+<link rel="stylesheet" href="./spa.php/css/bootstrap.min.css" />
+<link rel="stylesheet" href="./spa.php/_common.css" />
+<div id="bywr-accessibility"></div>
+<main class="bg-body text-body p-3" data-theme-surface data-bs-theme="light">
+  <button type="button" class="theme-toggle" data-theme-toggle></button>
+  <p>Try the theme switch and the reading tools.</p>
+</main>
+<script src="./spa.php/js/jquery.min.js"></script>
+<script src="./spa.php/js/popper.min.js"></script>
+<script src="./spa.php/js/bootstrap.min.js"></script>
+<script src="./spa.php/_common.js"></script>
+<script>
+  byCommon.init();
+</script>
+```
+
+`_common.js` loads the five control scripts in parallel, resolving paths from its own URL. `_common.css` imports their styles. Keep `css/webfonts/` and `img/` with them. Use Popper and Bootstrap for styled tooltips. Load `_load.js` and `_functions.js` separately if needed.
+
+| What happened?                      | What can I do now?                                                                                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `byCommon.initialized` is true      | The shared API is installed. You can call `byCommon.init()` immediately.                                                                                          |
+| `await byCommon.ready` has finished | The imports have settled. Failed imports are logged. Before calling an optional API directly, check its own flag, such as `window.byPrivacy?.initialized`.        |
+| The document and imports are ready  | `byCommon.init()` binds the sidebar, `#bywr-accessibility`, theme controls, section links and marked font fields. It schedules this work and returns immediately. |
+
+The [SPA shell](#application-layout) waits for `byCommon.ready` before the first page and calls `byCommon.init()` after navigation. Call it yourself when you replace content outside the router. [Privacy settings](#privacy-settings) stay opt-in. Use `byPrivacy.init(options)` and set `data-privacy-controls` on `<body>` to skip the separate CookieConsent integration.
+
+The bundled and complete editions already contain the shared modules and the loader. Load jQuery before `spa.bundle.js`. The complete edition includes jQuery.
+
 ## Security basics
 
 Applications own authorization and must sanitize untrusted HTML. `_auth.php` uses strict sessions and regenerates login session IDs; require CSRF checks on state-changing endpoints. Browser request helpers prefer a meta token, then `sessionStorage.CSRF_TOKEN`:

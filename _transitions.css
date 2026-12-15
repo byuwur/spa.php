@@ -25,17 +25,8 @@
 }
 
 /* Animate the controls that change size and let responsive layouts follow the viewport. */
-.bywr-sidebar,
 .progress-bar {
   transition-property: var(--transition-properties), width !important;
-}
-@media (max-width: 36rem) {
-  .bywr-sidebar {
-    transition-property: var(--transition-properties), height !important;
-  }
-}
-.app-container {
-  transition-property: var(--transition-properties), padding !important;
 }
 
 /* Switch the shared palette halfway through the background fade. */

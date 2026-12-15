@@ -37,6 +37,8 @@ function loadCommon(window = { byCommon: {} }) {
     };
   };
   window.jQuery = $;
+  // Model the bundle, where controls are already installed before common runs.
+  for (const name of ["byFont", "byTransition", "byAccessibility", "byPrivacy", "bySidebar"]) window[name] = { initialized: true };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "_common.js"), "utf8"), {
     window,
     document: {},
@@ -102,7 +104,9 @@ test("byCommon preserves configuration after a missing dependency and initialize
   assert.equal(window.byCommon, byCommon);
   assert.equal(byCommon.initialized, true);
   assert.equal(byCommon.SECTION_TOP_OVERHEAD, 125);
-  const init = byCommon.init;
+  const { init, ready } = byCommon;
   loadCommon(window);
   assert.equal(byCommon.init, init);
+  assert.equal(byCommon.ready, ready);
+  return ready;
 });

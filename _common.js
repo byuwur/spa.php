@@ -1,8 +1,8 @@
 "use strict";
 /*
  * File: _common.js
- * Desc: Contains common resources and functions that are initialized in a per-page basis instead of globally and can be used project-wide.
- * Deps: jQuery, /_functions.js
+ * Desc: Initializes shared controls and navigation after each page or component load.
+ * Deps: jQuery, _functions.js. Imports fonts, transitions, accessibility, privacy and sidebar controls.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 
@@ -21,13 +21,27 @@
   const $ = global.jQuery;
   if (typeof $ !== "function") return console.error("Init _common.js FAILED. No jQuery found.");
 
-  // ===== DEFAULTS =====
-  // Common selectors
-  byCommon.SIDEBAR_ID = "#bywr-sidebar";
-  byCommon.SIDEBAR_TOGGLE_ID = "#bywr-sidebar-toggle";
-  byCommon.SIDEBAR_HIDDEN_ID = "#bywr-sidebar-hidden";
-  byCommon.APP_CONTAINER_SELECTOR = ".app-container";
+  // Load sibling scripts in parallel. Bundles and standalone controls may have installed them already.
+  byCommon.ready = (async () => {
+    // Classic scripts served from a CDN need an explicit base for import().
+    const src = document.currentScript?.src;
+    const base = src ? new URL(".", src) : "./";
+    const suffix = src && new URL(src).pathname.endsWith("_common.min.js") ? ".min.js" : ".js";
+    const controls = await Promise.allSettled([
+      global.byFont?.initialized || import(`${base}_fonts${suffix}`),
+      global.byTransition?.initialized || import(`${base}_transitions${suffix}`),
+      global.byAccessibility?.initialized || import(`${base}_accessibility${suffix}`),
+      global.byPrivacy?.initialized || import(`${base}_privacy${suffix}`),
+      global.bySidebar?.initialized || import(`${base}_sidebar${suffix}`)
+    ]);
+    // A missing optional control should not prevent the first page from loading.
+    for (const control of controls) if (control.status === "rejected") console.error(control.reason);
+    initSelect2Language();
+    // Resolve the language for each new slider before Swiper applies the host's options.
+    global.Swiper?.use?.(({ extendParams }) => extendParams({ a11y: byCommon.widgetLabels("swiper") }));
+  })();
 
+  // ===== DEFAULTS =====
   // These properties can be previously initialized to be overriden
   byCommon.GLOBAL_TRANSITION_DURATION ??= 300; // ms
   byCommon.COOKIE_CONSENT_READY = byCommon.COOKIE_CONSENT_READY || false;
@@ -51,7 +65,6 @@
       chaptersButton: true
     }
   };
-  byCommon.fontSize = 1; // 1rem
   byCommon.CTA_BONYUR_BANK ??= {
     common: {
       weight: 65,
@@ -268,150 +281,27 @@
     dark: { weight: 5, saturation: 25, lightness: 25 }
   };
 
-  // ===== SIDEBAR SUBMENUS =====
-  const flyoutButton = 'button[data-by-submenu="flyout"][aria-controls]';
-  let flyoutViewport;
-
-  function dismissSubmenu(panel) {
-    $(panel).data("dismissSubmenu", true).collapse("hide");
-  }
-
-  /** Position existing Bootstrap accordions beside their triggers on wide screens. */
-  byCommon.initSubmenus = function () {
-    const buttons = $(flyoutButton);
-    if (!buttons.length || !("showPopover" in HTMLElement.prototype) || !CSS.supports("position-area: right span-bottom")) return;
-    if (!flyoutViewport) {
-      flyoutViewport = window.matchMedia("(min-width: 48rem)");
-      $(flyoutViewport).on("change", byCommon.initSubmenus);
-      $(document)
-        .on("click keydown bySPA:before-unload", (event) => {
-          const keyboard = event.type === "keydown";
-          if (keyboard && (event.isDefaultPrevented() || (event.key !== "Escape" && event.key !== "ArrowLeft"))) return;
-          for (const button of $(flyoutButton + '[aria-expanded="true"]')
-            .get()
-            .reverse()) {
-            const panel = $(document.getElementById($(button).attr("aria-controls")));
-            if (!panel.is("[popover]") || panel.data("dismissSubmenu")) continue;
-            if (event.type === "click" && (button.contains(event.target) || (panel[0].contains(event.target) && !$(event.target).closest("a[href]").length))) continue;
-            dismissSubmenu(panel);
-            if (keyboard) {
-              event.preventDefault();
-              button.focus({ preventScroll: true });
-              break;
-            }
-          }
-        })
-        .on("hide.bs.collapse", (event) => {
-          $(event.target)
-            .find(".bywr-flyout.show, .bywr-flyout.collapsing")
-            .each((_, panel) => dismissSubmenu(panel));
-        });
-    }
-    buttons.each(function () {
-      const button = $(this);
-      const panel = $(document.getElementById(button.attr("aria-controls")));
-      if (!panel.length) return;
-      function position() {
-        if (flyoutViewport.matches) {
-          panel.attr("popover", "manual");
-          panel[0].showPopover({ source: button[0] });
-        } else panel.removeAttr("popover");
-      }
-      if (panel.is(".show, .collapsing") && button.is(":visible")) position();
-      if (panel.hasClass("bywr-flyout")) return;
-      button.addClass("bywr-flyout-trigger");
-      panel
-        .addClass("bywr-flyout")
-        .on("show.bs.collapse", (event) => {
-          if (event.target === panel[0]) position();
-        })
-        .on("shown.bs.collapse", (event) => {
-          // Bootstrap finishes an opening transition before it accepts a close request.
-          if (event.target === panel[0] && panel.data("dismissSubmenu")) panel.collapse("hide");
-        })
-        .on("hidden.bs.collapse", (event) => {
-          if (event.target === panel[0]) {
-            panel.removeAttr("popover").removeData("dismissSubmenu");
-          }
-        });
-      button.on("keydown", (event) => {
-        if (event.key !== "ArrowRight" || !flyoutViewport.matches) return;
-        event.preventDefault();
-        if (button.attr("aria-expanded") !== "true") button.trigger("click");
-        panel.find("a[href], button:enabled")[0]?.focus({ preventScroll: true });
-      });
-    });
-  };
-
-  // ===== HELPERS =====
-  /**
-   * Initializes the <Sidebar /> component in #spa-nav.
-   * @param {Object} [options={}] Options that configure this operation.
-   * @param {boolean} [options.showWarn=true] Log a warning when an optional dependency is unavailable.
-   * @returns {void}
-   */
-  function initSidebar({ showWarn = true } = {}) {
-    // Check it exists in the first place. Duh..
-    const jqSidebar = $(byCommon.SIDEBAR_ID);
-    if (!jqSidebar.length) {
-      if (showWarn) console.warn("Can't load Sidebar if element ain't present.");
-      return;
-    }
-    console.log(`Init <Sidebar />`);
-    if (!get_cookie("SidebarExpand")) set_cookie("SidebarExpand", "on");
-    // Init the rest of the elements
-    const jqSidebarToggle = $(byCommon.SIDEBAR_TOGGLE_ID);
-    if (!jqSidebarToggle.length && showWarn) console.warn(`Can't load Sidebar Element: "jqSidebarToggle". It doesn't exist.`);
-    const jqSidebarHidden = $(byCommon.SIDEBAR_HIDDEN_ID);
-    if (!jqSidebarHidden.length && showWarn) console.warn(`Can't load Sidebar Element: "jqSidebarHidden". It doesn't exist.`);
-    const jqAppContainer = $(byCommon.APP_CONTAINER_SELECTOR);
-    if (!jqAppContainer.length && showWarn) console.warn(`Can't load Sidebar Element: "jqAppContainer". It doesn't exist.`);
-    // Ensure the overlay inside the sidebar follows it accordingly, due to being an absolute positioned inside another
-    jqSidebar
-      .off("scroll.byCommon")
-      .on("scroll.byCommon", function () {
-        const overlay = $(this).find(".overlay");
-        if ($(overlay).length) $(overlay).height(`${this.scrollHeight}px`);
-      })
-      // Ensure the sidebar collapses when the mouse leaves the sidebar itself
-      .off("mouseleave.byCommon")
-      .on("mouseleave.byCommon", function () {
-        if (!jqSidebarToggle.hasClass("bywr-sidebar-expanded")) jqSidebar.removeClass("bywr-sidebar-expanded");
-      });
-    // Toggle sidebar expansion when the sidebar toggle button is clicked
-    jqSidebarToggle.off("click.byCommon").on("click.byCommon", function () {
-      jqSidebarToggle.trigger("blur");
-      $("#bywr-sidebar .overlay").css("height", "");
-      if (!jqSidebarToggle.hasClass("bywr-sidebar-expanded")) {
-        jqSidebarToggle.addClass("bywr-sidebar-expanded");
-        jqSidebar.addClass("bywr-sidebar-expanded");
-        jqAppContainer.addClass("bywr-sidebar-expanded");
-        set_cookie("SidebarExpand", "on");
-      } else {
-        jqSidebarToggle.removeClass("bywr-sidebar-expanded");
-        jqSidebar.removeClass("bywr-sidebar-expanded");
-        jqAppContainer.removeClass("bywr-sidebar-expanded");
-        jqSidebar.scrollTop(0);
-        set_cookie("SidebarExpand", "off");
-      }
-    });
-    // Expand sidebar when the hidden sidebar area is hovered
-    jqSidebarHidden.off("mouseenter.byCommon").on("mouseenter.byCommon", function () {
-      $("#bywr-sidebar .overlay").css("height", "");
-      if (!jqSidebarToggle.hasClass("bywr-sidebar-expanded")) jqSidebar.addClass("bywr-sidebar-expanded");
-    });
-    // Collapse sidebar when the mouse leaves the hidden sidebar area
-    jqSidebarHidden.off("mouseleave.byCommon").on("mouseleave.byCommon", function () {
-      $("#bywr-sidebar .overlay").css("height", "");
-      if (!jqSidebarToggle.hasClass("bywr-sidebar-expanded") && !jqSidebar.is(":hover")) jqSidebar.removeClass("bywr-sidebar-expanded");
-    });
-    // Expand the sidebar automatically on larger screens (min-width: 768px)
-    if (window.innerWidth > 768 && get_cookie("SidebarExpand") == "on") {
-      jqSidebarToggle.addClass("bywr-sidebar-expanded");
-      jqSidebar.addClass("bywr-sidebar-expanded");
-      jqAppContainer.addClass("bywr-sidebar-expanded");
-    }
-  }
+  // ===== STANDALONE CONTROLS =====
+  // Keep the original entry points for hosts that supply their own links and save visitor preferences.
+  /** @see bySidebar.initSubmenus */
+  byCommon.initSubmenus = () => global.bySidebar?.initSubmenus();
+  /** @see byAccessibility.toggle */
+  byCommon.accessibilityToggle = () => global.byAccessibility?.toggle();
+  /** @see byAccessibility.text */
+  byCommon.accessibilityText = (mode) => global.byAccessibility?.text(mode);
+  /** @see byAccessibility.motion */
+  byCommon.accessibilityMotion = () => global.byAccessibility?.motion();
+  /** @see byAccessibility.dyslexia */
+  byCommon.accessibilityDyslexia = () => global.byAccessibility?.dyslexia();
+  /** @see byAccessibility.wordSpacing */
+  byCommon.accessibilityWordSpacing = () => global.byAccessibility?.wordSpacing();
+  /** @see byAccessibility.highlightLinks */
+  byCommon.accessibilityHighlightLinks = () => global.byAccessibility?.highlightLinks();
+  /** @see byAccessibility.highContrast */
+  byCommon.accessibilityHighContrast = (mode) => global.byAccessibility?.highContrast(mode);
+  /** @see byAccessibility.setLabels */
+  byCommon.setAccessibilityLabels = (labels, lang) => global.byAccessibility?.setLabels(labels, lang);
+  Object.defineProperty(byCommon, "fontSize", { get: () => global.byAccessibility?.fontSize });
 
   // ===== SECTION LINKS =====
   let sectionObserver;
@@ -553,6 +443,7 @@
     });
   };
 
+  // ===== HELPERS =====
   /**
    * Reloads Google ReCaptcha if present
    * @param {Object} [options={}] Options that configure this operation.
@@ -642,73 +533,6 @@
       if (showWarn) console.warn("initParticles():", e);
     }
   }
-
-  // ===== CONTROLS =====
-  /**
-   * Show or hide the accessibility controls.
-   * @returns {jQuery} Accessibility controls with the hide class toggled.
-   */
-  byCommon.accessibilityToggle = () => $("#bywr-accessibility-buttons").toggleClass("hide");
-
-  /**
-   * Accessibility text.
-   * @param {string} [mode=""] Increase with plus/mas/+, decrease with minus/menos/-, or reset to 1rem.
-   * @returns {void}
-   */
-  byCommon.accessibilityText = (mode = "") => {
-    // 0.5rem min, 3rem max, 0.25rem step
-    switch (mode) {
-      case "plus":
-      case "mas":
-      case "+":
-        byCommon.fontSize = Math.max(0.5, Math.min(3, byCommon.fontSize + 0.125));
-        break;
-      case "minus":
-      case "menos":
-      case "-":
-        byCommon.fontSize = Math.max(0.5, Math.min(3, byCommon.fontSize - 0.125));
-        break;
-      default:
-        byCommon.fontSize = 1;
-        break;
-    }
-    $("html").css("font-size", `${16 * byCommon.fontSize}px`);
-  };
-
-  /**
-   * Toggle the no-motion class on the document root.
-   * @returns {jQuery} Root element after toggling the class.
-   */
-  byCommon.accessibilityMotion = () => $("html").toggleClass("no-motion");
-
-  /**
-   * Toggle the dyslexia font on the page body.
-   * @returns {jQuery} Body element after toggling the class.
-   */
-  byCommon.accessibilityDyslexia = () => $("body").toggleClass("dyslexia");
-
-  /**
-   * Toggle extra letter spacing on the page body.
-   * @returns {jQuery} Body element after toggling the class.
-   */
-  byCommon.accessibilityWordSpacing = () => $("body").toggleClass("word-spacing");
-
-  /**
-   * Toggle the page's link highlights.
-   * @returns {jQuery} Root element after toggling the class.
-   */
-  byCommon.accessibilityHighlightLinks = () => $("html").toggleClass("highlight-links");
-
-  /**
-   * Keep one contrast/color-vision mode active; choosing it again clears that mode.
-   * @param {string} [mode="high-contrast"] CSS class for the requested display mode.
-   * @returns {jQuery|undefined} Root collection when clearing the current mode; otherwise no value.
-   */
-  byCommon.accessibilityHighContrast = (mode = "high-contrast") => {
-    const root = $("html");
-    if (root.hasClass(mode)) return root.removeClass(mode);
-    root.removeClass("protanopia deuteranopia tritanopia monochropia invertchropia high-contrast").addClass(mode);
-  };
 
   // ===== CONTROL LABELS =====
   byCommon.locales = {
@@ -897,9 +721,9 @@
       return;
     }
     try {
-      // Initialize Tooltip components
-      const tooltipSelector = "[data-bs-toggle='tooltip']";
-      const tooltips = bootstrap.Tooltip ? $(root).find(tooltipSelector).addBack(tooltipSelector) : $();
+      // Keep native titles when a host loads Bootstrap without Popper.
+      const TOOLTIP_SELECTOR = "[data-bs-toggle='tooltip']";
+      const tooltips = bootstrap.Tooltip && global.Popper?.createPopper ? $(root).find(TOOLTIP_SELECTOR).addBack(TOOLTIP_SELECTOR) : $();
       tooltips.each((_, tooltipEl) => {
         if (refreshTooltips) {
           // Bootstrap restores the old native title on disposal; keep the translated value.
@@ -1504,19 +1328,20 @@
   };
 
   /**
-   * Initializes all components that dynamically changes within the page
+   * Initialize the active fragment and any optional controls in the persistent shell.
    * @param {Object} [options={}] Options that configure this operation.
    * @param {boolean} [options.showWarn=byCommon.INIT_WARNINGS] Log a warning when an optional dependency is unavailable.
    * @returns {void}
    */
   byCommon.init = function ({ showWarn = byCommon.INIT_WARNINGS } = {}) {
-    $(() => {
+    $(async () => {
+      await byCommon.ready;
       console.log("Init _common.js");
       const options = { showWarn };
       initCaptcha(options);
+      if ($("#bywr-accessibility").length) global.byAccessibility?.init();
+      global.bySidebar?.init();
       if (typeof byCommon.initBootstrap === "function") byCommon.initBootstrap(options);
-      initSidebar(options);
-      byCommon.initSubmenus();
       byCommon.initTheme();
       byCommon.initSections();
       initCookieConsent(options);
@@ -1534,6 +1359,14 @@
     new MutationObserver(() => $("[data-by-theme-toggle]").each(labelThemeToggle)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   $(document)
+    .on("byAccessibility:labels.byCommon", (event) => {
+      // Bootstrap caches titles. Refresh only the controls whose language changed.
+      byCommon.initBootstrap({ root: event.target, tooltipsOnly: true, refreshTooltips: true, showWarn: false });
+    })
+    .on("byCommon:language.byCommon", (event) => {
+      const { lang, strings } = event.originalEvent?.detail || {};
+      if (strings && $("#bywr-accessibility [data-i18n-label]").length) byCommon.setAccessibilityLabels(strings, lang);
+    })
     .on("bySPA:before-unload.byCommon", clearSections);
   byCommon.initialized = true;
 })(typeof window !== "undefined" ? window : this);

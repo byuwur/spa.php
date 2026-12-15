@@ -333,7 +333,11 @@ async function initializePage(page, preferences = {}) {
       return pending.promise();
     };
   });
-  await page.addScriptTag({ content: source("_common.js") });
+  if (reference) await page.addScriptTag({ content: source("_common.js") });
+  else {
+    await serveCommon(page);
+    await page.addScriptTag({ url: "https://controls.test/framework/_common.js" });
+  }
   await page.addScriptTag({ content: source("_spa.js") });
   await page.waitForFunction(() => events.some((event) => event.type === "bySPA:load"));
   return page;
@@ -719,6 +723,169 @@ async function loadCommon(page, scripts = ["jquery"]) {
   await page.evaluate(() => byCommon.ready);
 }
 
+test("common imports sibling controls once and waits for them before mounting", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent('<div id="bywr-accessibility"></div>');
+  await page.addScriptTag({ path: path.join(__dirname, "../js/jquery.min.js") });
+  await page.addScriptTag({ path: path.join(__dirname, "../_fonts.js") });
+  await serveCommon(page);
+  const requests = [];
+  page.on("request", (request) => requests.push(new URL(request.url()).pathname));
+  let resume;
+  const paused = new Promise((resolve) => (resume = resolve));
+  await page.route("**/_accessibility.min.js", async (route) => {
+    await paused;
+    await route.fallback();
+  });
+  const url = "https://controls.test/framework/_common.min.js?v=23";
+  await page.addScriptTag({ url });
+  await page.evaluate(() => {
+    window.firstReady = byCommon.ready;
+    byCommon.init();
+  });
+  await page.addScriptTag({ url });
+  assert.equal(await page.evaluate(() => byCommon.ready === firstReady && !window.byAccessibility), true);
+  resume();
+  await page.evaluate(() => byCommon.ready);
+  assert.equal(await page.evaluate(() => [byFont, byTransition, byAccessibility, byPrivacy, bySidebar].every((control) => control.initialized)), true);
+  await page.waitForSelector("#accessibility-toggle", { state: "attached" });
+  assert.deepEqual(
+    requests.filter((file) => !file.includes("_common")).sort(),
+    ["_accessibility", "_privacy", "_sidebar", "_transitions"].map((file) => `/framework/${file}.min.js`)
+  );
+});
+
+test("all shared controls cover the same languages and fall back to English", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await loadCommon(page);
+  await page.addScriptTag({ path: path.join(__dirname, "../_functions.js") });
+  const missing = await page.evaluate(() => {
+    const languages = Object.keys(byAccessibility.locales);
+    const missing = [];
+    for (const api of [bySidebar, byPrivacy, byFont, byCommon, show_modal_front]) {
+      for (const lang of languages) {
+        for (const key of Object.keys(api.locales.en)) if (!api.locales[lang]?.[key]) missing.push(lang + "." + key);
+      }
+    }
+    for (const [name, group] of Object.entries(byCommon.CTA_BONYUR_BANK)) {
+      for (const lang of languages) if (lang !== "en" && !group.locales[lang]?.length) missing.push(name + "." + lang);
+    }
+    for (const [widget, labels] of Object.entries(byCommon.widgetLocales)) {
+      for (const [key, words] of Object.entries(labels)) {
+        for (const lang of languages) {
+          if (widget === "video" && lang === "en") continue;
+          if (!words[lang]) missing.push(widget + "." + key + "." + lang);
+        }
+      }
+    }
+    return missing;
+  });
+  assert.deepEqual(missing, []);
+  await page.evaluate(() => {
+    document.documentElement.lang = "es-CO";
+  });
+  assert.ok(
+    await page.evaluate(() =>
+      Object.values(byCommon.CTA_BONYUR_BANK)
+        .flatMap((group) => group.locales.es)
+        .includes(byCommon.randomCTAMessage())
+    )
+  );
+  assert.equal(await page.evaluate(() => byCommon.randomCTAMessage({ bank: { app: { weight: 1, messages: ["Custom"] } } })), "Custom");
+  assert.equal(await page.evaluate(() => byCommon.widgetLabels("pickr", "es-CO")["btn:save"]), "Guardar");
+  assert.equal(await page.evaluate(() => byCommon.widgetLabels("dropzone", "pt-BR").dictRemoveFile), "Remover arquivo");
+  assert.equal(await page.evaluate(() => byCommon.widgetLabels("video", "xx").Fullscreen), "Fullscreen");
+});
+
+test("shared labels follow the page language without changing choices, focus or app content", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <html lang="es-CO">
+      <body>
+        <nav id="bywr-sidebar">
+          <button id="bywr-sidebar-toggle" data-bs-toggle="tooltip">
+            <i></i>
+            <span></span>
+          </button>
+          <span data-sidebar="language"></span>
+          <div data-sidebar-logo="School" role="img"></div>
+          <a data-sidebar-language="es"><img /></a>
+          <a href="/custom">School</a>
+          <small data-sidebar-version></small>
+        </nav>
+        <button id="theme"></button>
+        <select id="font" data-font-picker></select>
+        <select id="tools"></select>
+        <div data-privacy-inline="on-load"></div>
+      </body>
+    </html>
+  `);
+  await loadCommon(page, ["jquery", "popper", "bootstrap", "select2.full"]);
+  await page.addScriptTag({ path: path.join(__dirname, "../_functions.js") });
+  await page.evaluate(() => {
+    window.bySPA = { APP_VERSION: "v1.2.3", VERSION: "9" };
+    bySidebar.init();
+    byCommon.initBootstrap();
+    byCommon.toggleTheme("html", { theme: "light", button: "#theme" });
+    byFont.init();
+    $("#tools").select2();
+    byPrivacy.init({ message: { es: "Mi texto" } }).update(true, "no");
+    document.querySelector("[data-choice=yes]").focus();
+  });
+  const menu = page.locator("#bywr-sidebar-toggle span");
+  const panel = page.locator("#privacy-controls");
+  assert.equal(await menu.textContent(), "menú");
+  const version = page.locator("[data-sidebar-version]");
+  assert.equal(await version.textContent(), "app: v1.2.3 · spa: v9");
+  await page.evaluate(() => {
+    bySPA.APP_VERSION = "0.1by";
+    bySidebar.init();
+  });
+  assert.equal(await version.textContent(), "spa: v9");
+  assert.equal(await panel.locator("[data-message]").textContent(), "Mi texto");
+  assert.equal(await page.locator("#theme").getAttribute("aria-label"), "Cambiar al tema oscuro");
+  assert.equal(await page.locator("#font").getAttribute("aria-label"), "Familia tipográfica");
+  assert.equal(await page.evaluate(() => $("#tools").data("select2").options.get("translations").get("noResults")()), "No se encontraron resultados");
+
+  await page.evaluate(() => (document.documentElement.lang = "fr-CA"));
+  assert.equal(await panel.locator("[data-choice=no]").textContent(), "Refuser");
+  assert.equal(await panel.locator("[data-status]").textContent(), "Vous avez refusé la mesure d'audience.");
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.choice), "yes");
+  assert.equal(await page.locator("[data-sidebar]").textContent(), "Langue\u00A0:");
+  assert.equal(await page.locator("[data-sidebar-language]").getAttribute("title"), "Español");
+  assert.equal(await page.locator("[data-sidebar-language]").getAttribute("aria-label"), "Español");
+  assert.equal(await page.locator("[data-sidebar-language] img").getAttribute("alt"), "Español");
+  assert.equal(await page.locator("[data-sidebar-logo]").getAttribute("aria-label"), "Logo de School");
+  assert.equal(await page.locator("nav a[href]").textContent(), "School");
+  assert.equal(await page.locator("#font option").first().textContent(), "Police par défaut");
+  assert.equal(await page.locator("#theme").getAttribute("title"), "Passer au thème sombre");
+  assert.equal(await page.evaluate(() => $("#tools").data("select2").options.get("translations").get("search")()), "Rechercher");
+
+  await page.evaluate(() => {
+    byPrivacy.setLanguage("zh-CN");
+    bySidebar.setLanguage("ja");
+    byFont.setLanguage("pt-BR");
+    document.documentElement.lang = "de-DE";
+  });
+  assert.equal(await menu.textContent(), "メニュー");
+  assert.equal(await panel.locator("[data-choice=no]").textContent(), "拒绝");
+  assert.equal(await page.locator("#font").getAttribute("aria-label"), "Família tipográfica");
+  await page.evaluate(() => {
+    byPrivacy.setLanguage("auto");
+    bySidebar.setLanguage("auto");
+    byFont.setLanguage("auto");
+    show_modal_front.error("<b>test</b>");
+  });
+  assert.equal(await menu.textContent(), "Menü");
+  assert.equal(await panel.locator("[data-choice=no]").textContent(), "Ablehnen");
+  assert.equal(await page.locator("#modal_front_title").textContent(), "Fehler");
+  assert.equal(await page.locator("#modal_front_body code").textContent(), "(<b>test</b>)");
+  assert.equal(await page.locator("#modal_front_body b").count(), 0);
+});
+
 test("video controls, keyboard hints and caption settings use the player language", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
@@ -734,7 +901,7 @@ test("video controls, keyboard hints and caption settings use the player languag
 async function loadCommonStyles(page) {
   await page.route("https://submenu.test/*.css", (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);
-    return ["_common.css", "_fonts.css", "_transitions.css"].includes(file) ? route.fulfill({ path: path.join(__dirname, "..", file), contentType: "text/css" }) : route.abort();
+    return ["_common.css", "_fonts.css", "_transitions.css", "_sidebar.css", "_privacy.css", "_accessibility.css"].includes(file) ? route.fulfill({ path: path.join(__dirname, "..", file), contentType: "text/css" }) : route.abort();
   });
   await page.addStyleTag({ path: path.join(__dirname, "../css/bootstrap.min.css") });
   await page.addStyleTag({ url: "https://submenu.test/_common.css" });
@@ -744,17 +911,18 @@ async function loadCommonStyles(page) {
 async function loadKit(t) {
   const page = await browser.newPage();
   t.after(() => page.close());
-  for (const file of ["shards.css", "select2.min.css", "pickr.min.css"]) await page.addStyleTag({ path: path.join(__dirname, "../css", file) });
+  for (const file of ["shards.css", "select2.min.css", "pickr.min.css", "dropzone.min.css"]) await page.addStyleTag({ path: path.join(__dirname, "../css", file) });
   await loadCommonStyles(page);
   for (const file of ["jquery", "popper", "bootstrap", "select2.full", "pickr", "dropzone", "swiper"]) {
     await page.addScriptTag({ path: path.join(__dirname, "../js", file + ".min.js") });
   }
-  for (const file of ["_fonts.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
+  await loadCommon(page, []);
   await page.evaluate(
     (kit) => {
-      window.byStorage = { getItem: () => null };
+      window.byStorage = { getItem: () => null, setItem() {} };
       window.bySPA = { HOME_PATH: "" };
       $(document.body).html(kit);
+      byCommon.initTheme();
       byFont.init();
     },
     fs.readFileSync(path.join(__dirname, "../demo/kit.html"), "utf8")
@@ -827,6 +995,33 @@ test("unthemed panels use the light palette and respect a dark parent", async (t
     if (theme === "light") assert.deepEqual(colors, initial);
     else colors.forEach((color, index) => assert.notEqual(color, initial[index]));
   }
+});
+
+test("size classes scale the host settings independently", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <main style="--accessibility-size: 4.5rem; --theme-toggle-font-size: 1.5rem; --fab-font-size: 1.5rem; --field-label-scale: 0.5">
+      <div id="bywr-accessibility"><a href="#">+</a></div>
+      <button type="button" class="theme-toggle"></button>
+      <div class="fab-container">
+        <a href="#"><i>+</i></a>
+      </div>
+      <label class="form-label">Name</label>
+    </main>
+  `);
+  await loadCommonStyles(page);
+  const sizes = (classes) =>
+    page.locator("main").evaluate((main, names) => {
+      main.className = names;
+      const height = (selector) => main.querySelector(selector).offsetHeight;
+      const font = (selector) => Number(parseFloat(getComputedStyle(main.querySelector(selector)).fontSize).toFixed(1));
+      return [height("#bywr-accessibility a"), font("#bywr-accessibility a"), height(".theme-toggle"), height(".fab-container a"), font("i"), font("label")];
+    }, classes);
+  assert.deepEqual(await sizes(""), [72, 36, 48, 66, 48, 8]);
+  assert.deepEqual(await sizes("accessibility-lg"), [83, 41.4, 48, 66, 48, 8]);
+  assert.deepEqual(await sizes("accessibility-sm theme-toggle-lg fab-sm form-label-lg"), [61, 30.6, 55, 56, 40.8, 9.2]);
+  assert.deepEqual(await sizes("theme-toggle-sm fab-lg form-label-sm"), [72, 36, 41, 76, 55.2, 6.8]);
 });
 
 test("glass utilities use rem radii and scale relative blur presets", async (t) => {
@@ -1025,6 +1220,58 @@ test("theme changes share text colors while backgrounds and the switch move", as
   assert.equal(await page.locator("section").evaluate((section) => getComputedStyle(section).backgroundColor), "rgb(33, 37, 41)");
 });
 
+test("sidebar corners keep the menu, title and page space on the same edge", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav id="bywr-sidebar" class="bywr-sidebar" data-position="bottom-right">
+      <div class="bywr-sidebar-header">Title</div>
+      <div class="bywr-sidebar-content bywr-sidebar-options"><a>First</a></div>
+      <div class="bywr-sidebar-content">Footer</div>
+      <button id="bywr-sidebar-toggle" class="bywr-sidebar-toggle">Menu</button>
+    </nav>
+    <main class="app-container"></main>
+  `);
+  await loadCommonStyles(page);
+  await loadCommon(page);
+  await page.addStyleTag({ content: ":root { --transition-duration: 0s !important; }" });
+  await page.evaluate(() => bySidebar.init());
+  assert.equal(await page.locator("main").getAttribute("data-sidebar-position"), "bottom-right");
+  for (const width of [1024, 375]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (const position of ["top-left", "top-right", "bottom-left", "bottom-right"]) {
+      const [vertical, horizontal] = position.split("-");
+      const result = await page.evaluate((position) => {
+        bySidebar.init({ position });
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect().toJSON();
+        const menu = rect("nav");
+        const toggle = rect("button");
+        const header = rect(".bywr-sidebar-header");
+        const style = getComputedStyle(document.querySelector("main"));
+        const padding = [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft].map(parseFloat);
+        document.querySelector("button").click();
+        return { menu, toggle, header, padding, open: rect("nav") };
+      }, position);
+      const { menu, toggle, header, padding, open } = result;
+      assert.equal(menu[horizontal], horizontal === "right" ? width : 0);
+      assert.equal(toggle[vertical], vertical === "bottom" ? 720 : 0);
+      assert.equal(header[vertical], toggle[vertical]);
+      assert.equal(horizontal === "right" ? header.left : header.right, horizontal === "right" ? toggle.right : toggle.left);
+      if (width === 375) {
+        assert.deepEqual(padding, vertical === "bottom" ? [0, 0, menu.height, 0] : [menu.height, 0, 0, 0]);
+        assert.equal(open.height, 720);
+      } else {
+        assert.deepEqual(padding, horizontal === "right" ? [0, menu.width, 0, 0] : [0, 0, 0, menu.width]);
+        assert.equal(open.width, toggle.width);
+      }
+    }
+  }
+  await assert.rejects(
+    page.evaluate(() => bySidebar.init({ position: "unknown" })),
+    /Invalid sidebar position/
+  );
+});
+
 test("responsive widths follow the viewport while the sidebar and its content move together", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
@@ -1033,6 +1280,7 @@ test("responsive widths follow the viewport while the sidebar and its content mo
     <main class="app-container" data-bs-theme="light"><div style="width: 50vw"></div></main>
   `);
   await loadCommonStyles(page);
+  await page.addStyleTag({ content: ":root { --transition-timing: ease-in; }" });
   for (const [width, dimension, padding] of [
     [800, "width", "padding-left"],
     [390, "height", "padding-top"]
@@ -1042,7 +1290,10 @@ test("responsive widths follow the viewport while the sidebar and its content mo
     await waitForTransitions(page);
     const properties = await page.evaluate(() => {
       for (const element of document.querySelectorAll("nav, main")) element.classList.toggle("bywr-sidebar-expanded");
-      return document.getAnimations().map((animation) => animation.transitionProperty);
+      return document
+        .getAnimations()
+        .filter((animation) => animation.effect.getTiming().easing === "ease-in")
+        .map((animation) => animation.transitionProperty);
     });
     assert.ok(properties.includes(dimension));
     assert.ok(properties.includes(padding));
@@ -1213,6 +1464,37 @@ test("solid backgrounds follow the palette and respect explicit text colors", as
   assert.deepEqual(colors[1], [BLACK, BLACK, BLACK, OVERRIDE, BLACK, BLACK]);
 });
 
+test("accessibility scales the configured root size and restores the host's styles", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await loadCommonStyles(page);
+  await loadCommon(page);
+
+  for (const base of [16, 20, 24]) {
+    if (base === 20) await page.addStyleTag({ content: "html { font-size: 20px; }" });
+    if (base === 24) await page.evaluate(() => (document.documentElement.style.fontSize = "24px"));
+    const sizes = await page.evaluate(() => {
+      const root = document.documentElement;
+      const size = () => [parseFloat(getComputedStyle(root).fontSize), byCommon.fontSize];
+      const initial = size();
+      byCommon.accessibilityText("plus");
+      const larger = size();
+      byCommon.accessibilityText("minus");
+      byCommon.accessibilityText("minus");
+      const smaller = size();
+      byCommon.accessibilityText();
+      return { initial, larger, smaller, reset: size(), inline: root.style.fontSize };
+    });
+    assert.deepEqual(sizes, {
+      initial: [base, 1],
+      larger: [base * 1.125, 1.125],
+      smaller: [base * 0.875, 0.875],
+      reset: [base, 1],
+      inline: base === 24 ? "24px" : ""
+    });
+  }
+});
+
 test("standalone accessibility preserves the open toolbar across languages and corners", async (t) => {
   const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
   t.after(() => page.close());
@@ -1329,6 +1611,71 @@ test("standalone sidebar owns its selectors and exposes links when Bootstrap Col
   assert.match(await page.evaluate(() => document.cookie), /SidebarExpand=off/);
 });
 
+test("shared menu and accessibility controls track visibility and return focus on Escape", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav id="bywr-sidebar">
+      <button id="bywr-sidebar-toggle" aria-controls="links">Menu</button>
+      <div class="bywr-sidebar-content" id="links">
+        <a href="#">Home</a>
+        <button data-theme-choice="dark">Dark</button>
+      </div>
+    </nav>
+    <div id="bywr-accessibility"></div>
+  `);
+  await loadCommon(page, ["jquery", "bootstrap"]);
+  await page.evaluate(() => {
+    window.get_cookie = () => "off";
+    window.set_cookie = () => {};
+    window.byStorage = { getItem: () => null };
+    byCommon.init();
+    byCommon.init();
+  });
+  await page.waitForSelector('#bywr-sidebar-toggle[aria-expanded="false"]');
+  const tools = page.locator("#accessibility-toggle");
+  assert.ok(await tools.getAttribute("title"), "native tooltip without Popper");
+  assert.equal(await tools.evaluate((element) => bootstrap.Tooltip.getInstance(element)), null);
+  const dark = page.locator("[data-theme-choice]");
+  assert.equal(await dark.getAttribute("aria-pressed"), "false");
+  await page.evaluate(() => byCommon.toggleTheme(document.documentElement, { theme: "dark" }));
+  assert.equal(await dark.getAttribute("aria-pressed"), "true");
+  for (const id of ["bywr-sidebar-toggle", "accessibility-toggle"]) {
+    const toggle = page.locator("#" + id);
+    const controls = page.locator("#" + (await toggle.getAttribute("aria-controls")));
+    assert.ok(await controls.evaluate((el) => el.inert));
+    await toggle.press("Space");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+    assert.equal(await controls.evaluate((el) => el.inert), false);
+    await controls.locator("a").first().press("Escape");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    assert.ok(await controls.evaluate((el) => el.inert));
+    assert.ok(await toggle.evaluate((el) => el === document.activeElement));
+  }
+});
+
+test("accessibility labels and Bootstrap tooltips follow the host language", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div id="bywr-accessibility">
+      <button data-i18n-label="zoom" data-bs-toggle="tooltip" data-bs-title="Zoom" aria-label="Zoom">+</button>
+      <button data-i18n-label="reset" aria-label="Reset">=</button>
+    </div>
+  `);
+  await loadCommon(page, ["jquery", "popper", "bootstrap"]);
+  await page.evaluate(() => byCommon.initBootstrap({ tooltipsOnly: true }));
+  for (const [lang, text] of Object.entries({ es: "Aumentar tamaño de texto", en: "Increase text size" })) {
+    await page.evaluate(({ lang, zoom }) => document.dispatchEvent(new CustomEvent("byCommon:language", { detail: { lang, strings: { zoom } } })), { lang, zoom: text });
+    assert.equal(await page.locator("#bywr-accessibility").getAttribute("lang"), lang);
+    const control = page.getByRole("button", { name: text });
+    await control.hover();
+    assert.equal(await page.locator(".tooltip-inner").textContent(), text);
+    await page.mouse.move(200, 200);
+  }
+  assert.equal(await page.getByRole("button", { name: "Reset" }).count(), 1);
+});
+
 test("accordion arrows follow the label in both states and cards stay flat", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());
@@ -1356,7 +1703,10 @@ test("sidebar borders identify the current page and hover keeps link and icon co
   await page.setContent(/* HTML */ `
     <nav class="bywr-sidebar bywr-sidebar-expanded bywr-accordion text-white">
       <div class="bywr-sidebar-options">
-        <a class="bywr-sidebar-option active" href="#home">Home</a>
+        <a class="bywr-sidebar-option active" href="#home">
+          <i>+</i>
+          Home
+        </a>
         <a class="bywr-sidebar-option" href="#kit">
           <i>+</i>
           <span>UI Kit</span>
@@ -1372,6 +1722,13 @@ test("sidebar borders identify the current page and hover keeps link and icon co
       <a href="#primary" class="text-primary link">Primary</a>
       <a href="#white" class="text-white">White</a>
       <a href="#kit" class="link-body-emphasis text-decoration-none">Kit</a>
+      <a href="#language" class="dropdown-item text-light-shadow"><span>English</span></a>
+      <div class="bg-links text-dark-shadow">
+        <a href="#school" class="shadow">
+          <i>+</i>
+          School
+        </a>
+      </div>
     </main>
   `);
   await page.addStyleTag({ path: path.join(__dirname, "../css/shards.css") });
@@ -1387,26 +1744,43 @@ test("sidebar borders identify the current page and hover keeps link and icon co
     const decoration = await link.evaluate((a) => getComputedStyle(a).textDecorationLine);
     assert.equal(decoration, (await link.getAttribute("class"))?.includes("text-decoration-none") ? "none" : "underline");
   }
-  await option.hover();
+  for (const filled of await page.locator(".dropdown-item, .bg-links a").all()) {
+    await filled.hover();
+    await waitForTransitions(page);
+    const shadows = await filled.evaluate((a) => [getComputedStyle(a).boxShadow, getComputedStyle(a).textShadow, getComputedStyle(a.firstElementChild).textShadow]);
+    assert.deepEqual(shadows, ["none", "none", "none"]);
+    await option.hover();
+    assert.notEqual(await filled.evaluate((a) => getComputedStyle(a).textShadow), "none");
+  }
   await waitForTransitions(page);
-  assert.equal(await option.evaluate((a) => getComputedStyle(a).borderLeftWidth), "4px");
+  const markerWidth = (link) =>
+    link.evaluate((el) => {
+      const marker = getComputedStyle(el, "::before");
+      return Number((parseFloat(marker.borderLeftWidth) * new DOMMatrixReadOnly(marker.transform).a).toFixed(2));
+    });
+  assert.equal(await markerWidth(option), 3.96);
+  const icon = option.locator("i");
+  const box = await icon.boundingBox();
   await current.hover();
   await waitForTransitions(page);
-  assert.equal(await current.evaluate((a) => getComputedStyle(a).borderWidth), "2px 0px 2px 12px");
-  assert.equal(await option.evaluate((a) => getComputedStyle(a).borderLeftWidth), "0px");
+  assert.equal(await markerWidth(current), 12);
+  assert.equal((await current.locator("i").boundingBox()).x - box.x, 12);
+  assert.equal(await current.evaluate((a) => getComputedStyle(a, "::before").borderWidth), "2px 0px 2px 12px");
+  assert.equal(await markerWidth(option), 0);
+  assert.deepEqual(await icon.boundingBox(), box);
 });
 
 test("nested sidebar flyouts keep their trigger, flip at the edge and use the same accordion on a phone", async (t) => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 650 }, reducedMotion: "reduce" });
   t.after(() => page.close());
-  await page.setContent(`<nav id="sidebar" style="position:absolute;top:100px;left:250px">
+  await page.setContent(`<nav id="sidebar" class="text-white" style="position:absolute;top:100px;left:250px">
     <button id="first" type="button" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#one" aria-controls="one" aria-expanded="false">First</button>
     <div id="one" class="collapse" data-bs-parent="#sidebar"><button id="second" type="button" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#two" aria-controls="two" aria-expanded="false">Second</button>
-    <div id="two" class="collapse"><a href="#page">Page</a></div></div>
+    <div id="two" class="collapse" data-bs-theme="light"><a href="#page">Page</a></div></div>
     <button id="inline" data-bs-toggle="collapse" data-bs-target="#three">Inline</button>
     <div id="three" class="collapse" data-bs-parent="#sidebar">Inline content</div></nav><button id="outside">Outside</button>`);
   await loadCommonStyles(page);
-  for (const file of ["js/jquery.min.js", "js/bootstrap.min.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
+  await loadCommon(page, ["jquery", "bootstrap"]);
   await page.evaluate(() => byCommon.initSubmenus());
   const first = page.locator("#first"),
     second = page.locator("#second");
@@ -1421,6 +1795,9 @@ test("nested sidebar flyouts keep their trigger, flip at the edge and use the sa
       return Math.abs(panel.left - trigger.right) < 2 && Math.abs(panel.top - trigger.top) < 2;
     });
   });
+  const color = (selector) => page.locator(selector).evaluate((el) => getComputedStyle(el).color);
+  assert.notEqual(await color("#one"), await color("#two"));
+  assert.equal(await color("#two a"), await color("#two"));
   await page.keyboard.press("ArrowLeft");
   assert.equal(await second.evaluate((el) => el === document.activeElement), true);
   await page.keyboard.press("Escape");
@@ -1433,6 +1810,19 @@ test("nested sidebar flyouts keep their trigger, flip at the edge and use the sa
   await page.waitForFunction(() => document.querySelector("#one").getBoundingClientRect().right <= document.querySelector("#first").getBoundingClientRect().left + 1);
   await page.locator("#outside").click();
   await page.waitForFunction(() => !document.querySelector(":popover-open"));
+
+  // A right-hand sidebar opens toward the page and returns focus with the opposite key.
+  await page.locator("nav").evaluate((nav) => {
+    nav.classList.add("bywr-sidebar", "bywr-sidebar-expanded");
+    nav.dataset.position = "top-right";
+  });
+  await first.press("ArrowLeft");
+  await page.locator("#one.show:popover-open").waitFor();
+  assert.equal(await second.evaluate((el) => el === document.activeElement), true);
+  assert.ok(await page.evaluate(() => document.querySelector("#one").getBoundingClientRect().right <= document.querySelector("#first").getBoundingClientRect().left + 1));
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => !document.querySelector(":popover-open"));
+  assert.equal(await first.evaluate((el) => el === document.activeElement), true);
   await page.setViewportSize({ width: 375, height: 650 });
   assert.equal(await first.getAttribute("data-bs-toggle"), "collapse");
   await first.click();

@@ -45,10 +45,12 @@ async function pageFor(t, common = false) {
   t.after(() => page.close());
   await page.route("https://motion.test/**", async (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);
-    if (["_transitions.css", "_transitions.js", "_common.css", "_fonts.css"].includes(file)) {
+    // Serve every stylesheet imported by _common.css from the same checkout.
+    const stylesheet = file.endsWith(".css");
+    if (stylesheet || file === "_transitions.js") {
       return route.fulfill({
         path: path.join(root, file),
-        contentType: file.endsWith("css") ? "text/css" : "text/javascript"
+        contentType: stylesheet ? "text/css" : "text/javascript"
       });
     }
     if (file.startsWith("css/webfonts/"))
