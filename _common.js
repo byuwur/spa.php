@@ -312,8 +312,8 @@
       cookieconsent.run({
         notice_banner_type: "simple",
         consent_type: "express",
-        palette: byStorage.getItem("APP_THEME") ?? "dark",
-        language: byStorage.getItem("APP_LANG") ?? "es",
+        palette: byStorage.getItem("APP_THEME") ?? "light",
+        language: byStorage.getItem("APP_LANG") || pageLanguage(),
         website_name: "[Mateus] byUwUr",
         change_preferences_selector: "#cookiePrefs"
       });
@@ -429,57 +429,131 @@
     root.removeClass("protanopia deuteranopia tritanopia monochropia invertchropia high-contrast").addClass(mode);
   };
 
-  /**
-   * * --- THEME --- *
-   */
+  // ===== CONTROL LABELS =====
+  byCommon.locales = {
+    en: { light: "Switch to light theme", dark: "Switch to dark theme" },
+    es: { light: "Cambiar al tema claro", dark: "Cambiar al tema oscuro" },
+    pt: { light: "Mudar para o tema claro", dark: "Mudar para o tema escuro" },
+    fr: { light: "Passer au thème clair", dark: "Passer au thème sombre" },
+    de: { light: "Zum hellen Design wechseln", dark: "Zum dunklen Design wechseln" },
+    it: { light: "Passa al tema chiaro", dark: "Passa al tema scuro" },
+    ja: { light: "ライトテーマに切り替え", dark: "ダークテーマに切り替え" },
+    zh: { light: "切换到浅色主题", dark: "切换到深色主题" }
+  };
+
+  /** Use the same base language for controls on a regional page. */
+  function pageLanguage() {
+    return (document.documentElement.lang || navigator.language || "en").trim().toLowerCase().replace("_", "-").split("-")[0];
+  }
+
+  function labelThemeToggle() {
+    const lang = pageLanguage();
+    const words = Object.hasOwn(byCommon.locales, lang) ? byCommon.locales[lang] : byCommon.locales.en;
+    const title = $(this).attr("aria-pressed") === "true" ? words.light : words.dark;
+    $(this).attr({ title, "aria-label": title });
+  }
+
+  // ===== THEME =====
+  /** Mark the selected page theme, including choices in a newly loaded sidebar. */
+  function syncThemeChoices(theme = $("html").attr("data-bs-theme") || "light") {
+    $("[data-theme-choice]").attr("aria-pressed", function () {
+      return String($(this).attr("data-theme-choice") === theme);
+    });
+  }
+
+  // SPA.js can replace the document query with a hash route before DOM ready.
+  const initialSearch = global.location?.search;
+  let pageTheme;
+
+  /** Restore the shared page theme and bind any newly mounted controls. */
+  byCommon.initTheme = function () {
+    const surfaces = $("[data-theme-surface]");
+    if (!surfaces.length) {
+      if ($("[data-theme-choice]").length) syncThemeChoices();
+      return;
+    }
+    const key = surfaces.attr("data-theme-surface") || "APP_THEME";
+    // Standalone demos share the storage namespace of the SPA in the same directory.
+    const directory = location.pathname.slice(0, location.pathname.lastIndexOf("/")) || "/";
+    const storageKey = global.byStorage ? key : `bySPA:${directory}:${key}`;
+    const buttons = $("[data-theme-toggle]");
+
+    function apply(theme, remember) {
+      pageTheme = byCommon.toggleTheme("[data-theme-surface]", { theme, button: buttons });
+      if (!remember) return;
+      try {
+        (global.byStorage || global.localStorage).setItem(storageKey, pageTheme);
+        // SPA.php reads the application theme before rendering the next document.
+        if (key === "APP_THEME") global.set_cookie?.("theme", pageTheme);
+      } catch {
+        // The current page still keeps its selection when storage is blocked.
+      }
+    }
+
+    buttons
+      .add("[data-theme-choice]")
+      .off("click.byTheme")
+      .on("click.byTheme", function () {
+        apply(this.dataset.themeChoice, true);
+      });
+
+    if (pageTheme) return apply(pageTheme);
+    const requested = global.bySPA?._GET?.theme ?? new URLSearchParams(initialSearch).get("theme");
+    if (requested === "light" || requested === "dark") return apply(requested, true);
+    let saved;
+    try {
+      saved = (global.byStorage || global.localStorage).getItem(storageKey);
+    } catch {
+      // Standalone pages can run without browser storage.
+    }
+    const fallback = surfaces.attr("data-bs-theme") === "dark" ? "dark" : "light";
+    apply(saved === "light" || saved === "dark" ? saved : fallback);
+  };
 
   /**
    * Applies a light/dark theme; omitting theme toggles the first target's current theme.
    * @param {string|Element} target Selector (all matches) or element.
    * @param {Object} [options={}] Theme, control, property, and stylesheet options.
    * @param {"light"|"dark"} [options.theme] Explicit theme.
-   * @param {string|Element} [options.button] Toggle button selector or element.
+   * @param {string|Element|jQuery} [options.button] Toggle button selector, element or jQuery collection.
    * @param {object} [options.properties] CSS property maps keyed by light/dark.
    * @param {string|HTMLLinkElement} [options.stylesheet] Existing stylesheet link.
    * @param {{light:string,dark:string}} [options.stylesheets] Full or relative theme URLs; omitted URLs are inferred from .light.css/.dark.css.
    * @returns {"light"|"dark"|null} Applied theme, or null if no target matches.
-   * Event binding and persistence belong to the caller; stylesheet loading is asynchronous.
+   * Use initTheme() for shared controls and persistence. Isolated panels keep their own state.
    * @throws {TypeError}
    */
   byCommon.toggleTheme = function (target, { theme, button, properties, stylesheet, stylesheets } = {}) {
     const elements = $(target);
     if (!elements.length) return null;
-    const link = typeof stylesheet === "string" ? $(stylesheet)[0] : stylesheet;
-    if ((stylesheet || stylesheets) && (!link || link.tagName !== "LINK")) throw new TypeError("Provide an existing stylesheet link.");
-    const href = $(link).attr("href") || "";
+    const link = $(stylesheet).first();
+    if ((stylesheet || stylesheets) && !link.is("link")) throw new TypeError("Provide an existing stylesheet link.");
+    const href = link.attr("href") || "";
     // Match the mode just before the CSS extension and leave the query string or fragment intact when switching stylesheets.
-    const themeSuffix = /\.(light|dark)\.css(?=[?#]|$)/i;
-    if (link && !stylesheets && themeSuffix.test(href)) {
+    const THEME_SUFFIX = /\.(light|dark)\.css(?=[?#]|$)/i;
+    if (link.length && !stylesheets && THEME_SUFFIX.test(href)) {
       stylesheets = {
-        light: href.replace(themeSuffix, ".light.css"),
-        dark: href.replace(themeSuffix, ".dark.css")
+        light: href.replace(THEME_SUFFIX, ".light.css"),
+        dark: href.replace(THEME_SUFFIX, ".dark.css")
       };
     }
-    if (link && (!stylesheets?.light || !stylesheets?.dark)) throw new TypeError("Provide both light/dark URLs or a .light.css/.dark.css stylesheet.");
+    if (link.length && (!stylesheets?.light || !stylesheets?.dark)) throw new TypeError("Provide both light/dark URLs or a .light.css/.dark.css stylesheet.");
     // The selected stylesheet owns the current theme when its URL matches a configured variant.
-    const current = link
+    const current = link.length
       ? ["light", "dark"].find((name) => {
-          return new URL(stylesheets[name], document.baseURI).href === link.href;
+          return new URL(stylesheets[name], document.baseURI).href === link.prop("href");
         })
       : null;
     const next = theme ?? ((current || elements.attr("data-bs-theme")) === "dark" ? "light" : "dark");
     if (next !== "light" && next !== "dark") throw new TypeError("Theme must be light or dark.");
     const keys = new Set([...Object.keys(properties?.light || {}), ...Object.keys(properties?.dark || {})]);
-    elements.attr("data-bs-theme", next).each(function () {
-      for (const key of keys) {
-        const value = properties?.[next]?.[key];
-        if (value == null) this.style.removeProperty(key);
-        else this.style.setProperty(key, value);
-      }
-    });
-    if (link) $(link).attr("href", stylesheets[next]);
-    const title = `Switch to ${next === "dark" ? "light" : "dark"} theme`;
-    $(button).attr({ title, "aria-label": title, "aria-pressed": String(next === "dark") });
+    elements.attr("data-bs-theme", next);
+    for (const key of keys) elements.css(key, properties?.[next]?.[key] ?? "");
+    if (elements.is("html, [data-theme-surface]")) syncThemeChoices(next);
+    if (link.length) link.attr("href", stylesheets[next]);
+    $(button)
+      .attr({ "data-by-theme-toggle": "", "aria-pressed": String(next === "dark") })
+      .each(labelThemeToggle);
     return next;
   };
 
@@ -775,6 +849,7 @@
       if (typeof byCommon.initBootstrap === "function") byCommon.initBootstrap(options);
       initSidebar(options);
       byCommon.initSubmenus();
+      byCommon.initTheme();
       initCookieConsent(options);
       initParticles(options);
       if (typeof byCommon.initSelect2Keyboard === "function") byCommon.initSelect2Keyboard();
@@ -785,5 +860,9 @@
   };
 
   // ===== STARTUP =====
+  $(byCommon.initTheme);
+  if (global.MutationObserver) {
+    new MutationObserver(() => $("[data-by-theme-toggle]").each(labelThemeToggle)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
   byCommon.initialized = true;
 })(typeof window !== "undefined" ? window : this);

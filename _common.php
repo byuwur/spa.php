@@ -13,8 +13,8 @@ $APP_LANG = in_array($lang, ["es", "en", "ja"], true) ? $lang : "es";
 setcookie("lang", $APP_LANG, time() + 31536000, "/", "", false, false);
 
 // ===== THEME =====
-$theme = $_GET["theme"] ?? $_COOKIE["theme"] ?? "dark";
-$APP_THEME = in_array($theme, ["dark", "light"], true) ? $theme : "dark";
+$theme = $_GET["theme"] ?? $_COOKIE["theme"] ?? "light";
+$APP_THEME = $theme === "dark" ? "dark" : "light";
 setcookie("theme", $APP_THEME, time() + 31536000, "/", "", false, false);
 
 // ===== VARIABLES =====

@@ -635,6 +635,21 @@ async function waitForTransitions(page) {
   await page.waitForFunction(() => !document.getAnimations().some((animation) => animation instanceof CSSTransition));
 }
 
+// External script URLs exercise relative imports even on blank pages and nested routes.
+async function serveCommon(page) {
+  await page.route("https://controls.test/framework/*.js*", (route) => {
+    const file = new URL(route.request().url()).pathname.split("/").pop().replace(".min.js", ".js");
+    return route.fulfill({ path: path.join(__dirname, "..", file), contentType: "text/javascript", headers: { "Access-Control-Allow-Origin": "*" } });
+  });
+}
+
+async function loadCommon(page, scripts = ["jquery"]) {
+  for (const file of scripts) await page.addScriptTag({ path: path.join(__dirname, "../js", file + ".min.js") });
+  await serveCommon(page);
+  await page.addScriptTag({ url: "https://controls.test/framework/_common.js" });
+  await page.evaluate(() => byCommon.ready);
+}
+
 async function loadCommonStyles(page) {
   await page.route("https://submenu.test/*.css", (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);
@@ -879,6 +894,25 @@ test("field focus rings and the theme switch follow the shared motion setting", 
   assert.equal(result.running, 0);
 });
 
+test("theme controls use application storage and keep working when persistence is blocked", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent("<body data-theme-surface><button data-theme-toggle>Toggle</button></body>");
+  await page.evaluate(() => {
+    window.byStorage = {
+      getItem: (key) => (key === "APP_THEME" ? "dark" : null),
+      setItem() {
+        throw new Error("Storage blocked");
+      }
+    };
+  });
+  await loadCommon(page);
+  await page.waitForSelector('[data-theme-toggle][aria-pressed="true"]');
+  await page.locator("[data-theme-toggle]").click();
+  await page.evaluate(() => byCommon.initTheme());
+  assert.equal(await page.locator("body").getAttribute("data-bs-theme"), "light");
+});
+
 test("theme changes share text colors while backgrounds and the switch move", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
@@ -892,7 +926,7 @@ test("theme changes share text colors while backgrounds and the switch move", as
     </main>
   `);
   await loadCommonStyles(page);
-  for (const file of ["js/jquery.min.js", "_common.js"]) await page.addScriptTag({ path: path.join(__dirname, "..", file) });
+  await loadCommon(page);
   const result = await page.evaluate(() => {
     const theme = byCommon.toggleTheme("main", { button: "button" });
     return {
