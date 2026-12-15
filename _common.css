@@ -14,13 +14,57 @@ html {
 }
 body {
   font-size: 1rem;
+  background: var(--page-bg);
 }
 :root {
+  --page-font: "Archivo";
+  --page-bg: #fff0;
+  --page-color: var(--dark-color);
+  --heading-weight: 600;
+  --heading-scale: 1;
+  --content-spacing: 1rem;
+  --icon-gap: 0.25rem;
+  --inline-logo-height: 1.125rem;
+  --loader-size: 12rem;
+  --loader-duration: 1.5s;
+  --loader-bg: light-dark(var(--light-color), var(--dark-color));
+  --loader-color: light-dark(var(--dark-color), #fff);
+  --ui-scale: 1;
+  --scale-xs: 0.75;
+  --scale-sm: 0.85;
+  --scale-lg: 1.15;
+  --scale-xl: 1.25;
+  --theme-toggle-font-size: 1em;
+  --fab-font-size: 1rem;
+  --menu-scale: 1;
+  --navbar-item-padding: 0.25rem;
+  --navbar-link-padding: 0.5rem;
+  --dropdown-max-height: 50vh;
+  --accordion-scale: 1;
+  --accordion-padding-x: 1.25rem;
+  --accordion-padding-y: 1rem;
+  --accordion-active-tint: 20%;
+  --button-scale: 1;
+  --button-padding-x: 0.5rem;
+  --button-padding-y: 0.25rem;
+  --button-line-height: 1.25;
+  --control-scale: 1;
   --sidebar-width: 5rem;
   --sidebar-height: 4.5rem;
   --sidebar-expanded-width: 20rem;
   --form-control-height: calc(2.25rem + 2 * var(--bs-border-width, 0.0625rem));
   --field-label-scale: 0.75;
+  --field-label-gap: 0.25rem;
+  --spinner-size: 1.5rem;
+  --dropzone-preview-size: 10rem;
+  --swiper-control-size: 3rem;
+  --blur-radius: 0.5rem;
+  --backdrop-blur: var(--blur-radius);
+  --blur-scale: 1;
+  --glass-opacity: 75%;
+  --glass-tint: 5%;
+  --glass-dark-color: var(--dark-color);
+  --glass-light-color: #fff;
   --primary-color: #600;
   --secondary-color: #123;
   --tertiary-color: #900;
@@ -112,6 +156,22 @@ body {
   color: var(--bs-secondary-color);
   font-weight: 300;
 }
+/* ===== COMPONENT SIZES ===== */
+.ui-xs {
+  --ui-scale: var(--scale-xs);
+}
+.ui-sm {
+  --ui-scale: var(--scale-sm);
+}
+.ui-md {
+  --ui-scale: 1;
+}
+.ui-lg {
+  --ui-scale: var(--scale-lg);
+}
+.ui-xl {
+  --ui-scale: var(--scale-xl);
+}
 /* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar {
   background: #fff;
@@ -129,12 +189,11 @@ body {
 html,
 body {
   position: relative;
-  font-family: "Archivo";
-  background: #fff0;
+  font-family: var(--page-font);
   letter-spacing: 0;
   line-height: 1.5;
   font-weight: 400;
-  color: var(--dark-color);
+  color: var(--page-color);
   text-overflow: ellipsis !important;
   white-space: normal !important;
 }
@@ -186,11 +245,11 @@ i,
 .inline-img,
 .inline-logo {
   padding: 0;
-  margin: 0 0.25rem;
+  margin: 0 calc(var(--icon-gap) * var(--ui-scale));
 }
 .inline-img,
 .inline-logo {
-  max-height: 1.125rem;
+  max-height: calc(var(--inline-logo-height) * var(--ui-scale));
   width: auto;
 }
 i.input-icon,
@@ -253,33 +312,34 @@ h6,
 .h4,
 .h5,
 .h6 {
+  --heading-unit: calc(1rem * var(--ui-scale) * var(--heading-scale));
   margin-bottom: 0;
   margin-top: 0;
-  font-weight: 600;
+  font-weight: var(--heading-weight);
 }
 h1,
 .h1 {
-  font-size: 2.25rem;
+  font-size: calc(2.25 * var(--heading-unit));
 }
 h2,
 .h2 {
-  font-size: 1.875rem;
+  font-size: calc(1.875 * var(--heading-unit));
 }
 h3,
 .h3 {
-  font-size: 1.5rem;
+  font-size: calc(1.5 * var(--heading-unit));
 }
 h4,
 .h4 {
-  font-size: 1.125rem;
+  font-size: calc(1.125 * var(--heading-unit));
 }
 h5,
 .h5 {
-  font-size: 1rem;
+  font-size: var(--heading-unit);
 }
 h6,
 .h6 {
-  font-size: 0.875rem;
+  font-size: calc(0.875 * var(--heading-unit));
 }
 td,
 th {
@@ -583,7 +643,14 @@ a.text-secondary:any-link,
   opacity: 0;
 }
 /* ===== THEME TOGGLE ===== */
+.theme-toggle-sm {
+  --theme-toggle-scale: var(--scale-sm);
+}
+.theme-toggle-lg {
+  --theme-toggle-scale: var(--scale-lg);
+}
 .theme-toggle {
+  font-size: calc(var(--theme-toggle-font-size) * var(--ui-scale) * var(--theme-toggle-scale, 1));
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(2, 1.5em);
@@ -1036,8 +1103,8 @@ form .btn:not(.btn-sm, .btn-lg),
 .spinner-border,
 .spinner-grow {
   position: absolute;
-  height: 1.5rem !important;
-  width: 1.5rem !important;
+  --bs-spinner-width: calc(var(--spinner-size) * var(--ui-scale));
+  --bs-spinner-height: var(--bs-spinner-width);
   margin: 0 0.5rem !important;
 }
 /* ===== DROPZONE ===== */
@@ -1305,6 +1372,12 @@ form .btn:not(.btn-sm, .btn-lg),
   backdrop-filter: blur(0) !important;
 }
 /* ===== ICONS ===== */
+.fab-sm {
+  --fab-scale: var(--scale-sm);
+}
+.fab-lg {
+  --fab-scale: var(--scale-lg);
+}
 .fab-container {
   position: fixed;
   bottom: 1rem;
@@ -1315,19 +1388,20 @@ form .btn:not(.btn-sm, .btn-lg),
   align-items: flex-end;
 }
 .fab-container a {
-  margin: 0.125rem 0;
-  padding: 0.5rem;
+  font-size: calc(var(--fab-font-size) * var(--ui-scale) * var(--fab-scale, 1));
+  margin: 0.125em 0;
+  padding: 0.5em;
   width: auto;
-  height: 2.75rem;
+  height: 2.75em;
   display: flex;
   align-items: center;
   justify-content: flex-end;
 }
 .fab-container a i {
-  height: 2rem;
-  width: 2rem;
-  font-size: 2rem;
-  margin: 0.25rem;
+  height: 1em;
+  width: 1em;
+  font-size: 2em;
+  margin: 0.125em;
   display: flex;
   align-items: center;
   justify-content: center;
