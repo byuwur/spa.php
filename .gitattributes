@@ -1,1 +1,10 @@
+# File: .gitattributes
+# Desc: Keeps shell scripts portable and PDFs out of text diffs.
+# Deps: Git.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+
+# ===== LINE ENDINGS =====
+*.sh text eol=lf
+
+# ===== BINARY FILES =====
 *.pdf binary

@@ -3,17 +3,25 @@
 # Deps: Git.
 # Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 
-# === ENVIRONMENT ===
+# ===== ENVIRONMENT AND CREDENTIALS =====
 *.env*
-.env/
-.env.*
 !.env.example
-# === UPLOADS ===
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+rtmp_credentials
+
+# ===== UPLOADS =====
 assets/
 uploads/
-# === DEPENDENCIES ===
+
+# ===== DEPENDENCIES =====
 *.lock
 !composer.lock
+!yarn.lock
 *.phar
 vendor/
 node_modules/
@@ -21,7 +29,8 @@ modules/
 module/
 plugin/
 plugins/
-# === BUILD ===
+
+# ===== BUILD =====
 dist/
 build/
 bin/
@@ -29,30 +38,44 @@ bin/
 cache/
 *.cache
 *.tsbuildinfo
-# === OS ===
+
+# ===== OS =====
 .DS_Store
 Thumbs.db
 ehthumbs.db
 desktop.ini
 Icon?
-# === IDE ===
+
+# ===== IDE =====
 .vscode/
 .idea/
 *.sublime-workspace
 *.sublime-project
-# === LOGS & TEMP ===
+
+# ===== LOGS AND TEMPORARY FILES =====
 *.log
 *.tmp
 *.temp
 *.bak
 *.backup
 *.old
-# === MULTIMEDIA ===
+*.swp
+*.swo
+*~
+
+# ===== DATABASE =====
+*.sql
+!**/migrations/**/*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# ===== MULTIMEDIA =====
 *.mp4
 *.mkv
 *.mov
 *.avi
 
-# Local release tooling and previews
-/.github/node_modules/
-/dist/
+# ===== PUBLIC CA BUNDLE AND TEST FIXTURES =====
+!/cacert.pem
+!/__tests__/testing.sql
