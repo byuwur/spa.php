@@ -1069,6 +1069,30 @@ test("unthemed panels use the light palette and respect a dark parent", async (t
   }
 });
 
+test("UI scale multiplies host settings and resets inside a nested group", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <main class="ui-lg" style="--scale-lg: 1.25; --button-scale: 0.8; --loader-size: 10rem; --form-control-height: 3rem">
+      <button class="btn">Save</button>
+      <div class="accordion"><button class="accordion-button">Open</button></div>
+      <input class="form-control" />
+      <div class="ui-md"><input class="form-control" /></div>
+      <div class="swiper-horizontal"><div class="swiper-button-next"></div></div>
+      <div id="spa-loader">
+        <div class="load-circle-back"></div>
+        <div class="load-circle-fore"></div>
+      </div>
+    </main>
+  `);
+  await loadCommonStyles(page);
+  assert.equal(await page.locator(".btn").evaluate((el) => getComputedStyle(el).fontSize), "16px");
+  assert.equal(await page.locator(".accordion-button").evaluate((el) => getComputedStyle(el).paddingTop), "20px");
+  assert.deepEqual(await page.locator("input").evaluateAll((items) => items.map((el) => el.offsetHeight)), [60, 48]);
+  assert.equal(await page.locator(".swiper-button-next").evaluate((el) => el.offsetWidth), 60);
+  assert.deepEqual(await page.locator("#spa-loader > div").evaluateAll((items) => items.map((el) => el.offsetWidth)), [200, 125]);
+});
+
 test("size classes scale the host settings independently", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());
@@ -1475,6 +1499,49 @@ test("navbar dropdown fades in and stays in place when pinned", async (t) => {
   await toggle.press("Enter");
   assert.deepEqual(await menu.boundingBox(), preview);
   assert.equal(await menu.evaluate((el) => el.getAnimations().length), 0);
+});
+
+test("both Swiper edges stay clickable beside collapsed accessibility controls", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div class="swiper" style="height: 60vh">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">First</div>
+        <div class="swiper-slide">Second</div>
+      </div>
+      <a class="swiper-button-next" href="#next"></a>
+      <a class="swiper-button-prev" href="#previous"></a>
+    </div>
+    <div id="bywr-accessibility" class="bottom-0 flex-column-reverse">
+      <a href="#tools">Tools</a>
+      <div id="bywr-accessibility-buttons" class="hide" inert></div>
+    </div>
+  `);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/swiper.min.css") });
+  await loadCommonStyles(page);
+  await loadCommon(page, ["jquery", "swiper"]);
+  const slider = page.locator(".swiper");
+  await slider.evaluate((el) => {
+    document.documentElement.lang = "es-CO";
+    new Swiper(el, { rewind: true, a11y: { prevSlideMessage: "Atrás" }, navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" } });
+  });
+  assert.equal(await slider.locator(".swiper-button-next").getAttribute("aria-label"), "Diapositiva siguiente");
+  assert.equal(await slider.locator(".swiper-button-prev").getAttribute("aria-label"), "Atrás");
+  assert.equal(await slider.locator(".swiper-slide").first().getAttribute("aria-label"), "1 de 2");
+  const box = await slider.boundingBox();
+  const y = box.y + box.height / 2;
+  for (const [edge, index] of [
+    ["next", 1],
+    ["prev", 0]
+  ]) {
+    const x = box.x + (edge === "next" ? box.width - 1 : 1);
+    await page.mouse.move(x, y);
+    assert.ok(await page.locator(".swiper-button-" + edge).evaluate((el) => el.matches(":hover")));
+    await page.mouse.click(x, y);
+    assert.equal(await slider.evaluate((el) => el.swiper.activeIndex), index);
+    await waitForTransitions(page);
+  }
 });
 
 test("buttons wrap long labels and keep their icons aligned with the text", async (t) => {

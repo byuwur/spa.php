@@ -1696,6 +1696,7 @@ form .btn:not(.btn-sm, .btn-lg),
 /* ===== CAROUSELS ===== */
 .swiper {
   --swiper-navigation-color: #fff;
+  --swiper-navigation-sides-offset: 0;
   --swiper-pagination-color: #fff;
   --swiper-navigation-background: color-mix(in srgb, var(--secondary-color) 50%, transparent);
 }
@@ -1708,13 +1709,6 @@ form .btn:not(.btn-sm, .btn-lg),
   }
   .swiper_1-1 {
     height: 66vh;
-  }
-  .swiper-controls {
-    grid-template-columns: 1fr 1fr;
-  }
-  .swiper-controls > .swiper-pagination-bullets {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 }
 .swiper-slide {
@@ -1756,7 +1750,16 @@ form .btn:not(.btn-sm, .btn-lg),
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
+  gap: calc(var(--content-spacing) * var(--ui-scale));
+}
+@media (max-width: 36rem) {
+  .swiper-controls {
+    grid-template-columns: auto auto;
+  }
+  .swiper-controls > .swiper-pagination-bullets {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 .swiper-controls > .btn {
   justify-self: start;
@@ -1768,33 +1771,26 @@ form .btn:not(.btn-sm, .btn-lg),
   width: auto;
   --swiper-pagination-color: var(--primary-color);
 }
-.swiper-button-next,
-.swiper-button-prev {
-  top: 0 !important;
-  height: 105% !important;
-  width: 3rem !important;
-}
-.swiper-button-next:hover,
-.swiper-button-prev:hover {
-  text-decoration: none !important;
+.swiper-horizontal > :is(.swiper-button-next, .swiper-button-prev) {
+  top: 0;
+  height: 100%;
+  width: calc(var(--swiper-control-size) * var(--ui-scale));
+  margin-top: 0;
 }
 .swiper-pagination {
   background: linear-gradient(0deg, #0006 0%, var(--transparent) 100%);
   bottom: 0 !important;
-  height: 3rem;
+  height: calc(var(--swiper-control-size) * var(--ui-scale));
 }
-.swiper-button-prev,
-.swiper-button-prev:hover {
+.swiper-button-prev {
   background: linear-gradient(90deg, var(--swiper-navigation-background) 0%, var(--transparent) 100%);
-  left: 0;
 }
-.swiper-button-next,
-.swiper-button-next:hover {
+.swiper-button-next {
   background: linear-gradient(90deg, var(--transparent) 0%, var(--swiper-navigation-background) 100%);
-  right: 0;
 }
 .swiper-button-prev:hover,
 .swiper-button-next:hover {
+  text-decoration: none !important;
   --swiper-navigation-background: color-mix(in srgb, var(--secondary-color) 75%, transparent);
 }
 /* ===== SPA ===== */
