@@ -1,20 +1,31 @@
+"use strict";
 /*
  * File: _privacy.js
  * Desc: Manages consent choices and the shared privacy settings panel.
- * Deps: Browser DOM and storage APIs.
+ * Deps: Browser DOM and storage APIs. Pair with _privacy.css.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
 
-/* Shared opt-in privacy controls for SPA shells and standalone website pages. */
-(() => {
-  "use strict";
-  const common = (window.byCommon ||= {});
-  if (common.initPrivacyControls) return;
+/** @param {Window} global Browser global. */
+(function (global) {
+  // ===== INITIALIZATION =====
+  global.byPrivacy = global.byPrivacy || {};
+  const byPrivacy = global.byPrivacy;
+  if (byPrivacy.initialized) return;
 
-  // ===== CONTROL LINKS AND TRANSLATIONS =====
-  const aliases = ["#privacy-controls", "#cookie-controls"];
+  // ===== CONSTANTS =====
+  const DISMISSAL_KEY = "byPrivacyDismissed";
+  const DISMISSAL_DAYS = 180;
+  const ALIASES = ["#privacy-controls", "#cookie-controls"];
+
+  // ===== STATE =====
   const initialHash = location.hash;
-  const translations = {
+  let controls;
+  let language = "auto";
+  let translate;
+
+  // ===== PRIVACY LANGUAGES =====
+  byPrivacy.locales = {
     en: {
       title: "Your privacy",
       message: "Choose whether to allow optional analytics.",
@@ -39,6 +50,54 @@
       accepted: "Has aceptado la analítica.",
       rejected: "Has rechazado la analítica."
     },
+    pt: {
+      title: "Sua privacidade",
+      message: "Escolha se deseja permitir a análise de uso opcional.",
+      settings: "Configurações de privacidade",
+      accept: "Aceitar",
+      reject: "Recusar",
+      close: "Fechar",
+      privacy: "Privacidade",
+      cookies: "Cookies",
+      accepted: "Você aceitou a análise de uso.",
+      rejected: "Você recusou a análise de uso."
+    },
+    fr: {
+      title: "Votre vie privée",
+      message: "Choisissez si vous autorisez la mesure d'audience facultative.",
+      settings: "Paramètres de confidentialité",
+      accept: "Accepter",
+      reject: "Refuser",
+      close: "Fermer",
+      privacy: "Confidentialité",
+      cookies: "Cookies",
+      accepted: "Vous avez accepté la mesure d'audience.",
+      rejected: "Vous avez refusé la mesure d'audience."
+    },
+    de: {
+      title: "Ihre Privatsphäre",
+      message: "Wählen Sie, ob Sie die optionale Nutzungsanalyse erlauben.",
+      settings: "Datenschutzeinstellungen",
+      accept: "Akzeptieren",
+      reject: "Ablehnen",
+      close: "Schließen",
+      privacy: "Datenschutz",
+      cookies: "Cookies",
+      accepted: "Sie haben der Nutzungsanalyse zugestimmt.",
+      rejected: "Sie haben die Nutzungsanalyse abgelehnt."
+    },
+    it: {
+      title: "La tua privacy",
+      message: "Scegli se consentire l'analisi facoltativa dell'utilizzo.",
+      settings: "Impostazioni della privacy",
+      accept: "Accetta",
+      reject: "Rifiuta",
+      close: "Chiudi",
+      privacy: "Privacy",
+      cookies: "Cookie",
+      accepted: "Hai accettato l'analisi dell'utilizzo.",
+      rejected: "Hai rifiutato l'analisi dell'utilizzo."
+    },
     ja: {
       title: "プライバシーについて",
       message: "任意のアクセス解析を許可するか選択してください。",
@@ -50,15 +109,52 @@
       cookies: "Cookie",
       accepted: "アクセス解析を許可しています。",
       rejected: "アクセス解析を拒否しています。"
+    },
+    zh: {
+      title: "您的隐私",
+      message: "请选择是否允许进行可选的使用情况分析。",
+      settings: "隐私设置",
+      accept: "接受",
+      reject: "拒绝",
+      close: "关闭",
+      privacy: "隐私",
+      cookies: "Cookie",
+      accepted: "您已允许使用情况分析。",
+      rejected: "您已拒绝使用情况分析。"
     }
   };
-  let controls;
-  common.openPrivacyControls = (trigger) => controls?.open(trigger);
 
-  // ===== PRIVACY PANEL =====
-  // Hosts own consent and measurement. Omitting onChoice enables a tab-local preview.
-  common.initPrivacyControls = ({ policyURL, cookiesURL, message, onChoice, dismissalDomain, theme } = {}) => {
-    if (controls) return controls;
+  /** Use a language tag, or "auto" to follow the document again. */
+  byPrivacy.setLanguage = function (lang = "auto") {
+    language = lang;
+    translate?.();
+  };
+
+  /** Reopen the active panel and return focus to the optional trigger on close. */
+  byPrivacy.open = (trigger) => controls?.open(trigger);
+
+  // ===== PUBLIC API =====
+  /**
+   * Mount one consent panel. The host owns the stored choice and any analytics.
+   * @param {Object} [options] The first call creates the panel. Later calls can change its language.
+   * @param {string} [options.policyURL] Privacy policy link. Omit to hide it.
+   * @param {string} [options.cookiesURL] Cookie policy link. Omit to hide it.
+   * @param {string} [options.dismissalDomain] Share dismissal across this domain via a secure cookie.
+   * @param {"light"|"dark"} [options.theme] Override the host or system color scheme.
+   * @param {string} [options.lang="auto"] Follow the page or use a language tag.
+   * @param {string|Object} [options.message] Custom text or a map of messages by language.
+   * @param {Function} [options.onChoice] Receives "yes" or "no". Omit for a tab-local preview.
+   * @returns {{ open: Function, update: Function }} Use open(trigger) to show settings and update(enabled, saved) to reflect consent.
+   * @example byPrivacy.init({ policyURL: "/privacy", lang: "es" });
+   */
+  byPrivacy.init = ({ policyURL, cookiesURL, message, onChoice, dismissalDomain, theme, lang = language } = {}) => {
+    language = lang;
+    if (controls) {
+      translate();
+      return controls;
+    }
+
+    // ===== PANEL MARKUP =====
     const panel = document.createElement("aside");
     panel.id = "privacy-controls";
     panel.className = "by-privacy-panel";
@@ -83,73 +179,14 @@
     `;
     const settings = panel.querySelector("[data-settings]");
     const status = panel.querySelector("[data-status]");
-    const style = document.createElement("style");
-    style.textContent = `
-      .by-privacy-panel {
-        color-scheme: light dark;
-        --panel-bg: light-dark(#fff, #111);
-        --panel-ink: light-dark(#222, #eee);
-        --panel-edge: light-dark(#bbb, #666);
-        position: fixed;
-        right: 1rem;
-        bottom: 3rem;
-        z-index: 100001;
-        box-sizing: border-box;
-        width: min(32rem, calc(100% - 2rem));
-        max-height: calc(100dvh - 3rem);
-        overflow: auto;
-        padding: 1rem;
-        background: var(--panel-bg);
-        color: var(--panel-ink);
-        border: 0.0625rem solid var(--panel-edge);
-        border-top: 0.125rem solid light-dark(#922, #822);
-        border-radius: 0;
-        font: inherit;
-        font-size: 0.875rem;
-        line-height: 1.5;
-        text-align: start;
-      }
-      .by-privacy-panel[data-theme="dark"] { color-scheme: dark; }
-      .by-privacy-panel[data-theme="light"] { color-scheme: light; }
-      [data-bs-theme="dark"] .by-privacy-panel { color-scheme: dark; }
-      [data-bs-theme="light"] .by-privacy-panel { color-scheme: light; }
-      :root:has(#themesheet[href$=".dark.css"]) .by-privacy-panel { color-scheme: dark; }
-      :root:has(#themesheet[href$=".light.css"]) .by-privacy-panel { color-scheme: light; }
-      .by-privacy-panel header, .by-privacy-actions { display: flex; align-items: center; gap: 0.5rem; }
-      .by-privacy-panel header { justify-content: space-between; }
-      .by-privacy-panel strong { font-size: 1rem; }
-      .by-privacy-panel p { margin: 0.25rem 0 0; }
-      .by-privacy-panel [data-links] { margin-top: 0.25rem; }
-      .by-privacy-panel a { color: light-dark(#13e, #9bf); text-decoration: underline; }
-      .by-privacy-actions { flex-wrap: wrap; margin-top: 0.75rem; }
-      .by-privacy-panel button {
-        --ink: var(--panel-ink);
-        --fill: light-dark(#eee, #222);
-        --edge: var(--panel-edge);
-        color: var(--ink);
-        background: var(--fill);
-        border: 0.0625rem solid var(--edge);
-        border-radius: 0;
-        padding: 0.25rem 0.625rem;
-        font: inherit;
-        font-size: 0.875rem;
-        line-height: 1.5;
-        cursor: pointer;
-      }
-      .by-privacy-panel [data-choice="yes"] { --ink: light-dark(#153, #bec); --fill: light-dark(#dee, #132); --edge: light-dark(#687, #586); }
-      .by-privacy-panel [data-choice="no"] { --ink: light-dark(#823, #fcc); --fill: light-dark(#fee, #422); --edge: light-dark(#a77, #a66); }
-      .by-privacy-panel [data-close] { --ink: light-dark(#445, #dde); --fill: light-dark(#eee, #333); padding: 0.125rem 0.375rem; }
-      .by-privacy-panel button:hover, .by-privacy-panel button[aria-pressed=true] { border-color: currentColor; }
-      .by-privacy-panel :focus-visible { outline: 0.125rem solid currentColor; outline-offset: 0.125rem; }
-      [data-privacy-inline] > .by-privacy-panel { position:static; width:100%; max-height:none; margin:0 0 1.25rem; }
-      .by-privacy-panel[hidden],.by-privacy-panel [hidden] { display:none!important; }`;
     const link = panel.querySelector("[data-policy]");
     const cookies = panel.querySelector("[data-cookies]");
     if (cookiesURL) cookies.href = cookiesURL;
     if (policyURL) link.href = policyURL;
-    // Follow the host theme; the OS preference applies when the host has none.
+    // The system preference applies when the host has no theme.
     try {
-      const storedTheme = document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/)?.[1] || window.byStorage?.getItem("APP_THEME");
+      const themeCookie = document.cookie.split("; ").find((cookie) => cookie === "theme=light" || cookie === "theme=dark");
+      const storedTheme = themeCookie?.split("=")[1] || global.byStorage?.getItem("APP_THEME");
       if (["light", "dark"].includes(storedTheme)) panel.dataset.theme = storedTheme;
     } catch {
       // System colors and the host's theme attributes still work without storage.
@@ -158,6 +195,8 @@
     const accept = panel.querySelector('[data-choice="yes"]');
     const reject = panel.querySelector('[data-choice="no"]');
     const close = panel.querySelector("[data-close]");
+
+    // ===== DISMISSAL AND PREVIEW STORAGE =====
     const key = "byPrivacyPreview:" + (cookiesURL || policyURL || location.pathname);
     let preview = "",
       active = false,
@@ -173,33 +212,36 @@
         /* Storage can be disabled. */
       }
     }
-    const dismissalKey = "byPrivacyDismissed";
-    const dismissalDays = 180;
+
+    /** Check the optional shared cookie first, then this origin's expiry time. */
     function wasDismissed() {
       try {
-        if (dismissalDomain && document.cookie.split("; ").includes(dismissalKey + "=1")) return true;
-        return Number(localStorage.getItem(dismissalKey)) > Date.now();
+        if (dismissalDomain && document.cookie.split("; ").includes(DISMISSAL_KEY + "=1")) return true;
+        return Number(localStorage.getItem(DISMISSAL_KEY)) > Date.now();
       } catch {
         return false;
       }
     }
+
+    /** Save dismissal separately from the visitor's analytics choice. */
     function rememberDismissal() {
       dismissed = true;
       try {
         if (dismissalDomain) {
-          document.cookie = dismissalKey + "=1; Domain=" + dismissalDomain + "; Path=/; Max-Age=" + dismissalDays * 86400 + "; Secure; SameSite=Lax";
-          if (document.cookie.split("; ").includes(dismissalKey + "=1")) return;
+          document.cookie = DISMISSAL_KEY + "=1; Domain=" + dismissalDomain + "; Path=/; Max-Age=" + DISMISSAL_DAYS * 86400 + "; Secure; SameSite=Lax";
+          if (document.cookie.split("; ").includes(DISMISSAL_KEY + "=1")) return;
         }
-        localStorage.setItem(dismissalKey, String(Date.now() + dismissalDays * 86400000));
+        localStorage.setItem(DISMISSAL_KEY, String(Date.now() + DISMISSAL_DAYS * 86400000));
       } catch {
         // Dismiss for this document when storage is unavailable.
       }
     }
     // ===== PANEL STATE =====
+    /** Wait for any Bootstrap modal to release focus before moving it to the panel. */
     function open(trigger) {
       if (!active) return;
       const modalElement = document.querySelector(".modal.show");
-      const modal = modalElement && window.bootstrap?.Modal?.getInstance(modalElement);
+      const modal = modalElement && global.bootstrap?.Modal?.getInstance(modalElement);
       if (modal) {
         modalElement.addEventListener("hidden.bs.modal", () => open(trigger), { once: true });
         modal.hide();
@@ -210,18 +252,42 @@
       update(active, savedChoice);
       accept.focus();
     }
+
+    /** Restore the opener and clear only fragments owned by these controls. */
     function hide() {
       dismissedInline = panel.closest("[data-privacy-inline]");
       manual = false;
-      if (aliases.includes(location.hash)) history.replaceState(history.state, "", location.pathname + location.search);
+      if (ALIASES.includes(location.hash)) history.replaceState(history.state, "", location.pathname + location.search);
       dismissed = true;
       panel.hidden = true;
       if (opener?.isConnected && !panel.contains(opener)) opener.focus();
     }
     // ===== CONSENT DISPLAY =====
+    // Relabel the existing panel without changing consent, visibility or keyboard focus.
+    translate = () => {
+      const tag = language === "auto" ? document.documentElement.lang || navigator.language || "en" : language;
+      const code = tag.trim().toLowerCase().replace("_", "-").split("-")[0];
+      const locales = byPrivacy.locales;
+      const key = Object.hasOwn(locales, code) ? code : "en";
+      const words = { ...locales.en, ...locales[key] };
+      const custom = typeof message === "string" ? message : message?.[key] || message?.en;
+      panel.lang = key;
+      panel.querySelector("strong").textContent = words.title;
+      panel.querySelector("[data-message]").textContent = custom || words.message;
+      settings.textContent = words.settings;
+      status.textContent = savedChoice === "yes" ? words.accepted : savedChoice === "no" ? words.rejected : "";
+      link.textContent = words.privacy;
+      cookies.textContent = words.cookies;
+      accept.textContent = words.accept;
+      reject.textContent = words.reject;
+      close.textContent = words.close;
+    };
+    new MutationObserver(() => {
+      if (language === "auto") translate();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
+    /** Reflect the current route and saved choice, reusing the panel for inline settings. */
     function update(enabled = true, saved = preview) {
-      const lang = document.documentElement.lang.split("-")[0];
-      const words = translations[lang] || translations.en;
       const inline = document.querySelector("[data-privacy-inline]");
       const parent = inline || document.body;
       if (panel.parentElement !== parent) parent.append(panel);
@@ -234,25 +300,19 @@
       } else {
         panel.hidden = !enabled || (!manual && (Boolean(saved) || dismissed || wasDismissed()));
       }
-      panel.querySelector("strong").textContent = words.title;
-      settings.textContent = words.settings;
       settings.hidden = expanded;
       settings.setAttribute("aria-expanded", String(expanded));
       status.hidden = !expanded || (saved !== "yes" && saved !== "no");
-      status.textContent = saved === "yes" ? words.accepted : saved === "no" ? words.rejected : "";
-      panel.querySelector("[data-message]").textContent = message || words.message;
-      link.textContent = words.privacy;
-      cookies.textContent = words.cookies;
+      translate();
       link.hidden = !policyURL;
       cookies.hidden = !cookiesURL;
       panel.querySelector("[data-divider]").hidden = !policyURL || !cookiesURL;
       panel.querySelector("[data-links]").hidden = !policyURL && !cookiesURL;
-      accept.textContent = words.accept;
-      reject.textContent = words.reject;
-      close.textContent = words.close;
       accept.setAttribute("aria-pressed", String(saved === "yes"));
       reject.setAttribute("aria-pressed", String(saved === "no"));
     }
+
+    // ===== PANEL EVENTS =====
     settings.onclick = () => open(settings);
     close.onclick = () => {
       rememberDismissal();
@@ -290,33 +350,41 @@
         if (trigger.hasAttribute("href")) {
           const fragment = trigger.getAttribute("href");
           const samePage = trigger.origin === location.origin && trigger.pathname === location.pathname && trigger.search === location.search;
-          if (!aliases.includes(fragment) && !(samePage && aliases.includes(trigger.hash))) return;
-        } else if (!aliases.includes(trigger.dataset.bsTarget || trigger.dataset.target)) return;
+          if (!ALIASES.includes(fragment) && !(samePage && ALIASES.includes(trigger.hash))) return;
+        } else if (!ALIASES.includes(trigger.dataset.bsTarget || trigger.dataset.target)) return;
         event.preventDefault();
         event.stopPropagation();
         open(trigger);
       },
       true
     );
-    window.addEventListener("hashchange", () => {
-      if (aliases.includes(location.hash)) open();
+    global.addEventListener("hashchange", () => {
+      if (ALIASES.includes(location.hash)) open();
     });
+    /** Recheck dismissal when returning from another tab or the page cache. */
     const refresh = () => update(active, savedChoice);
-    window.addEventListener("focus", refresh);
-    window.addEventListener("pageshow", (event) => {
+    global.addEventListener("focus", refresh);
+    global.addEventListener("pageshow", (event) => {
       if (event.persisted) dismissedInline = null;
       refresh();
     });
-    window.addEventListener("storage", (event) => {
-      if (event.key === dismissalKey) refresh();
+    global.addEventListener("storage", (event) => {
+      if (event.key === DISMISSAL_KEY) refresh();
     });
-    window.cookieStore?.addEventListener("change", (event) => {
-      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === dismissalKey)) refresh();
+    global.cookieStore?.addEventListener("change", (event) => {
+      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === DISMISSAL_KEY)) refresh();
     });
-    document.head.append(style);
     controls = { open, update };
     update();
-    if (aliases.includes(initialHash) || aliases.includes(location.hash)) open();
+    if (ALIASES.includes(initialHash) || ALIASES.includes(location.hash)) open();
     return controls;
   };
-})();
+
+  // ===== EXPORT =====
+  // Older standalone pages also use these names without loading _common.js.
+  global.byCommon = global.byCommon || {};
+  const byCommon = global.byCommon;
+  byCommon.initPrivacyControls ??= byPrivacy.init;
+  byCommon.openPrivacyControls ??= byPrivacy.open;
+  byPrivacy.initialized = true;
+})(typeof window !== "undefined" ? window : this);

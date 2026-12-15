@@ -41,16 +41,21 @@ test("privacy links and buttons reopen one panel without changing consent or the
     route.fulfill({
       contentType: "text/html",
       body: /* HTML */ `
-        <a href="#cookie-controls">Cookies</a>
-        <button data-target="#privacy-controls">Preferences</button>
+        <html lang="en">
+          <body>
+            <a href="#cookie-controls">Cookies</a>
+            <button data-target="#privacy-controls">Preferences</button>
+          </body>
+        </html>
       `
     })
   );
   await page.goto(url + "#privacy-controls");
+  await page.addStyleTag({ path: path.join(__dirname, "../_privacy.css") });
   await page.addScriptTag({ path: path.join(__dirname, "../_privacy.js") });
   await page.evaluate(() => {
     window.choices = [];
-    const controls = byCommon.initPrivacyControls({
+    const controls = byPrivacy.init({
       onChoice(value) {
         choices.push(value);
         controls.update(true, value);
@@ -119,6 +124,7 @@ test("closing the themed banner persists across hosts without recording consent"
   const page = await context.newPage();
   async function mount(host) {
     await page.goto("https://" + host + ".example.test/");
+    await page.addStyleTag({ path: path.join(__dirname, "../_privacy.css") });
     await page.addScriptTag({ path: path.join(__dirname, "../_privacy.js") });
     await page.evaluate(() => {
       window.choices = [];

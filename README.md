@@ -205,6 +205,30 @@ Requires native `CompressionStream`/`DecompressionStream` support for `deflate-r
 - **Timing.** The default `defer: true` waits for `DOMContentLoaded`. Use `defer: false` for early CSS. Pass a child of `document.head` as `before` to insert assets ahead of it.
 - **Failures.** A required request failure stops the batch and keeps earlier successes. An entry such as `{ path: "./print.css", attributes: { media: "print" }, optional: true }` yields `null` on request failure. Invalid descriptors still reject. A repeated URL shares the first request and its attributes. Failed requests can be retried.
 
+### Privacy settings
+
+```html
+<link rel="stylesheet" href="./spa.php/_privacy.css" />
+<button type="button" data-target="#privacy-controls">Privacy settings</button>
+<script src="./spa.php/_privacy.js"></script>
+<script>
+  const controls = byPrivacy.init({
+    onChoice(choice) {
+      localStorage.setItem("site-consent", choice);
+      controls.update(true, choice);
+    }
+  });
+  controls.update(true, localStorage.getItem("site-consent"));
+</script>
+```
+
+Choose **Accept** or **Reject**, then reopen **Privacy settings** to see the saved choice. This example assumes writable local storage. Your application decides which services to run when it receives `"yes"` or `"no"` and when it restores the choice on startup. The panel never starts analytics.
+
+- **Configure once.** The first `byPrivacy.init()` sets the callback, `policyURL`, `cookiesURL` and `message`. Omit a URL to hide its link. The panel follows the host or system theme unless you pass `theme: "light"` or `"dark"`. Later calls reuse the controller and can change its language.
+- **Change pages.** Call `controls.update(true, savedChoice)` after replacing page content, or `controls.update(false)` on excluded routes. A link to `#privacy-controls` or `#cookie-controls` opens the panel, as does `byPrivacy.open()`. The aliases `byCommon.initPrivacyControls` and `byCommon.openPrivacyControls` remain available.
+- **Show inline.** Place `<div data-privacy-inline></div>` where the panel belongs. Use `data-privacy-inline="on-load"` on a policy page to show it on each visit even with a saved choice. Accept, Reject and Close dismiss it for that visit.
+- **Preview or dismiss.** Omit `onChoice` to preview choices in the current tab. Closing the banner leaves consent unchanged and remembers dismissal for 180 days where storage permits. By default dismissal applies to the current origin. `dismissalDomain` shares it through a secure first-party cookie.
+
 ### Page transitions
 
 `_common.css` imports the font and transition stylesheets. Override `--transition-duration` (default 0.3s) or use `no-motion`. [\_transitions.js](_transitions.js) supplies `byTransition(target, update, options)` and `byTransition.watch(target, options)`. Updates run once per matched container even with motion disabled. `children` includes direct children and observes descendants; `exclude` omits matching subtrees. Disconnect watchers before replacing their container.

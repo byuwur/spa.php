@@ -302,7 +302,7 @@
    * @returns {void}
    */
   function initCookieConsent({ showWarn = true } = {}) {
-    if (document.body?.hasAttribute("data-privacy-controls")) return;
+    if ($("body[data-privacy-controls]").length) return;
     if (typeof cookieconsent === "undefined" && !window.cookieconsent) {
       if (showWarn) console.warn("Can't load CookieConsent if script ain't present.");
       return;
