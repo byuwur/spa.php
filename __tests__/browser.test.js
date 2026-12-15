@@ -650,6 +650,18 @@ async function loadCommon(page, scripts = ["jquery"]) {
   await page.evaluate(() => byCommon.ready);
 }
 
+test("video controls, keyboard hints and caption settings use the player language", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent('<html lang="es-CO"><body><video id="player" class="video-js" controls></video></body></html>');
+  await loadCommon(page, ["jquery", "video"]);
+  await page.evaluate(() => byCommon.initVideo("player"));
+  assert.equal(await page.locator(".vjs-play-control").getAttribute("data-bs-title"), "Reproducir/Pausar (K)");
+  assert.equal(await page.locator(".vjs-fullscreen-control").getAttribute("data-bs-title"), "Pantalla completa (F)");
+  assert.equal(await page.locator(".vjs-done-button").textContent(), "Listo");
+  await page.evaluate(() => videojs.getPlayer("player").dispose());
+});
+
 async function loadCommonStyles(page) {
   await page.route("https://submenu.test/*.css", (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);

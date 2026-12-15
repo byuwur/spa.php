@@ -1286,7 +1286,11 @@
     try {
       let byVideoPlayer = videojs.getPlayer(elementId);
       if (byVideoPlayer) byVideoPlayer.dispose();
-      byVideoPlayer = videojs(elementId, { ...byCommon.VIDEO_COMMON_OPTIONS, ...optionsOverride });
+      const options = { ...byCommon.VIDEO_COMMON_OPTIONS, ...optionsOverride };
+      const language = options.language || VIDEO_CONTAINER.attr("lang") || pageLanguage();
+      const code = language.toLowerCase().replace("_", "-").split("-")[0];
+      if (code !== "en") options.languages = { ...options.languages, [code]: { ...byCommon.widgetLabels("video", code), ...options.languages?.[code] } };
+      byVideoPlayer = videojs(elementId, { ...options, language });
       console.log(`Init Video.JS("#${elementId}")`);
       // Bind keyboard shortcuts
       $(document)
@@ -1295,7 +1299,7 @@
           if (!VIDEO_CONTAINER.is(":focus")) return; // Ignore if player is not focused
           if ($(":focus").is("input, textarea")) return; // Ignore if input is focused
           // Params
-          const actions = {
+          const ACTIONS = {
               0: () => byVideoPlayer.currentTime(0), // Go to Start
               " ": () => (byVideoPlayer.paused() ? byVideoPlayer.play() : byVideoPlayer.pause()), // Spacebar
               k: () => (byVideoPlayer.paused() ? byVideoPlayer.play() : byVideoPlayer.pause()),
@@ -1318,16 +1322,24 @@
             byVideoPlayer.currentTime(((key * 10) / 100) * duration);
           }
           // Execute action
-          if (actions[key]) {
+          if (ACTIONS[key]) {
             e.preventDefault();
-            actions[key]();
+            ACTIONS[key]();
           }
         });
       // Video owns its shortcut labels; Bootstrap owns the tooltip instances.
       const controls = byVideoPlayer.el();
-      $(controls).find(".vjs-play-control").attr({ "data-bs-toggle": "tooltip", "data-bs-title": "Play/Pause (K)" });
-      $(controls).find(".vjs-volume-panel").attr({ "data-bs-toggle": "tooltip", "data-bs-title": "Mute (M)" });
-      $(controls).find(".vjs-fullscreen-control").attr({ "data-bs-toggle": "tooltip", "data-bs-title": "Fullscreen (F)" });
+      const play = byVideoPlayer.localize("Play");
+      const pause = byVideoPlayer.localize("Pause");
+      $(controls)
+        .find(".vjs-play-control")
+        .attr({ "data-bs-toggle": "tooltip", "data-bs-title": `${play}/${pause} (K)` });
+      $(controls)
+        .find(".vjs-volume-panel")
+        .attr({ "data-bs-toggle": "tooltip", "data-bs-title": byVideoPlayer.localize("Mute") + " (M)" });
+      $(controls)
+        .find(".vjs-fullscreen-control")
+        .attr({ "data-bs-toggle": "tooltip", "data-bs-title": byVideoPlayer.localize("Fullscreen") + " (F)" });
       if (typeof byCommon.initBootstrap === "function") byCommon.initBootstrap({ showWarn: false, tooltipsOnly: true, root: controls });
     } catch (e) {
       console.warn("initVideo():", e);
