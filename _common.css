@@ -103,12 +103,14 @@ body {
 /* Separate readable foregrounds from solid brand fills. Reset for nested light surfaces. */
 :root,
 [data-bs-theme="light"] {
+  color-scheme: light;
   --primary-foreground: var(--primary-color);
   --secondary-foreground: var(--secondary-color);
   --tertiary-foreground: var(--tertiary-color);
   --quarternary-foreground: var(--quarternary-color);
 }
 [data-bs-theme="dark"] {
+  color-scheme: dark;
   --primary-foreground: color-mix(in srgb, var(--primary-color) 35%, white);
   --secondary-foreground: color-mix(in srgb, var(--secondary-color) 35%, white);
   --tertiary-foreground: color-mix(in srgb, var(--tertiary-color) 35%, white);
@@ -173,17 +175,31 @@ body {
   --ui-scale: var(--scale-xl);
 }
 /* ===== SCROLLBAR ===== */
+:root,
+[data-bs-theme="light"] {
+  --scrollbar-thumb: var(--dark-color);
+  --scrollbar-track: #fff;
+}
+[data-bs-theme="dark"],
+:root:has(> body[data-bs-theme="dark"]) {
+  --scrollbar-thumb: var(--light-color);
+  --scrollbar-track: var(--dark-color);
+}
+:root,
+[data-bs-theme] {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
 ::-webkit-scrollbar {
-  background: #fff;
+  background: var(--scrollbar-track);
   border-radius: 0.5rem;
   width: 0.5rem;
 }
 ::-webkit-scrollbar-thumb {
-  background: #111;
+  background: var(--scrollbar-thumb);
   border-radius: 0.75rem;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #444;
+  background: color-mix(in srgb, var(--scrollbar-thumb) 75%, var(--scrollbar-track));
 }
 /* ===== GENERAL BODY ===== */
 html,
@@ -1553,14 +1569,13 @@ form .btn:not(.btn-sm, .btn-lg),
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--dark-color);
-  color: var(--light-color);
+  background: var(--loader-bg);
+  color: var(--loader-color);
   z-index: 10001;
 }
 #spa-loader .load-text {
   position: absolute;
   background: var(--transparent);
-  color: #fff;
   bottom: 10%;
   left: 0;
   right: 0;
@@ -1569,6 +1584,9 @@ form .btn:not(.btn-sm, .btn-lg),
 }
 #spa-loader .load-circle-back,
 #spa-loader .load-circle-fore {
+  --loader-diameter: calc(var(--loader-size) * var(--ui-scale) * var(--ring-scale, 1));
+  width: var(--loader-diameter);
+  height: var(--loader-diameter);
   position: absolute;
   top: 0;
   bottom: 0;
@@ -1579,29 +1597,22 @@ form .btn:not(.btn-sm, .btn-lg),
 #spa-loader .load-circle-back:after,
 #spa-loader .load-circle-fore:after {
   content: "";
+  width: 100%;
+  height: 100%;
   display: block;
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
 }
-#spa-loader .load-circle-back {
-  height: 12rem;
-  width: 12rem;
-}
 #spa-loader .load-circle-fore {
-  height: 7.5rem;
-  width: 7.5rem;
+  --ring-scale: 0.625;
 }
 #spa-loader .load-circle-back:after {
-  height: 12rem;
-  width: 12rem;
-  animation: rotate 1.5s infinite;
+  animation: rotate var(--loader-duration) infinite;
   background-image: url("./img/icon-back.png");
 }
 #spa-loader .load-circle-fore:after {
-  height: 7.5rem;
-  width: 7.5rem;
-  animation: rotate-reverse 1.5s infinite;
+  animation: rotate-reverse var(--loader-duration) infinite;
   background-image: url("./img/icon-fore.png");
 }
 @keyframes rotate {
@@ -1930,17 +1941,19 @@ form .btn:not(.btn-sm, .btn-lg),
 }
 /* ===== APP CONTAINER CONTENT ===== */
 .app-content {
+  --panel-spacing: calc(var(--content-spacing) * var(--ui-scale));
   position: relative;
-  background: #fff;
-  border: 0.0625rem solid #ccc;
-  margin: 1rem;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border: 0.0625rem solid var(--bs-border-color);
+  margin: var(--panel-spacing);
 }
 .app-content .container-fluid {
-  padding: 2rem 4rem;
+  padding: calc(2 * var(--panel-spacing)) calc(4 * var(--panel-spacing));
 }
 @media (max-width: 62rem) {
   .app-content .container-fluid {
-    padding: 1rem 2rem;
+    padding: var(--panel-spacing) calc(2 * var(--panel-spacing));
   }
 }
 .app-content:before,
@@ -1952,33 +1965,35 @@ form .btn:not(.btn-sm, .btn-lg),
   left: 0;
   right: 0;
   z-index: -9;
-  border: 0.0625rem solid #ccc;
+  border: inherit;
 }
 .app-content:before {
   transform: rotate(-0.75deg);
-  background: linear-gradient(to top, #ddd 0%, var(--light-color) 100%);
+  background: linear-gradient(to top, var(--bs-border-color), var(--bs-secondary-bg));
 }
 .app-content:after {
   transform: rotate(1.25deg);
-  background: linear-gradient(to bottom, #fff 0%, var(--light-color) 100%);
+  background: linear-gradient(to bottom, var(--bs-body-bg), var(--bs-tertiary-bg));
 }
 .app-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--content-spacing) * var(--ui-scale));
   text-align: center;
 }
 .app-title:before,
 .app-title:after {
   content: "";
-  position: absolute;
+  flex: 1;
   height: 0.0625rem;
-  width: 25%;
+  max-width: 25%;
 }
 .app-title:before {
-  left: 5%;
-  background: linear-gradient(to left, #ddd 0%, #fff 100%);
+  background: linear-gradient(to left, var(--bs-border-color), transparent);
 }
 .app-title:after {
-  right: 5%;
-  background: linear-gradient(to right, #ddd 0%, #fff 100%);
+  background: linear-gradient(to right, var(--bs-border-color), transparent);
 }
 /* ===== LANG BUTTONS ===== */
 .a-lang {
