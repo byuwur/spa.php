@@ -11,15 +11,13 @@
  */
 (function (global) {
   // ===== INITIALIZATION =====
-  // Keep font loading native so standalone overlays can reuse it without the SPA or jQuery.
-  // Resolve jQuery only in picker methods, allowing their UI libraries to load afterward.
   global.byFont = global.byFont || {};
   const byFont = global.byFont;
-  if (byFont?.initialized) return;
+  if (byFont.initialized) return;
 
   // ===== CONSTANTS =====
   // Names and normal weights verified against https://fonts.google.com/metadata/fonts on 2026-10-10.
-  const catalog = {
+  const CATALOG = {
     ABeeZee: "400",
     "Abril Fatface": "400",
     Actor: "400",
@@ -371,13 +369,171 @@
     "Zilla Slab": "300;400;500;600;700",
     "Zilla Slab Highlight": "400;700"
   };
-  byFont.families = Object.freeze(Object.keys(catalog));
-  const systemFonts = ["system-ui", "sans-serif", "serif", "monospace", "Arial", "Arial Black", "Verdana", "Tahoma", "Trebuchet MS", "Georgia", "Times New Roman", "Courier New", "Impact"];
+  byFont.families = Object.freeze(Object.keys(CATALOG));
+  const SYSTEM_FONTS = ["system-ui", "sans-serif", "serif", "monospace", "Arial", "Arial Black", "Verdana", "Tahoma", "Trebuchet MS", "Georgia", "Times New Roman", "Courier New", "Impact"];
+  const FONT_NAMES = new Map(byFont.families.map((name) => [name.toLowerCase(), name]));
 
   // ===== STATE =====
-  const names = new Map(byFont.families.map((name) => [name.toLowerCase(), name]));
   const requests = new Map();
   const pickers = new WeakMap();
+  let language = "auto";
+  let languageObserver;
+
+  // ===== FONT PICKER AND SELECT2 LABELS =====
+  // Standalone pickers and the SPA use the same Select2 messages.
+  byFont.locales = {
+    en: {
+      family: "Font family",
+      defaultFont: "Default font",
+      installed: "Installed and system fonts",
+      search: "Search",
+      searching: "Searching…",
+      noResults: "No results found",
+      loadingMore: "Loading more results…",
+      errorLoading: "The results could not be loaded.",
+      removeItem: "Remove item",
+      removeAllItems: "Remove all items",
+      inputTooLong: "Maximum characters: {n}",
+      inputTooShort: "Minimum characters: {n}",
+      maximumSelected: "Maximum selections: {n}"
+    },
+    es: {
+      family: "Familia tipográfica",
+      defaultFont: "Fuente predeterminada",
+      installed: "Fuentes instaladas y del sistema",
+      search: "Buscar",
+      searching: "Buscando…",
+      noResults: "No se encontraron resultados",
+      loadingMore: "Cargando más resultados…",
+      errorLoading: "No se pudieron cargar los resultados.",
+      removeItem: "Quitar elemento",
+      removeAllItems: "Quitar todos los elementos",
+      inputTooLong: "Máximo de caracteres: {n}",
+      inputTooShort: "Mínimo de caracteres: {n}",
+      maximumSelected: "Máximo de selecciones: {n}"
+    },
+    pt: {
+      family: "Família tipográfica",
+      defaultFont: "Fonte padrão",
+      installed: "Fontes instaladas e do sistema",
+      search: "Pesquisar",
+      searching: "Pesquisando…",
+      noResults: "Nenhum resultado encontrado",
+      loadingMore: "Carregando mais resultados…",
+      errorLoading: "Não foi possível carregar os resultados.",
+      removeItem: "Remover item",
+      removeAllItems: "Remover todos os itens",
+      inputTooLong: "Máximo de caracteres: {n}",
+      inputTooShort: "Mínimo de caracteres: {n}",
+      maximumSelected: "Máximo de seleções: {n}"
+    },
+    fr: {
+      family: "Famille de polices",
+      defaultFont: "Police par défaut",
+      installed: "Polices installées et système",
+      search: "Rechercher",
+      searching: "Recherche…",
+      noResults: "Aucun résultat",
+      loadingMore: "Chargement de résultats supplémentaires…",
+      errorLoading: "Impossible de charger les résultats.",
+      removeItem: "Supprimer cet élément",
+      removeAllItems: "Tout supprimer",
+      inputTooLong: "Nombre maximal de caractères\u00A0: {n}",
+      inputTooShort: "Nombre minimal de caractères\u00A0: {n}",
+      maximumSelected: "Nombre maximal de sélections\u00A0: {n}"
+    },
+    de: {
+      family: "Schriftfamilie",
+      defaultFont: "Standardschrift",
+      installed: "Installierte und Systemschriftarten",
+      search: "Suchen",
+      searching: "Suche läuft…",
+      noResults: "Keine Ergebnisse gefunden",
+      loadingMore: "Weitere Ergebnisse werden geladen…",
+      errorLoading: "Ergebnisse konnten nicht geladen werden.",
+      removeItem: "Eintrag entfernen",
+      removeAllItems: "Alle Einträge entfernen",
+      inputTooLong: "Maximale Zeichenanzahl: {n}",
+      inputTooShort: "Mindestanzahl an Zeichen: {n}",
+      maximumSelected: "Maximale Auswahl: {n}"
+    },
+    it: {
+      family: "Famiglia di caratteri",
+      defaultFont: "Carattere predefinito",
+      installed: "Caratteri installati e di sistema",
+      search: "Cerca",
+      searching: "Ricerca in corso…",
+      noResults: "Nessun risultato trovato",
+      loadingMore: "Caricamento di altri risultati…",
+      errorLoading: "Impossibile caricare i risultati.",
+      removeItem: "Rimuovi elemento",
+      removeAllItems: "Rimuovi tutto",
+      inputTooLong: "Numero massimo di caratteri: {n}",
+      inputTooShort: "Numero minimo di caratteri: {n}",
+      maximumSelected: "Numero massimo di selezioni: {n}"
+    },
+    ja: {
+      family: "フォントファミリー",
+      defaultFont: "既定のフォント",
+      installed: "インストール済みのフォントとシステムフォント",
+      search: "検索",
+      searching: "検索中…",
+      noResults: "該当する結果がありません",
+      loadingMore: "さらに読み込んでいます…",
+      errorLoading: "検索結果を読み込めませんでした。",
+      removeItem: "項目を削除",
+      removeAllItems: "すべての項目を削除",
+      inputTooLong: "{n}文字以内で入力してください",
+      inputTooShort: "{n}文字以上入力してください",
+      maximumSelected: "{n}件まで選択できます"
+    },
+    zh: {
+      family: "字体系列",
+      defaultFont: "默认字体",
+      installed: "已安装的字体和系统字体",
+      search: "搜索",
+      searching: "正在搜索…",
+      noResults: "未找到结果",
+      loadingMore: "正在加载更多结果…",
+      errorLoading: "无法加载结果。",
+      removeItem: "移除此项",
+      removeAllItems: "移除所有项",
+      inputTooLong: "最多输入 {n} 个字符",
+      inputTooShort: "至少输入 {n} 个字符",
+      maximumSelected: "最多选择 {n} 项"
+    }
+  };
+
+  function labels() {
+    const lang = language === "auto" ? document.documentElement.lang || navigator.language || "en" : language;
+    const code = lang.trim().toLowerCase().replace("_", "-").split("-")[0];
+    return Object.hasOwn(byFont.locales, code) ? byFont.locales[code] : byFont.locales.en;
+  }
+
+  // Resolve messages when Select2 displays them, including after a language change.
+  byFont.select2Language = {
+    search: () => labels().search,
+    searching: () => labels().searching,
+    noResults: () => labels().noResults,
+    loadingMore: () => labels().loadingMore,
+    errorLoading: () => labels().errorLoading,
+    removeItem: () => labels().removeItem,
+    removeAllItems: () => labels().removeAllItems,
+    inputTooLong: ({ maximum }) => labels().inputTooLong.replace("{n}", maximum),
+    inputTooShort: ({ minimum }) => labels().inputTooShort.replace("{n}", minimum),
+    maximumSelected: ({ maximum }) => labels().maximumSelected.replace("{n}", maximum)
+  };
+
+  /** Relabel mounted pickers without replacing a selected font or a host-supplied label. */
+  byFont.setLanguage = function (lang = "auto") {
+    language = lang;
+    const $ = global.jQuery;
+    if (!$) return;
+    const words = labels();
+    $("select.font-picker").each(function () {
+      pickers.get(this)?.translate(words);
+    });
+  };
 
   // ===== HELPERS =====
   /**
@@ -386,11 +542,12 @@
    * @returns {string|undefined} Canonical catalog name, or undefined for installed/custom families.
    */
   function googleFamily(value) {
-    const first = String(value || "")
+    const family = String(value || "")
       .split(",")[0]
-      .trim()
-      .replace(/^(['"])(.*)\1$/, "$2");
-    return names.get(first.toLowerCase());
+      .trim();
+    const quoted = family[0] === "'" || family[0] === '"';
+    const first = quoted && family.endsWith(family[0]) ? family.slice(1, -1) : family;
+    return FONT_NAMES.get(first.toLowerCase());
   }
 
   /**
@@ -403,7 +560,7 @@
     if (requests.has(name)) return requests.get(name);
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g, "+")}:wght@${catalog[name]}&display=swap`;
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replaceAll("%20", "+")}:wght@${CATALOG[name]}&display=swap`;
     link.dataset.fontFamily = name;
     // A failed or timed-out family stays cached to avoid repeated requests while offline.
     const request = new Promise(function (resolve) {
@@ -432,7 +589,7 @@
     return global.jQuery("<span>", { class: "font-option d-block text-truncate", text: option.text }).attr("data-font", option.id).css("font-family", byFont.stack(option.id));
   }
 
-  // ===== PUBLIC API =====
+  // ===== FONT LOADING API =====
   /**
    * Build a CSS stack without downloading fonts for offscreen dropdown options.
    * @param {string} value Saved family name or existing CSS font stack.
@@ -474,7 +631,7 @@
     });
     try {
       if (!(await Promise.race([load(name), expiry]))) return false;
-      const fonts = await Promise.race([document.fonts.load(`${weight} 16px "${name}"`, text), expiry]);
+      const fonts = await Promise.race([document.fonts.load(`${weight} 1rem "${name}"`, text), expiry]);
       return fonts?.length > 0;
     } catch {
       return false;
@@ -483,34 +640,39 @@
     }
   };
 
+  // ===== FONT PICKER =====
   /**
    * Enhance one native field, preserving its name, saved value, and form Reset.
    * @param {HTMLInputElement|HTMLSelectElement} field Input or select to enhance.
    * @param {Object} [options] Optional host settings; no application state is stored here.
    * @param {Function} [options.initSelect2] Host initializer accepting a select and Select2 options.
-   * @param {string} [options.fallback] Font stack used while a family is unavailable.
-   * @param {string} [options.emptyFont] Font used for an empty selection.
+   * @param {string} [options.fallback="system-ui, sans-serif"] Font stack used while a family is unavailable.
+   * @param {string} [options.emptyFont=""] Font used for an empty selection.
    * @param {number|string|HTMLElement} [options.weight=400] Weight or form control that supplies it.
-   * @param {string} [options.previewText] Plain text for the sample beneath the control.
+   * @param {string} [options.previewText="Aa Bb 0123456789"] Plain text for the sample beneath the control.
    * @returns {HTMLInputElement|HTMLSelectElement} The enhanced select, or the original without UI libraries.
+   * @example byFont.picker(document.querySelector("#font"), { weight: 600 });
    */
   byFont.picker = function (field, { initSelect2, fallback = "system-ui, sans-serif", emptyFont = "", weight = 400, previewText = "Aa Bb 0123456789" } = {}) {
+    // The picker libraries can load after the standalone font API.
     const $ = global.jQuery;
-    if (!field || typeof $?.fn?.select2 !== "function" || !field.matches("input, select")) return field;
+    if (!field || typeof $?.fn?.select2 !== "function") return field;
+    const $field = $(field);
+    if (!$field.is("input, select")) return field;
     const previous = pickers.get(field);
     if (previous && $(previous.select).data("select2")) return previous.select;
     if (previous) byFont.destroy(previous.select);
 
-    const $field = $(field);
-    const initial = field.value;
+    const initial = $field.prop("value");
     const maxLength = Number($field.attr("maxlength")) || 240;
     const $select = $field.is("select") ? $field : $("<select>");
     const select = $select[0];
-    const existing = $field
-      .find("option")
-      .get()
-      .filter((option) => !Object.hasOwn(catalog, option.value))
-      .map((option) => [option.value, option.text]);
+    const words = labels();
+    const choices = new Map([["", words.defaultFont], ...SYSTEM_FONTS.map((name) => [name, name])]);
+    $field.find("option").each(function () {
+      const value = $(this).val();
+      if (!Object.hasOwn(CATALOG, value)) choices.set(value, this.text);
+    });
     if ($select.data("select2")) $select.select2("close").select2("destroy");
     if (select !== field) {
       for (const { name, value } of field.attributes) {
@@ -520,15 +682,16 @@
       $field.replaceWith($select);
     }
     $select.empty().addClass("font-picker").attr("data-font-picker", "");
-    if (!$select.is("[aria-label]") && !select.labels.length) $select.attr("aria-label", "Font family");
-    const installed = $("<optgroup>", { label: "Installed and system fonts" });
-    const choices = new Map([["", "Default font"], ...systemFonts.map((name) => [name, name]), ...existing]);
-    if (!Object.hasOwn(catalog, initial) && !choices.has(initial)) choices.set(initial, initial);
+    const autoLabel = !$select.is("[aria-label]") && !select.labels.length;
+    if (autoLabel) $select.attr("aria-label", words.family);
+    const installed = $("<optgroup>", { label: words.installed });
+    if (!Object.hasOwn(CATALOG, initial) && !choices.has(initial)) choices.set(initial, initial);
     installed.append(Array.from(choices, ([value, title]) => new Option(title, value, value === initial, value === initial)));
     const google = $("<optgroup>", { label: "Google Fonts" });
     google.append(byFont.families.map((name) => new Option(name, name, name === initial, name === initial)));
     $select.append(installed, google).val(initial);
     const widgetOptions = {
+      language: byFont.select2Language,
       width: "100%",
       dropdownParent: $($select.closest(".modal, dialog")[0] || document.body),
       tags: true,
@@ -555,7 +718,7 @@
           if (!widget.isOpen()) return;
           for (const entry of entries) {
             if (!entry.isIntersecting || !entry.target.isConnected) continue;
-            byFont.family(entry.target.dataset.font);
+            byFont.family($(entry.target).attr("data-font"));
             observer.unobserve(entry.target);
           }
         },
@@ -568,14 +731,14 @@
       $select.on("select2:close.byFont", () => observer.disconnect());
     }
 
-    const sample = $("<span>", { class: "font-preview d-block mt-1 fs-5 text-break", text: previewText }).appendTo($select.parent());
-    const weightField = typeof weight === "object" ? weight : null;
+    const sample = $("<span>", { class: "font-preview d-block mt-1 text-break", text: previewText }).appendTo($select.parent());
+    const weightField = $(typeof weight === "object" ? weight : null);
     /** Update the sample font and weight from the current controls. @returns {void} */
     const update = () => {
-      sample.css({ fontFamily: byFont.family(select.value || emptyFont, fallback), fontWeight: weightField ? weightField.value || 400 : weight });
+      sample.css({ fontFamily: byFont.family($select.val() || emptyFont, fallback), fontWeight: weightField.length ? weightField.val() || 400 : weight });
     };
     $select.on("change.byFont", update);
-    if (weightField) $(weightField).on("input.byFont change.byFont", update);
+    weightField.on("input.byFont change.byFont", update);
     let resetTimer;
     /** Restore the opening font after the browser finishes its native form reset. @returns {void} */
     const reset = () => {
@@ -586,18 +749,33 @@
         update();
       }, 0);
     };
-    const form = select.form;
-    if (form) $(form).on("reset.byFont", reset);
+    const form = $($select.prop("form"));
+    form.on("reset.byFont", reset);
+    if (!languageObserver) {
+      languageObserver = new MutationObserver(() => {
+        if (language === "auto") byFont.setLanguage();
+      });
+      languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
     pickers.set(select, {
       select,
       field,
+      translate(text) {
+        if (autoLabel) $select.attr("aria-label", text.family);
+        installed.attr("label", text.installed);
+        if (choices.get("") !== words.defaultFont) return;
+        const option = select.options[0];
+        option.text = text.defaultFont;
+        widget.dataAdapter.item($(option)).text = text.defaultFont;
+        if (!select.value) $select.trigger("change.select2");
+      },
       /** Remove this picker's observers, events, pending reset, and preview. @returns {void} */
       dispose() {
         clearTimeout(resetTimer);
         if (observer && typeof observer.disconnect === "function") observer.disconnect();
         $select.off(".byFont");
-        if (weightField) $(weightField).off("input.byFont change.byFont", update);
-        if (form) $(form).off("reset.byFont", reset);
+        weightField.off("input.byFont change.byFont", update);
+        form.off("reset.byFont", reset);
         sample.remove();
       }
     });
@@ -606,9 +784,10 @@
     return select;
   };
 
+  // ===== LIFECYCLE =====
   /**
-   * Enhance explicitly marked fields; repeated SPA initialization keeps existing controls.
-   * @param {Document} [root=document] Container whose descendants belong to this operation.
+   * Enhance [data-font-picker] fields when jQuery and Select2 are available. Repeated calls keep existing controls.
+   * @param {Document|Element} [root=document] Container whose descendants belong to this operation.
    * @returns {void}
    */
   byFont.init = function (root = document) {
@@ -626,7 +805,7 @@
 
   /**
    * Release samples, observers, and event handlers before removing a field or subtree.
-   * @param {Document} [root=document] Container whose descendants belong to this operation.
+   * @param {Document|Element} [root=document] Container whose descendants belong to this operation.
    * @returns {void}
    */
   byFont.destroy = function (root = document) {
@@ -643,6 +822,6 @@
     }
   };
 
-  // ===== STARTUP =====
+  // ===== EXPORT =====
   byFont.initialized = true;
 })(typeof window !== "undefined" ? window : this);

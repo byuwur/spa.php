@@ -689,6 +689,42 @@ test("UI kit label sizes keep the field gap and update only the labels in the ex
   }
 });
 
+test("font loading works before jQuery and the picker attaches once after Select2 loads", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <form>
+      <select data-font-picker>
+        <option value="Local Sans">My font</option>
+      </select>
+      <input value="400" />
+      <button type="reset">Reset</button>
+    </form>
+  `);
+  await page.addScriptTag({ path: path.join(__dirname, "../_fonts.js") });
+  assert.equal(await page.evaluate(() => byFont.ready("Local Sans")), true);
+  await page.evaluate(() => byFont.init());
+  assert.equal(await page.locator(".font-preview").count(), 0);
+
+  for (const file of ["jquery", "select2.full"]) await page.addScriptTag({ path: path.join(__dirname, "../js", file + ".min.js") });
+  await page.evaluate(() => {
+    byFont.picker($("select")[0], { weight: $("input")[0] });
+    byFont.init();
+    $("select").val("Arial").trigger("change");
+    $("input").val("700").trigger("input");
+  });
+  const preview = page.locator(".font-preview");
+  assert.equal(await preview.count(), 1);
+  assert.equal(await preview.evaluate((el) => el.style.fontWeight), "700");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.waitForFunction(() => $(".font-preview").css("font-family").includes("Local Sans"));
+  assert.equal(await page.locator("select").inputValue(), "Local Sans");
+  assert.equal(await page.locator("option:checked").textContent(), "My font");
+  assert.equal(await preview.evaluate((el) => el.style.fontWeight), "400");
+  await page.evaluate(() => byFont.destroy());
+  assert.equal(await page.locator(".font-preview, .select2-container").count(), 0);
+});
+
 test("UI kit pickers match an input, open from the color value and search above multiple choices", async (t) => {
   const page = await loadKit(t);
   const tools = page.locator("#demo-select + .select2-container .select2-selection");

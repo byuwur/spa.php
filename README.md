@@ -225,7 +225,37 @@ watcher.disconnect(); // Before removing or replacing the watched container.
 
 ### Optional Google Fonts
 
-[\_fonts.js](_fonts.js) caches fonts and falls back offline. Use `byFont.family(value, fallback)` for the CSS stack and await `byFont.ready(value, weight, text)` before measuring. For pickers, load jQuery, Select2 and `_common.css`, then mark fields with `data-font-picker`. `byFont.init(container)` and `byFont.destroy(container)` manage dynamic fields; `byFont.picker(field, options)` targets one field. The host owns persistence.
+```html
+<p id="sample">A quick type sample</p>
+<script src="./spa.php/_fonts.js"></script>
+<script>
+  document.querySelector("#sample").style.fontFamily = byFont.family("Inter");
+</script>
+```
+
+| Method                                   | When to use it                                                                                                                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `byFont.stack(name, fallback)`           | Build a CSS font stack without requesting a font. The default fallback is `system-ui, sans-serif`.                                                                                  |
+| `byFont.family(name, fallback)`          | Request a family from `byFont.families` and return the stack immediately. The page caches successful and failed requests.                                                           |
+| `await byFont.ready(name, weight, text)` | Wait for a catalog font before measuring text. Use the fallback on `false` after failure or a three-second deadline. Non-catalog names return `true` without an installation check. |
+
+For local fonts, [`_fonts.css`](_fonts.css) declares Archivo, Bahnschrift and Open Dyslexic. Keep `css/webfonts/` beside it. You can use these faces in CSS without loading any JavaScript.
+
+#### Font picker
+
+```html
+<link rel="stylesheet" href="./spa.php/css/select2.min.css" />
+<label for="family">Font family</label>
+<input id="family" name="font" value="Georgia" data-font-picker />
+<script src="./spa.php/js/jquery.min.js"></script>
+<script src="./spa.php/js/select2.full.min.js"></script>
+<script src="./spa.php/_fonts.js"></script>
+<script>
+  $(() => byFont.init());
+</script>
+```
+
+Choose another family to update the sample. `byFont.init(container)` finds marked inputs and selects. Without jQuery or Select2 it leaves the fields alone, so you can call it again after the libraries load. For one field, `byFont.picker(field, { weight: 600 })` returns the enhanced select or the original field. Save the selected value in your app. Call `byFont.destroy(container)` before removing dynamic fields.
 
 ## Security basics
 
