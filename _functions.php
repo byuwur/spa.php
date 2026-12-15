@@ -22,6 +22,7 @@ function route_metadata_values(array $metadata): array
   ];
   return array_filter(array_replace($values, $metadata), static function ($value, $key) {
     $pageField = in_array($key, ["title", "canonical", "description", "robots"], true);
+    // Only Open Graph and Twitter metadata may use a colon-separated property name.
     $socialField = preg_match('/^(og|twitter):[a-z0-9_:-]+$/D', $key);
     return is_string($value) && ($pageField || $socialField);
   }, ARRAY_FILTER_USE_BOTH);

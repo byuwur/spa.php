@@ -10,19 +10,20 @@
 
 /** Apply a route's head values, or restore the shell before the next route takes ownership. */
 function apply_route_metadata(metadata) {
-  const head = document.head;
+  const $ = window.jQuery;
+  const head = $("head");
   if (!metadata) {
-    for (const node of head.querySelectorAll("[data-spa-metadata]")) {
-      const original = node.getAttribute("data-spa-default");
-      if (original === null) {
+    head.find("[data-spa-metadata]").each(function () {
+      const node = $(this);
+      const original = node.attr("data-spa-default");
+      if (original == null) {
         node.remove();
-        continue;
+        return;
       }
-      if (node.localName === "title") node.textContent = original;
-      else node.setAttribute(node.localName === "link" ? "href" : "content", original);
-      node.removeAttribute("data-spa-default");
-      node.removeAttribute("data-spa-metadata");
-    }
+      if (node.is("title")) node.text(original);
+      else node.attr(node.is("link") ? "href" : "content", original);
+      node.removeAttr("data-spa-default data-spa-metadata");
+    });
     return;
   }
 
@@ -38,23 +39,23 @@ function apply_route_metadata(metadata) {
   };
   for (const [key, value] of Object.entries(values)) {
     const pageField = ["title", "canonical", "description", "robots"].includes(key);
+    // Only Open Graph and Twitter metadata may use a colon-separated property name.
     const socialField = /^(og|twitter):[a-z0-9_:-]+$/.test(key);
     if (typeof value !== "string" || !(pageField || socialField)) continue;
     const tag = key === "title" ? "title" : key === "canonical" ? "link" : "meta";
     const attribute = tag === "link" ? "rel" : key.startsWith("og:") ? "property" : "name";
     const selector = tag === "title" ? "title" : `${tag}[${attribute}="${key}"]`;
     const content = tag === "link" ? "href" : "content";
-    let node = head.querySelector(selector);
-    if (!node) {
-      node = document.createElement(tag);
-      if (tag !== "title") node.setAttribute(attribute, key);
-      head.append(node);
-    } else if (!node.hasAttribute("data-spa-metadata")) {
-      node.setAttribute("data-spa-default", tag === "title" ? node.textContent : (node.getAttribute(content) ?? ""));
+    let node = head.find(selector).first();
+    if (!node.length) {
+      node = $("<" + tag + ">").appendTo(head);
+      if (tag !== "title") node.attr(attribute, key);
+    } else if (!node.is("[data-spa-metadata]")) {
+      node.attr("data-spa-default", tag === "title" ? node.text() : (node.attr(content) ?? ""));
     }
-    node.setAttribute("data-spa-metadata", "");
-    if (tag === "title") node.textContent = value;
-    else node.setAttribute(content, value);
+    node.attr("data-spa-metadata", "");
+    if (tag === "title") node.text(value);
+    else node.attr(content, value);
   }
 }
 
