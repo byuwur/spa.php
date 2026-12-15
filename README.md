@@ -9,6 +9,8 @@
 
 A PHP single-page application framework with server-side routing, jQuery page/component loading, shared UI, and request/session helpers.
 
+Use [one control on a plain HTML page](#standalone-controls), [combine controls without routing](#shared-ui-without-routing), or [start a full SPA](#quick-start).
+
 ![SPA.php demo preview](prev.jpg)
 
 ## Index
@@ -16,17 +18,18 @@ A PHP single-page application framework with server-side routing, jQuery page/co
 1. [Quick start](#quick-start)
 2. [Try it](#try-it)
 3. [Downloads](#downloads)
-4. [Application layout](#application-layout)
-5. [Navigation](#navigation)
-6. [Runtime helpers](#runtime-helpers)
-7. [Security basics](#security-basics)
-8. [Maintenance](#maintenance)
-9. [Related projects](#related-projects)
-10. [License](#license)
+4. [Standalone controls](#standalone-controls)
+5. [Application layout](#application-layout)
+6. [Navigation](#navigation)
+7. [Runtime helpers](#runtime-helpers)
+8. [Security basics](#security-basics)
+9. [Maintenance](#maintenance)
+10. [Related projects](#related-projects)
+11. [License](#license)
 
 ## Quick start
 
-Requires PHP 8.1+ and jQuery. Optional features need their bundled libraries.
+The full application requires PHP 8.1+ and jQuery. Optional features use the libraries included with the demo.
 
 ```bash
 git clone https://github.com/byuwur/spa.php.git
@@ -34,11 +37,11 @@ git clone https://github.com/byuwur/spa.php.git
 
 Serve the checkout with PHP and open `demo/`; the root entry points redirect there.
 
-The [demo](demo/) is a working application. Copy its shell, initializer and route table into your own application.
+To start your own application, copy the demo [shell](demo/home.php), [initializer](demo/_init.php) and [route table](demo/_routes.php). Adjust the [framework paths](#application-layout) for your directory layout.
 
 ## Try it
 
-[Demo](https://spa.byuwur.co/) · [Local demo](demo/)
+[Demo](https://spa.byuwur.co/) · [Local demo](demo/) · [UI kit](demo/kit.html) · [dotview playground](demo/dotview.html)
 
 ## Downloads
 
@@ -73,159 +76,21 @@ require_once byspa_framework_path() . "/_router.php";
 
 The PHP endpoint serves allowlisted public assets. Phar is required at runtime; writable archives are needed only during packaging. Older cURL integrations use their configured system trust store.
 
-## Application layout
+## Standalone controls
 
-Keep the application shell, configuration, pages, components, and dictionaries outside the framework submodule:
+Save the [toolbar example](#accessibility-toolbar) as `example.html` beside the `spa.php/` folder and serve the parent directory over HTTP(S). Use the files and README from the same checkout or [release](#downloads). Both the regular and minified ZIPs keep the filenames shown here. These examples need no PHP server, SPA initializer or routes.
 
-```text
-application-root/
-|-- home.php        # Shell and route entry point
-|-- _init.php       # Application initializer
-|-- _routes.php     # Route table
-|-- .htaccess       # Rewrite rules, or equivalent Nginx configuration
-`-- spa.php/        # Framework
-```
+| Feature                                         | Files to load once                                                                    | What else do I need?                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Accessibility toolbar](#accessibility-toolbar) | [`_accessibility.css`](_accessibility.css) + [`_accessibility.js`](_accessibility.js) | No library required. Icons and tooltips are optional.               |
+| [Privacy settings](#privacy-settings)           | [`_privacy.css`](_privacy.css) + [`_privacy.js`](_privacy.js)                         | Your app saves and applies the choice.                              |
+| [Content transitions](#page-transitions)        | [`_transitions.js`](_transitions.js)                                                  | [`_transitions.css`](_transitions.css) adds page-wide motion rules. |
+| [Font loading](#optional-google-fonts)          | [`_fonts.js`](_fonts.js)                                                              | Only the [picker](#font-picker) needs jQuery and Select2.           |
+| [Ordered asset loading](#ordered-assets)        | [`_load.js`](_load.js)                                                                | No library required. It can load jQuery itself.                     |
+| [Sidebar](#sidebar)                             | [`_sidebar.css`](_sidebar.css) + [`_sidebar.js`](_sidebar.js)                         | jQuery. Bootstrap 5 adds accordion styling and Collapse.            |
+| [Shared UI](#shared-ui-without-routing)         | [`_common.css`](_common.css) + [`_common.js`](_common.js)                             | jQuery and the sibling files. The loader stays separate.            |
 
-1. Copy the demo shell and framework `_init.php` into your application. Each SPA needs its own initializer and routes.
-2. Load `_init.php` and `_routes.php` (which defines `$routes`) before `_router.php`; map routes/components to PHP pages.
-3. Route non-file requests to `home.php?uri=...`. Update server rules if you rename the shell.
-
-The demo uses its parent as the framework root. Keep application `.env`, Composer files, and configuration outside the framework; use `.env.example` when needed.
-
-| Files                                      | Purpose                                              |
-| ------------------------------------------ | ---------------------------------------------------- |
-| `_init.php`, `_router.php`                 | Bootstrap, route resolution, and browser state.      |
-| `_spa.js`                                  | AJAX navigation, history, components, and lifecycle. |
-| `_functions.php`, `_functions.js`          | Server/browser utilities and request helpers.        |
-| `_common.php`, `_common.js`, `_common.css` | Defaults, shared UI, and styles.                     |
-| `_load.js`                                 | Native ordered CSS/JavaScript dependency loading.    |
-| `_transitions.css`, `_transitions.js`      | Shared page motion and opt-in content updates.       |
-| `_fonts.css`                               | Bundled fonts; imported by `_common.css`.            |
-| `_fonts.js`                                | Optional Google Fonts loading and pickers.           |
-| `_auth.php`, `_config.php`, `_plugins.php` | Optional sessions/CSRF, MySQL, and Composer setup.   |
-| `_error.php`                               | Standalone HTTP error page.                          |
-| `css/`, `js/`, `img/`, `cacert.pem`        | Bundled libraries, assets, and cURL certificates.    |
-
-Application `_common.php`, `_auth.php`, `_config.php`, and `_plugins.php` can extend framework setup. Load only needed libraries. Remote integrations need their services; shared CSS images live in the framework's `img/`.
-
-Since v14, `_var.php` is `_init.php`; update old includes. No compatibility alias exists.
-
-For a sidebar submenu, use a Bootstrap collapse button with `type="button"`, `aria-controls` and `data-bs-target` pointing to the same panel. Add `data-by-submenu="flyout"` to that button to open its list beside it on wide screens. Use the same markup inside a panel for another level, giving each panel a unique ID. Bootstrap handles the same slide and expanded state in both positions. Narrow screens and browsers without CSS anchor positioning or popovers use the inline accordion. `byCommon.init()` enhances page fragments. Call `byCommon.initSubmenus()` after inserting menu buttons dynamically.
-
-After a page loads, the router applies `.active` to the matching `a.bywr-sidebar-option` inside `#bywr-sidebar .bywr-sidebar-options`. Matching uses the route path, ignoring the query and `/$/` parameters. To identify the current link for an alias, render it with `aria-current="page"`.
-
-## Navigation
-
-- Fragments use POST and path history. Route GET/POST values override `/$/` parameters, which override queries. Component GET values override URI queries; `uri=false` remains authoritative.
-- Only the first `?` separates path/query; later question marks remain in values. `get_url_param()` also reads hash queries.
-- Navigation emits `bySPA:before-unload`, then one `bySPA:load` or `bySPA:error`. Error details are `{ navigationId, url, status, error }`; status `0` means no transport status. `bySPA.REQUEST_TIMEOUT` defaults to 30 seconds.
-- Superseded work stops, including when lifecycle listeners start another navigation. Unknown routes report one error; failed error-page loading adds none. FILE routes leave without a load event; initial routes rejected by PHP never begin a browser lifecycle.
-- `HOME_PATH` resolves requests/history. Ordinary same-origin clicks route, including root-relative virtual paths. Modified/middle clicks, targets, downloads, hashes, and `custom-folder="true"` stay native. Smooth scrolling requires an existing ID in the same document, origin, path, and query.
-- `bySPA.VERSION` identifies the framework; `bySPA.APP_VERSION` identifies the application.
-
-Fragments are trusted application HTML. Ordered external/inline scripts, `defer`, and modules retain source order and attributes; explicit external `async` scripts run independently. Failures log and continue; stale fragments stop. `bySPA:load` waits for ordered page/component scripts. Sequencing uses `async`/`await`; public requests retain jQuery promises.
-
-Error pages replace the document; Back reloads a clean runtime, even while error-page scripts load.
-
-### Section links
-
-Use an ordinary link such as `href="#resume"` and give its section `id="resume"`. On each page load, `byCommon.init()` tracks the section crossing the middle of the viewport and marks every matching link with `.active` and `aria-current="location"`. The sidebar is optional. Call `byCommon.initSections()` to refresh the links after adding sections dynamically.
-
-Same-page links scroll the nearest scrollable panel or the document. Set `byCommon.GLOBAL_TRANSITION_DURATION = 0` for instant jumps. The accessibility motion setting also disables animation. Set `scroll-margin-top` in rem on a section to clear a fixed header. The existing `byCommon.SECTION_TOP_OVERHEAD` option accepts a numeric scroll offset. Hash routes such as `#/home` stay intact.
-
-### Route metadata
-
-Add an optional `METADATA` map alongside `COMPONENT`. The `title`, `description`, and `image` strings supply the matching Open Graph and Twitter Card tags. `canonical` also sets `og:url`. Set `robots` or individual social fields such as `og:title`, `og:type`, and `twitter:card` directly. Explicit social fields take precedence. Use absolute public URLs for links and images.
-
-On navigation, the router updates the head before the fragment loads and reapplies declared values when the current route finishes. Leaving the route restores existing shell tags and removes tags it added. FILE routes keep the file's own response.
-
-```php
-"/kit" => ["URI" => "/kit.php", ...$ROOT_COMPONENTS, "METADATA" => ["title" => "UI Kit", "canonical" => "https://example.org/kit"]],
-```
-
-After `_router.php`, include `<?= render_route_metadata($routeMetadata, $defaults) ?>` inside `<head>`. Supply the site’s default fields in `$defaults`, or omit the second argument. Let the helper render those fields once. It writes the preview into the HTTP response and preserves defaults for later navigation. See `demo/home.php`.
-
-## Runtime helpers
-
-1. [Storage and shared UI](#storage-and-shared-ui)
-2. [Compressed URL data](#compressed-url-data)
-3. [Ordered assets](#ordered-assets)
-4. [Page transitions](#page-transitions)
-5. [Optional Google Fonts](#optional-google-fonts)
-
-### Storage and shared UI
-
-`byStorage` scopes keys to the application root and migrates legacy keys. A failed write or removal falls back in memory for that key until an explicit change succeeds. Consent defaults to dark mode and Spanish. Reimporting helpers preserves storage and active navigation.
-
-Navigation calls `byCommon.init()` for new content. Call it yourself on standalone pages. Use `byCommon.INIT_WARNINGS` or `{ showWarn: true }` for diagnostics. `initSelect2Keyboard()` enables keyboard selection; `initBootstrap({ tooltipsOnly: true, root, refreshTooltips: true })` refreshes scoped tooltips. Single-select arrows commit the highlighted item and keep the list open; multi-selects require confirmation. Modal cleanup disposes controls owned by the closing element.
-
-Load `_privacy.js` in the website shell. After the body is ready, call `const controls = byCommon.initPrivacyControls({ policyURL, cookiesURL, message, onChoice })`. The host applies `"yes"` or `"no"` in `onChoice` and calls `controls.update(true, savedChoice)` to reflect its stored preference. Call `controls.update(false)` on excluded routes. Omitting `onChoice` previews the UI in the current tab. Close dismisses the banner for 180 days without changing consent. Use `data-privacy-inline="on-load"` on a page fragment to show the banner once per visit even with a saved choice. Accept, Reject and Close dismiss it for that visit. The banner follows the host theme or system appearance. A fixed-theme host can pass an explicit `theme` of `light` or `dark`. By default dismissal is stored on the origin. Hosts can pass `dismissalDomain` to share dismissal through a secure first-party domain cookie. Open the banner with `byCommon.openPrivacyControls()`, `<a href="#privacy-controls">Privacy settings</a>`, or `<button type="button" data-target="#cookie-controls">Cookie settings</button>`. Both fragments also work in direct links.
-
-`byCommon.accessibilityText("plus" | "minus")` changes the root font in 0.25rem steps from 0.5rem to 3rem. Call it without arguments to reset to 1rem. Data, escaping, CSRF and WebSocket transport run natively. UI and form helpers use jQuery, and modals need Bootstrap.
-
-Place `<div data-privacy-inline></div>` on the privacy page to display the same controls in the page flow, including the current choice. Other pages show the compact cookie banner until the visitor chooses or dismisses it. Link to the privacy page or `#cookie-controls` from your site's navigation so visitors can change their choice later.
-
-### Remember a page theme
-
-Mark the page and any surfaces that should change with it. `byCommon` restores the preference on startup and updates new controls after navigation.
-
-```html
-<body data-theme-surface data-bs-theme="light">
-  <button type="button" class="theme-toggle" data-theme-toggle></button>
-</body>
-```
-
-A valid `?theme=dark` or `?theme=light` sets the initial preference. Otherwise the saved choice wins over the page default. A later click takes effect immediately, even when the URL still contains the original query. Use `data-theme-choice="light"` and `data-theme-choice="dark"` for separate buttons. Their `aria-pressed` values track the selection.
-
-The first marked surface selects the storage key. The default is `APP_THEME`. With `set_cookie` from `_functions.js`, changes to that preference also update the `theme` cookie read by SPA.php. Give the surface a value such as `data-theme-surface="DEMO_THEME"` for a separate preference. Standalone pages in the same directory share the app's storage namespace. With storage blocked, the choice lasts for the current document.
-
-Call `byCommon.initTheme()` after manually inserting controls. Leave independent previews unmarked and use `byCommon.toggleTheme(target, options)` to style them separately.
-
-### Field variants
-
-Wrap a `.form-label` and its `.form-control` in `.field-bootstrap`, `.field-shards` or `.field-material`. The same wrapper accepts `data-field="bootstrap"`, `data-field="shards"` or `data-field="material"`. Choose one spelling. Set `--field-accent` on the wrapper to customize the focus color.
-
-`.form-label` defaults to `0.75rem` with a `0.25rem` gap. Add `.form-label-sm` for `0.625rem` or `.form-label-lg` for `0.875rem`. Material labels use the selected size when floating and `1rem` inside an empty field.
-
-```html
-<div class="field-material">
-  <label class="form-label" for="username">Username</label>
-  <input class="form-control" id="username" name="username" autocomplete="username" placeholder=" " />
-</div>
-```
-
-For Material inputs and textareas, keep the placeholder space so the label can rest inside an empty field. Focus or a value lifts it. A `.form-select` keeps the label above its options. See the [UI kit source](demo/kit.html) for working examples.
-
-### Compressed URL data
-
-`compress_url_data(text)` and `decompress_url_data(token, maxBytes = 1048576)` return native Promises and use raw DEFLATE with unpadded Base64url, without jQuery or SPA initialization.
-
-```js
-const token = await compress_url_data(JSON.stringify(settings));
-const restored = JSON.parse(await decompress_url_data(token));
-```
-
-Requires native `CompressionStream`/`DecompressionStream` support for `deflate-raw`. Decompression rejects malformed data/UTF-8 and output above the positive safe-integer UTF-8 byte limit. Callers own JSON, validation, URL parameters, and format markers.
-
-### Ordered assets
-
-```html
-<p id="status" role="status">Loading...</p>
-<script src="./spa.php/_load.js"></script>
-<script>
-  byLoad(["/css/bootstrap.min.css", "/js/jquery.min.js"], { host: "./spa.php" })
-    .then(() => $("#status").text("Ready").addClass("text-success"))
-    .catch((error) => {
-      document.querySelector("#status").textContent = error.message;
-    });
-</script>
-```
-
-`byLoad(files, options)` returns a Promise for the loaded elements in order. Each stylesheet or classic script finishes loading before the next starts. Separate calls can overlap. Await the batch before using the libraries.
-
-- **Paths.** `host` prefixes paths starting with `/`. Relative paths use `document.baseURI`. Absolute URLs and CSS or JavaScript data URLs also work. For jsDelivr, use `https://cdn.jsdelivr.net/gh/byuwur/spa.php@latest/_load.min.js` and set `host` to `https://cdn.jsdelivr.net/gh/byuwur/spa.php@latest`.
-- **Timing.** The default `defer: true` waits for `DOMContentLoaded`. Use `defer: false` for early CSS. Pass a child of `document.head` as `before` to insert assets ahead of it.
-- **Failures.** A required request failure stops the batch and keeps earlier successes. An entry such as `{ path: "./print.css", attributes: { media: "print" }, optional: true }` yields `null` on request failure. Invalid descriptors still reject. A repeated URL shares the first request and its attributes. Failed requests can be retried.
+Try each snippet on a fresh page with `<meta charset="utf-8" />` in the head. Keep the stylesheet links before the scripts. Reuse any libraries the page already loads. Run the setup after the markup and scripts are ready. In a routed app, put only the [page script](#page-scripts) in the fragment.
 
 ### Accessibility toolbar
 
@@ -344,6 +209,26 @@ For local fonts, [`_fonts.css`](_fonts.css) declares Archivo, Bahnschrift and Op
 
 Choose another family to update the sample. `byFont.init(container)` finds marked inputs and selects. Without jQuery or Select2 it leaves the fields alone, so you can call it again after the libraries load. For one field, `byFont.picker(field, { weight: 600 })` returns the enhanced select or the original field. Save the selected value in your app. Call `byFont.destroy(container)` before removing dynamic fields.
 
+### Ordered assets
+
+```html
+<p id="status" role="status">Loading...</p>
+<script src="./spa.php/_load.js"></script>
+<script>
+  byLoad(["/css/bootstrap.min.css", "/js/jquery.min.js"], { host: "./spa.php" })
+    .then(() => $("#status").text("Ready").addClass("text-success"))
+    .catch((error) => {
+      document.querySelector("#status").textContent = error.message;
+    });
+</script>
+```
+
+`byLoad(files, options)` returns a Promise for the loaded elements in order. Each stylesheet or classic script finishes loading before the next starts. Separate calls can overlap. Await the batch before using the libraries.
+
+- **Paths.** `host` prefixes paths starting with `/`. Relative paths use `document.baseURI`. Absolute URLs and CSS or JavaScript data URLs also work. For jsDelivr, use `https://cdn.jsdelivr.net/gh/byuwur/spa.php@latest/_load.min.js` and set `host` to `https://cdn.jsdelivr.net/gh/byuwur/spa.php@latest`.
+- **Timing.** The default `defer: true` waits for `DOMContentLoaded`. Use `defer: false` for early CSS. Pass a child of `document.head` as `before` to insert assets ahead of it.
+- **Failures.** A required request failure stops the batch and keeps earlier successes. An entry such as `{ path: "./print.css", attributes: { media: "print" }, optional: true }` yields `null` on request failure. Invalid descriptors still reject. A repeated URL shares the first request and its attributes. Failed requests can be retried.
+
 ### Sidebar
 
 ```html
@@ -411,6 +296,227 @@ The [SPA shell](#application-layout) waits for `byCommon.ready` before the first
 
 The bundled and complete editions already contain the shared modules and the loader. Load jQuery before `spa.bundle.js`. The complete edition includes jQuery.
 
+## Application layout
+
+Keep the application shell, initializer, routes, pages, components, dictionaries and assets outside the framework submodule.
+
+```text
+application-root/
+|-- home.php        # Shell and route entry point
+|-- _init.php       # Application initializer
+|-- _routes.php     # Route table
+|-- .htaccess       # Rewrite rules, or equivalent Nginx configuration
+`-- spa.php/        # Framework
+```
+
+1. Start with the application files from the [quick start](#quick-start). Keep a separate initializer and route table for each app.
+2. Load `_init.php` and `_routes.php` (which defines `$routes`) before `_router.php`; map routes/components to PHP pages.
+3. Route non-file requests to `home.php?uri=...`. Update server rules if you rename the shell.
+4. Load jQuery and any UI libraries before `_functions.js`, `_common.js` and `_spa.js`, in that order.
+
+The demo uses its parent as the framework root. Keep application `.env`, Composer files, and configuration outside the framework; use `.env.example` when needed.
+
+| Files                                      | Purpose                                              |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `_init.php`, `_router.php`                 | Bootstrap, route resolution, and browser state.      |
+| `_spa.js`                                  | AJAX navigation, history, components, and lifecycle. |
+| `_functions.php`, `_functions.js`          | Server/browser utilities and request helpers.        |
+| `_common.php`, `_common.js`, `_common.css` | Defaults, shared UI, and styles.                     |
+| `_auth.php`, `_config.php`, `_plugins.php` | Optional sessions/CSRF, MySQL, and Composer setup.   |
+| `_error.php`                               | Standalone HTTP error page.                          |
+| `css/`, `js/`, `img/`, `cacert.pem`        | Bundled libraries, assets, and cURL certificates.    |
+
+Application `_common.php`, `_auth.php`, `_config.php`, and `_plugins.php` can extend framework setup. See [standalone controls](#standalone-controls) for the files each feature requires. Remote integrations need their services.
+
+Since v14, `_var.php` is `_init.php`; update old includes. No compatibility alias exists.
+
+## Navigation
+
+- Fragments use POST and path history. Route GET/POST values override `/$/` parameters, which override queries. Component GET values override URI queries; `uri=false` remains authoritative.
+- Only the first `?` separates path/query; later question marks remain in values. `get_url_param()` also reads hash queries.
+- Navigation emits `bySPA:before-unload`, then one `bySPA:load` or `bySPA:error`. Error details are `{ navigationId, url, status, error }`; status `0` means no transport status. `bySPA.REQUEST_TIMEOUT` defaults to 30 seconds.
+- Superseded work stops, including when lifecycle listeners start another navigation. Unknown routes report one error; failed error-page loading adds none. FILE routes leave without a load event; initial routes rejected by PHP never begin a browser lifecycle.
+- `HOME_PATH` resolves requests/history. Ordinary same-origin clicks route, including root-relative virtual paths. Modified/middle clicks, targets, downloads, and `custom-folder="true"` stay native. Smooth scrolling requires an existing ID in the same document, origin, path, and query.
+- `bySPA.VERSION` identifies the framework; `bySPA.APP_VERSION` identifies the application.
+
+Fragments are trusted application HTML. Ordered external/inline scripts, `defer`, and modules retain source order and attributes; explicit external `async` scripts run independently. Failures log and continue; stale fragments stop. `bySPA:load` waits for ordered page/component scripts. Sequencing uses `async`/`await`; public requests retain jQuery promises.
+
+Error pages replace the document; Back reloads a clean runtime, even while error-page scripts load.
+
+### Page scripts
+
+Load libraries once in the shell. Each visit runs the fragment's script in the same document. Keep page variables inside a jQuery ready callback so a second visit can declare them again. The callback can run after `bySPA:load`. Code that needs to observe that event should subscribe in the shell.
+
+```html
+<button type="button" id="add-note">Add note</button>
+<ul id="notes"></ul>
+<script>
+  $(() => {
+    const notes = $("#notes");
+    const watcher = byTransition.watch(notes[0]);
+    $("#add-note").on("click", () => notes.append($("<li>").text("New note")));
+    $(document).one("bySPA:before-unload", watcher.disconnect);
+  });
+</script>
+```
+
+The shell supplies jQuery and [`byTransition`](#page-transitions). Each click updates the current list. The one-time cleanup releases its observer before the next navigation. Use the same pattern for timers, players and listeners attached to `window` or `document`. See the [video fragment](demo/video.example.php) for a working page script.
+
+### Section links
+
+Use an ordinary link such as `href="#resume"` and give its section `id="resume"`. On each page load, `byCommon.init()` tracks the section crossing the middle of the viewport and marks every matching link with `.active` and `aria-current="location"`. The sidebar is optional. Call `byCommon.initSections()` to refresh the links after adding sections dynamically.
+
+Same-page links scroll the nearest scrollable panel or the document. Set `byCommon.GLOBAL_TRANSITION_DURATION = 0` for instant jumps. The accessibility motion setting also disables animation. Set `scroll-margin-top` in rem on a section to clear a fixed header. The existing `byCommon.SECTION_TOP_OVERHEAD` option accepts a numeric scroll offset. Hash routes such as `#/home` stay intact.
+
+### Route metadata
+
+Add an optional `METADATA` map alongside `COMPONENT`. The `title`, `description`, and `image` strings supply the matching Open Graph and Twitter Card tags. `canonical` also sets `og:url`. Set `robots` or individual social fields such as `og:title`, `og:type`, and `twitter:card` directly. Explicit social fields take precedence. Use absolute public URLs for links and images.
+
+On navigation, the router updates the head before the fragment loads and reapplies declared values when the current route finishes. Leaving the route restores existing shell tags and removes tags it added. FILE routes keep the file's own response.
+
+```php
+"/kit" => ["URI" => "/kit.php", ...$ROOT_COMPONENTS, "METADATA" => ["title" => "UI Kit", "canonical" => "https://example.org/kit"]],
+```
+
+After `_router.php`, include `<?= render_route_metadata($routeMetadata, $defaults) ?>` inside `<head>`. Supply the site's default fields in `$defaults`, or omit the second argument. Let the helper render those fields once. It writes the preview into the HTTP response and preserves defaults for later navigation. See `demo/home.php`.
+
+## Runtime helpers
+
+1. [Storage and shared UI](#storage-and-shared-ui)
+2. [Shared UI language](#shared-ui-language)
+3. [Remember a page theme](#remember-a-page-theme)
+4. [Theme overrides](#theme-overrides)
+5. [Field variants](#field-variants)
+6. [Compressed URL data](#compressed-url-data)
+
+### Storage and shared UI
+
+`byStorage` scopes keys to the application root and migrates legacy keys. A failed write or removal falls back in memory for that key until an explicit change succeeds. Cookie consent defaults to light mode and uses the saved app language or the page language. Reimporting helpers preserves storage and active navigation.
+
+For [shared UI](#shared-ui-without-routing) diagnostics, set `byCommon.INIT_WARNINGS = true` or call `byCommon.init({ showWarn: true })`. `byCommon.initSelect2Keyboard()` enables keyboard selection. `byCommon.initBootstrap({ tooltipsOnly: true, root, refreshTooltips: true })` refreshes scoped tooltips. Single-select arrows commit the highlighted item and keep the list open. Multi-selects require confirmation. Modal cleanup disposes controls owned by the closing element.
+
+### Shared UI language
+
+The controls follow `<html lang>`, then the browser language. Regional tags such as `es-CO` use their base language. Built-in languages are English (`en`), Spanish (`es`), Portuguese (`pt`), French (`fr`), German (`de`), Italian (`it`), Japanese (`ja`) and Simplified Chinese (`zh`). Missing labels fall back to English.
+
+- Use `bySidebar.init({ lang: "pt" })` or `byPrivacy.init({ lang: "pt" })` to choose a language independently. The sidebar, privacy panel, font picker and accessibility toolbar each expose `setLanguage("fr")` and `setLanguage("auto")`. Extend a control's `locales` object before mounting it.
+- The sidebar handles the menu button and its tooltip. Use `data-sidebar="language"`, `"rights"`, `"made_with"` or `"by"` on text spans, `data-sidebar-logo="Site name"` on the logo, and `data-sidebar-language="es"` on a language link. The app still owns its routes and navigation text.
+- Privacy accepts a plain `message` or a map such as `{ en: "Your message", es: "Tu mensaje" }`. Switching languages preserves the current choice.
+- Load Select2 and Swiper before `_common.js` to localize searches and carousel announcements. Explicit widget options take precedence. For other widgets, use `i18n: byCommon.widgetLabels("pickr")` or spread `...byCommon.widgetLabels("dropzone")` into the widget options. Pass a second argument such as `"it"` to override the page language.
+- `byCommon.initVideo()` sets Video.js labels, caption settings and shortcut tips when the player starts. A player-specific `language` takes precedence. Modal actions, request errors, theme switches and default button messages also follow the page language. Custom `byCommon.randomCTAMessage()` groups can include `locales` keyed by language alongside the fallback `messages` array. Application copy, media tracks and server responses stay with the application.
+
+### Remember a page theme
+
+Mark the page and any surfaces that should change with it. `byCommon` restores the preference on startup and updates new controls after navigation.
+
+```html
+<body data-theme-surface data-bs-theme="light">
+  <button type="button" class="theme-toggle" data-theme-toggle></button>
+</body>
+```
+
+A valid `?theme=dark` or `?theme=light` sets the initial preference. Otherwise the saved choice wins over the page default. A later click takes effect immediately, even when the URL still contains the original query. Use `data-theme-choice="light"` and `data-theme-choice="dark"` for separate buttons. Their `aria-pressed` values track the selection.
+
+The first marked surface selects the storage key. The default is `APP_THEME`. With `set_cookie` from `_functions.js`, changes to that preference also update the `theme` cookie read by SPA.php. Give the surface a value such as `data-theme-surface="DEMO_THEME"` for a separate preference. Standalone pages in the same directory share the app's storage namespace. With storage blocked, the choice lasts for the current document.
+
+Call `byCommon.initTheme()` after manually inserting controls. Leave independent previews unmarked and use `byCommon.toggleTheme(target, options)` to style them separately.
+
+### Theme overrides
+
+Load your stylesheet after `_common.css` and override only the settings your app uses. For example, the sidebar accent controls both the hover and active indicators.
+
+```css
+:root {
+  --page-bg: #000;
+  --page-color: #eee;
+  --sidebar-accent: #faa;
+  --accessibility-top: 25vh;
+}
+```
+
+Set `data-bs-theme="dark"` on the page or an individual panel to switch from the light default. Glass fields, accordions, sidebar flyouts, `.app-content`, Dropzone previews, scrollbars and `#spa-loader` follow the nearest theme.
+
+Apply a size class to a component or a wrapper. Try **UI scale** in the kit. The closest preset sets `--ui-scale`, so a nested `.ui-md` restores the base sizes. The root font, body text and sidebar width stay independent.
+
+| Class    | Multiplier | Setting      |
+| -------- | ---------- | ------------ |
+| `.ui-xs` | 0.75       | `--scale-xs` |
+| `.ui-sm` | 0.85       | `--scale-sm` |
+| `.ui-md` | 1          | Reset        |
+| `.ui-lg` | 1.15       | `--scale-lg` |
+| `.ui-xl` | 1.25       | `--scale-xl` |
+
+For finer control, set `--ui-scale` directly. Headings, menus, buttons, fields and accordions also multiply it by `--heading-scale`, `--menu-scale`, `--button-scale`, `--control-scale` and `--accordion-scale`, respectively. Each defaults to 1.
+
+```css
+.checkout {
+  --ui-scale: 1.25;
+  --button-scale: 0.8; /* Keep button text and padding at their base sizes. */
+  --form-control-height: 3rem; /* Inputs and pickers render at 3.75rem. */
+}
+```
+
+Adjust panel spacing with `--content-spacing`, labels with `--field-label-gap` and icons with `--icon-gap` and `--inline-logo-height`. The same UI scale applies to `--spinner-size`, `--loader-size`, `--swiper-control-size` and `--dropzone-preview-size`.
+
+Use a component modifier on the element or its parent for a local adjustment. At the default UI scale, `.accessibility-lg` adds 15% to `--accessibility-size`, so a `3rem` button becomes `3.45rem`.
+
+| Component               | Small               | Large               | Base setting               |
+| ----------------------- | ------------------- | ------------------- | -------------------------- |
+| Accessibility buttons   | `.accessibility-sm` | `.accessibility-lg` | `--accessibility-size`     |
+| Theme switch            | `.theme-toggle-sm`  | `.theme-toggle-lg`  | `--theme-toggle-font-size` |
+| Floating action buttons | `.fab-sm`           | `.fab-lg`           | `--fab-font-size`          |
+| Field labels            | `.form-label-sm`    | `.form-label-lg`    | `--field-label-scale`      |
+
+Use `.btn` for buttons with wrapping labels and matching icons. Add `.bg-links` to a group of custom links with filled hover backgrounds to clear their shadows on hover.
+
+Accordions use tinted glass by default. Open headers use the theme's primary foreground with `--accordion-active-tint` (20%). Keep padding and grid classes on the inner `.accordion-body` so Bootstrap can animate the outer `.accordion-collapse` all the way to zero.
+
+Glass panels mix `--primary-color` into `--glass-light-color` or `--glass-dark-color`. Set `--glass-tint` to adjust the mix (default `5%`) or use `0%` for the base color. Opacity (`--glass-opacity: 75%`) and blur (`--backdrop-blur: 0.5rem`) are independent.
+
+Use `.bg-glass` on a custom panel. Apply the following classes to a glass component or a parent. For example, `class="bg-glass glass-tint-25 glass-opacity-50 glass-blur-25"` gives the background a 25% primary tint, 50% opacity and a `0.25rem` blur.
+
+| Class                               | Unit                | Available suffixes                            |
+| ----------------------------------- | ------------------- | --------------------------------------------- |
+| `.glass-tint-*`, `.glass-opacity-*` | Percent             | 0, 5, 10, 25, 50, 75, 90, 95, 100             |
+| `.glass-blur-*`                     | Hundredths of a rem | 0, 5, 10, 25, 50, 60, 65, 75, 85, 90, 95, 100 |
+
+`.glass-blur-10` sets `--backdrop-blur` to `0.1rem` and `.glass-blur-100` sets it to `1rem`. `.blurred` blurs the element itself. `.bg-blurred` blurs the backdrop. Both support `-subtle` and `-subtlest` for half and quarter strength through `--blur-scale`. Use `.no-blur` to disable both effects.
+
+Use `--bywr-submenu-bg` and `--bywr-submenu-color` for a branded flyout, or `--loader-bg` and `--loader-color` for a custom loader.
+
+### Field variants
+
+Wrap a `.form-label` and its `.form-control` in `.field-bootstrap`, `.field-shards` or `.field-material`. The same wrapper accepts `data-field="bootstrap"`, `data-field="shards"` or `data-field="material"`. Choose one spelling. Set `--field-accent` on the wrapper to customize the focus color.
+
+`.form-label` defaults to `0.75rem` with a `0.25rem` gap. Use `.form-label-sm` to reduce the label size by 15% or `.form-label-lg` to increase it by 15%. Material labels use the selected size when floating and `1rem` inside an empty field.
+
+```html
+<div class="field-material">
+  <label class="form-label" for="username">Username</label>
+  <input class="form-control" id="username" name="username" autocomplete="username" placeholder=" " />
+</div>
+```
+
+Use `.field-material-glass` or `data-field="material-glass"` for a translucent Material field. It defaults to light and follows the nearest explicit Bootstrap theme. Add a decorative `.field-icon` with `aria-hidden="true"` inside the wrapper for a leading icon.
+
+For Material inputs and textareas, keep the placeholder space so the label can rest inside an empty field. Focus or a value lifts it. A `.form-select` keeps the label above its options. See the [UI kit source](demo/kit.html) for working examples.
+
+### Compressed URL data
+
+Load [`_functions.js`](_functions.js) as a classic script. Its data and URL helpers work on a plain page. Route metadata, modals and HTTP helpers use jQuery. Modals also need Bootstrap, and the request and WebSocket helpers use `byStorage`.
+
+```html
+<output id="restored"></output>
+<script src="./spa.php/_functions.js"></script>
+<script type="module">
+  const token = await compress_url_data(JSON.stringify({ theme: "dark" }));
+  const settings = JSON.parse(await decompress_url_data(token));
+  document.querySelector("#restored").textContent = settings.theme;
+</script>
+```
+
+Both functions return Promises and require native `CompressionStream` and `DecompressionStream` with `deflate-raw`. The token uses unpadded Base64url. `decompress_url_data(token, maxBytes = 1048576)` rejects malformed input, invalid UTF-8 and expanded output above the byte limit. Supply a positive safe integer to change that limit. Validate restored values before using them in your app.
+
 ## Security basics
 
 Applications own authorization and must sanitize untrusted HTML. `_auth.php` uses strict sessions and regenerates login session IDs; require CSRF checks on state-changing endpoints. Browser request helpers prefer a meta token, then `sessionStorage.CSRF_TOKEN`:
@@ -427,15 +533,19 @@ Applications own authorization and must sanitize untrusted HTML. `_auth.php` use
 
 ## Maintenance
 
-Keep `_load.js`, `_transitions.css`, `_transitions.js`, `_fonts.css`, `_fonts.js`, `_functions.js`, `_privacy.js`, `_common.js`, and `_common.css` identical across both SPAs; SPA.php owns the shared source. `_spa.js`, routing, transport, history, and application bootstrap retain host-specific behavior.
+SPA.php owns the shared source. Keep `_load.js`, `_transitions.css`, `_transitions.js`, `_fonts.css`, `_fonts.js`, `_functions.js`, `_accessibility.css`, `_accessibility.js`, `_sidebar.css`, `_sidebar.js`, `_privacy.css`, `_privacy.js`, `_common.css`, and `_common.js` identical across both SPAs. `_spa.js`, routing, transport, history, and application bootstrap retain host-specific behavior.
+
+Follow [`_common.js`](_common.js) when adding a shared module. Inside the wrapper, create or reuse the global, bind it to a local `const` and return if `initialized` is set. Check required libraries before attaching methods. Set `initialized = true` after installing the API. This keeps repeat imports safe while allowing `init()` to bind new markup. [`byLoad`](_load.js) and [`byTransition`](_transitions.js) keep callable globals. Only `_spa.js` sets `bySPA.initialized`, so the application can configure routes first.
 
 For upgrades, review changes, reconcile application-owned `_init.php`/`_routes.php` without losing settings, and run framework/consumer checks. Submodule updates do not update copied initializers; neither repository synchronizes the other automatically.
 
 ### Checks
 
+See [shared SPA checks](__tests__/SPA_PARITY.md) to compare working trees or run the pinned reference tests.
+
 ```sh
 php __tests__/test_functions.php
-node --test __tests__/common.test.js __tests__/fragment_scripts.test.js __tests__/routing.test.js __tests__/storage.test.js __tests__/fonts.test.js
+node --test __tests__/common.test.js __tests__/fragment_scripts.test.js __tests__/routing.test.js __tests__/storage.test.js __tests__/fonts.test.js __tests__/parity.test.js
 node --test __tests__/browser.test.js __tests__/load.browser.test.js __tests__/transitions.browser.test.js
 ```
 
