@@ -1,12 +1,45 @@
 # File: demo/.htaccess
-# Desc: Configures Apache request routing and access rules for this directory.
-# Deps: Apache HTTP Server, mod_rewrite.
+# Desc: Protects the demo when served under the framework root.
+# Deps: Apache 2.4, mod_rewrite, mod_headers.
 # Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 
-# In the edge case where SPA.php is the parent directory, as in this demo,
-# only override routing to send every request to this folder's entry point
+# ===== HTTP SECURITY =====
+Options -MultiViews -Indexes
 RewriteEngine On
+RewriteCond %{REQUEST_METHOD} ^(?:TRACE|TRACK)$ [NC]
+RewriteRule ^ - [F,L]
+RewriteRule (^|/)(?:tests|__tests__)(?:/|$) - [F,L,NC]
+RewriteRule (^|/)(?:Dockerfile|Makefile|Vagrantfile|Procfile|Gemfile|Rakefile|rtmp_credentials)$ - [F,L,NC]
 
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# ===== PUBLIC FILES =====
+# Stop here so a missing challenge or standard file returns 404 instead of the SPA.
+RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [END]
+RewriteRule ^(?:(?:robots|ads|app-ads|humans)\.txt|(?:\.well-known/)?security\.txt)$ - [END]
+RewriteRule ^(?:manifest|(?:\.well-known/)?assetlinks)\.json$ - [END]
+RewriteRule ^(?:sitemap|sitemap_index|browserconfig)\.xml$ - [END]
+
+# ===== PRIVATE FILES =====
+# mod_rewrite sees the decoded path. Block residual escapes and nested dot segments.
+RewriteRule ^(?:\.(?!public/)|.+/\.|.*%[0-9A-Fa-f]{2}) - [F,L]
+RewriteRule \.(?:txt|json|xml|ya?ml|md|markdown)(?:/|$) - [F,L,NC]
+<FilesMatch "(?i)^(?:\.|.*\.(?:bak|backup|old|orig|save|tmp|temp|swp|swo|rej|dist|sample|log|dump|sql|sqlite|sqlite3|db|ini|conf|cfg|cnf|env|pem|key|p12|pfx|jks|keystore|inc|phps|sh|rb|lock)$|.*~$)">
+    Require all denied
+</FilesMatch>
+
+# ===== DOWNLOADS AND STATIC ASSETS =====
+# Deny executable extensions even before another suffix or PATH_INFO.
+RewriteRule (^|/)(?:downloads|releases|uploads|assets|\.public)/.*\.(?:php[0-9]*|phtml|pht|phar|phps)(?:[./]|$) - [F,L,NC]
+RewriteRule ^(?!(?:downloads|releases|uploads|assets)/).*\.(?:zip|rar|7z|tar|tgz|gz|bz2|xz|zst)$ - [F,L,NC]
+RewriteRule ^\.public/(?!.*\.(?:css|js|png|jpe?g|webp|gif|svg|ico|woff2?)$) - [F,L]
+
+# ===== APPLICATION ROUTING =====
+DirectoryIndex home.php
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ home.php?uri=/$1 [L,QSA]

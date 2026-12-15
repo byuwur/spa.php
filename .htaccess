@@ -1,77 +1,50 @@
-### File: .htaccess
-### Desc: Configures URL rewriting, custom error handling, and access restrictions for the server.
-### Deps: none
-### Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+# File: .htaccess
+# Desc: Protects private files and routes requests to the application.
+# Deps: Apache 2.4, mod_rewrite, mod_headers.
+# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 
-# Disable MultiViews to avoid URL conflicts and directory listing
-Options -Multiviews -Indexes
-# Enable URL rewriting
+# ===== HTTP SECURITY =====
+Options -MultiViews -Indexes
 RewriteEngine On
-# Development fixtures are available only through the local CLI test server.
-RewriteRule (^|/)(?:__tests__|tests)(?:/|$) - [F,L,NC]
-# Block TRACE and TRACK HTTP methods
 RewriteCond %{REQUEST_METHOD} ^(?:TRACE|TRACK)$ [NC]
 RewriteRule ^ - [F,L]
+RewriteRule (^|/)(?:tests|__tests__)(?:/|$) - [F,L,NC]
+RewriteRule (^|/)(?:Dockerfile|Makefile|Vagrantfile|Procfile|Gemfile|Rakefile|rtmp_credentials)$ - [F,L,NC]
 
-# Block hidden directories/path segments except public standard files
-RewriteRule "(^|/)\.(?!(?:well-known|public)(?:/|$))" - [F,L]
-# Block archive and backup packages except in allowed download folders
-RewriteCond %{REQUEST_URI} !^/(?:downloads|releases|uploads|assets)(?:/|$) [NC]
-RewriteRule \.(?:zip|rar|7z|tar|tgz|gz|bz2|xz)$ - [F,L,NC]
-# Block sensitive file extensions
-<FilesMatch "(?i)\.(?:bak|backup|old|orig|save|tmp|temp|swp|swo|rej|dist|sample|log|dump|sql|sqlite|sqlite3|db|ini|conf|cfg|cnf|pem|key|p12|pfx|jks|keystore|inc|phps|sh|rb|lock)$">
-    Require all denied
-</FilesMatch>
-# Block TXT files except public standard files
-<FilesMatch "(?i)^(?!(?:robots|ads|app-ads|humans|security)\.txt$).*\.txt$">
-    Require all denied
-</FilesMatch>
-# Block JSON files except public standard files
-<FilesMatch "(?i)^(?!(?:manifest|assetlinks)\.json$).*\.json$">
-    Require all denied
-</FilesMatch>
-# Block XML files except public standard files
-<FilesMatch "(?i)^(?!(?:sitemap|sitemap_index|browserconfig)\.xml$).*\.xml$">
-    Require all denied
-</FilesMatch>
-# Block YAML files
-<FilesMatch "(?i)\.(?:yaml|yml)$">
-    Require all denied
-</FilesMatch>
-# Block Markdown files
-<FilesMatch "(?i)\.(?:md|markdown)$">
-    Require all denied
-</FilesMatch>
-# Block common extensionless development files
-<FilesMatch "(?i)^(?:Dockerfile|Makefile|Vagrantfile|Procfile|Gemfile|Rakefile)$">
-    Require all denied
-</FilesMatch>
-# Block hidden files starting with a dot
-<FilesMatch "^\.">
-    Require all denied
-</FilesMatch>
-# Block editor backup files
-<FilesMatch "~$">
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# ===== PUBLIC FILES =====
+# Stop here so a missing challenge or standard file returns 404 instead of the SPA.
+RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [END]
+RewriteRule ^(?:(?:robots|ads|app-ads|humans)\.txt|(?:\.well-known/)?security\.txt)$ - [END]
+RewriteRule ^(?:manifest|(?:\.well-known/)?assetlinks)\.json$ - [END]
+RewriteRule ^(?:sitemap|sitemap_index|browserconfig)\.xml$ - [END]
+
+# ===== PRIVATE FILES =====
+# mod_rewrite sees the decoded path. Block residual escapes and nested dot segments.
+RewriteRule ^(?:\.(?!public/)|.+/\.|.*%[0-9A-Fa-f]{2}) - [F,L]
+RewriteRule \.(?:txt|json|xml|ya?ml|md|markdown)(?:/|$) - [F,L,NC]
+<FilesMatch "(?i)^(?:\.|.*\.(?:bak|backup|old|orig|save|tmp|temp|swp|swo|rej|dist|sample|log|dump|sql|sqlite|sqlite3|db|ini|conf|cfg|cnf|env|pem|key|p12|pfx|jks|keystore|inc|phps|sh|rb|lock)$|.*~$)">
     Require all denied
 </FilesMatch>
 
-# Rewrite non-existing files or directories to home.php
+# ===== DOWNLOADS AND STATIC ASSETS =====
+# Deny executable extensions even before another suffix or PATH_INFO.
+RewriteRule (^|/)(?:downloads|releases|uploads|assets|\.public)/.*\.(?:php[0-9]*|phtml|pht|phar|phps)(?:[./]|$) - [F,L,NC]
+RewriteRule ^(?!(?:downloads|releases|uploads|assets)/).*\.(?:zip|rar|7z|tar|tgz|gz|bz2|xz|zst)$ - [F,L,NC]
+RewriteRule ^\.public/(?!.*\.(?:css|js|png|jpe?g|webp|gif|svg|ico|woff2?)$) - [F,L]
+
+# ===== APPLICATION ROUTING =====
+DirectoryIndex home.php
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ home.php?uri=/$1 [L,QSA]
-# Set the default file to be served
-DirectoryIndex home.php
 
-# Custom error pages
-#ErrorDocument 404 /_error.php?e=404
-#ErrorDocument 403 /_error.php?e=403
-#ErrorDocument 401 /_error.php?e=401
-#ErrorDocument 400 /_error.php?e=400
-#ErrorDocument 500 /_error.php?e=500
-#ErrorDocument 502 /_error.php?e=502
-#ErrorDocument 503 /_error.php?e=503
-#ErrorDocument 504 /_error.php?e=504
-# Custom error pages for the SPA.php submodule
+# ===== ERROR PAGES =====
 ErrorDocument 404 /spa.php/_error.php?e=404
 ErrorDocument 403 /spa.php/_error.php?e=403
 ErrorDocument 401 /spa.php/_error.php?e=401
@@ -80,22 +53,3 @@ ErrorDocument 500 /spa.php/_error.php?e=500
 ErrorDocument 502 /spa.php/_error.php?e=502
 ErrorDocument 503 /spa.php/_error.php?e=503
 ErrorDocument 504 /spa.php/_error.php?e=504
-
-# Prevent MIME sniffing
-<IfModule mod_headers.c>
-    Header always set X-Content-Type-Options "nosniff"
-    Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    Header always set X-Frame-Options "SAMEORIGIN"
-</IfModule>
-
-# Prevent PHP execution when placed inside non-executable folders such as uploads/ or assets/
-#<IfModule mod_php.c>
-#    php_flag engine off
-#</IfModule>
-#<IfModule mod_mime.c>
-#    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8
-#    AddType text/plain .php .phtml .php3 .php4 .php5 .php7 .php8
-#</IfModule>
-#<FilesMatch "\.(?:php|phtml|php3|php4|php5|php7|php8)$">
-#    Require all denied
-#</FilesMatch>
