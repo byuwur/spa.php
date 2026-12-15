@@ -16,33 +16,6 @@ $LANG = [
   "nav.pdf" => "PDF",
   "nav.error" => "Error",
 
-  "sidebar.toggle" => "Alternar menú lateral",
-  "sidebar.menu" => "menu",
-  "sidebar.logo_alt" => "Logo de byuwur/spa.php",
-
-  "language.selector" => "Idioma:",
-  "language.spanish" => "Español",
-  "language.english" => "English",
-
-  "footer.rights" => "Derechos reservados.",
-  "footer.made_with" => "Hecho con",
-  "footer.by" => "por",
-
-  "accessibility.open_panel" => "Abrir herramientas de accesibilidad",
-  "accessibility.increase_text" => "Aumentar tamaño de texto",
-  "accessibility.reset_text" => "Restablecer tamaño de texto",
-  "accessibility.decrease_text" => "Disminuir tamaño de texto",
-  "accessibility.toggle_motion" => "Alternar animaciones",
-  "accessibility.dyslexia" => "Usar fuente apta para dislexia",
-  "accessibility.word_spacing" => "Aumentar espacio entre palabras",
-  "accessibility.highlight_links" => "Resaltar enlaces",
-  "accessibility.high_contrast" => "Alternar alto contraste",
-  "accessibility.invert_colors" => "Invertir colores",
-  "accessibility.grayscale" => "Usar filtro de escala de grises",
-  "accessibility.protanopia" => "Usar filtro de protanopía",
-  "accessibility.deuteranopia" => "Usar filtro de deuteranopía",
-  "accessibility.tritanopia" => "Usar filtro de tritanopía",
-
   "demo.description" => "Explora este framework y su enrutador. Cambia de demostración sin recargar la página.",
   "demo.this_is" => "Este es",
   "demo.home.heading" => "Tus páginas.",

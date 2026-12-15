@@ -11,13 +11,13 @@ require_once "{$TO_HOME}/_routes.php";
 require_once "{$TO_HOME}/common.example.php";
 // === PHP ===
 //enable_progressive_rendering();
+$sidebar_logo = escape_html(json_encode("{$HOME_PATH}/../img/byuwur.png", JSON_UNESCAPED_SLASHES));
 ?>
 <nav id="bywr-sidebar" class="bywr-sidebar accordion bywr-accordion bg-dark-transparent bg-blurred text-white">
   <div class="overlay"></div>
-  <div class="bywr-sidebar-header">
-    <div class="navbar-brand has-background-contain" role="img" aria-label="<?= escape_html($LANG["sidebar.logo_alt"]) ?>" style="height:3rem;width:3rem;background-image:url('<?= "{$HOME_PATH}/../img/byuwur.png" ?>');">
-    </div>
-    <span class="ms-2 me-4 pe-5">byuwur/spa.php</span>
+  <div class="bywr-sidebar-header gap-2">
+    <div class="navbar-brand has-background-contain" role="img" aria-label="BONYUR" data-sidebar-logo="SPA.php" style="height: 2.38rem; width: 2.38rem; background-image: url(<?= $sidebar_logo ?>)"></div>
+    <strong class="wordmark">SPA<span>.php</span></strong>
   </div>
   <div class="bywr-sidebar-content accordion-item bywr-sidebar-options">
     <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_HOME}" ?>">
@@ -44,37 +44,40 @@ require_once "{$TO_HOME}/common.example.php";
   </div>
   <div class="bywr-sidebar-content accordion-item flex-grow-0">
     <button class="accordion-header accordion-button p-2o5 collapsed" data-bs-toggle="collapse" data-by-submenu="flyout" data-bs-target="#lang-drop" aria-expanded="false" aria-controls="lang-drop">
-      <i class="fas fa-language"></i><span><?= escape_html($LANG["language.selector"]) ?></span>
+      <i class="fas fa-language"></i><span data-sidebar="language"></span>
     </button>
     <div id="lang-drop" class="accordion-collapse collapse bg-dark-transparent" data-bs-parent="#bywr-sidebar">
       <div class="d-flex flex-row">
-        <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_ES}" ?>" title="<?= escape_html($LANG["language.spanish"]) ?>">
-          <img class="inline-logo" src="img/co.svg" alt="<?= escape_html($LANG["language.spanish"]) ?>" />
+        <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_ES}" ?>" data-sidebar-language="es">
+          <div class="inline-logo has-background-contain" aria-hidden="true" style="background-image: url('img/co.svg')"></div>
           ES<i class="fas fa-angle-right ms-auto"></i>
         </a>
-        <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_EN}" ?>" title="<?= escape_html($LANG["language.english"]) ?>">
-          <img class="inline-logo" src="img/gb.svg" alt="<?= escape_html($LANG["language.english"]) ?>" />
+        <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_EN}" ?>" data-sidebar-language="en">
+          <div class="inline-logo has-background-contain" aria-hidden="true" style="background-image: url('img/gb.svg')"></div>
           EN<i class="fas fa-angle-right ms-auto"></i>
         </a>
       </div>
       <!--a class="bywr-sidebar-option" href="javascript:;"><i class="fas fa-home"></i>Home<i class="fas fa-angle-right ms-auto"></i></a-->
     </div>
-    <p class="m-0 p-2 border-top" style="font-size: 0.75rem;">&copy; <?= date("Y") ?> <a
-        href="<?= $MATEUS_LINK ?>">[Mateus]
-        byUwUr</a>.
-      <?= escape_html($LANG["footer.rights"]) ?><br><?= escape_html($LANG["footer.made_with"]) ?> <i class="fas fa-heart" aria-hidden="true"></i>
-      <?= escape_html($LANG["footer.by"]) ?> <a href="<?= escape_html($MATEUS_LINK) ?>" target="_blank">[Mateus] byUwUr</a>
+    <p class="m-0 p-2 border-top" style="font-size: 0.75rem;">
+      &copy; <?= date("Y") ?> <a href="<?= escape_html($MATEUS_LINK) ?>">[Mateus] byUwUr</a>.
+      <span data-sidebar="rights"></span><br><span data-sidebar="made_with"></span> <i class="fas fa-heart" aria-hidden="true"></i>
+      <span data-sidebar="by"></span> <a href="<?= escape_html($MATEUS_LINK) ?>" target="_blank">[Mateus] byUwUr</a>
+      <small data-sidebar-version></small>
     </p>
   </div>
-  <a id="bywr-sidebar-toggle" class="bywr-sidebar-toggle" href="javascript:;" title="<?= escape_html($LANG["sidebar.toggle"]) ?>" aria-label="<?= escape_html($LANG["sidebar.toggle"]) ?>"
-    data-bs-toggle="tooltip" data-bs-title="<?= escape_html($LANG["sidebar.toggle"]) ?>">
-    <i class="fas fa-bars"></i><span><?= escape_html($LANG["sidebar.menu"]) ?></span>
+  <a id="bywr-sidebar-toggle" class="bywr-sidebar-toggle" href="javascript:;" data-bs-toggle="tooltip">
+    <i class="fas fa-bars" aria-hidden="true"></i><span></span>
   </a>
   <div id="bywr-sidebar-hidden" class="bywr-sidebar-hidden">
-    <div class="navbar-brand has-background-contain mt-auto" role="img" aria-label="<?= escape_html($LANG["sidebar.logo_alt"]) ?>" style="height:3rem;width:3rem;background-image:url('<?= "{$HOME_PATH}/../img/byuwur.png" ?>');">
-    </div>
+    <div class="navbar-brand has-background-contain mt-auto" role="img" data-sidebar-logo="SPA.php" style="height: 3rem; width: 3rem; background-image: url(<?= $sidebar_logo ?>)"></div>
   </div>
 </nav>
+<script>
+  $(() => {
+    $("html").attr("lang", <?= js_encode($APP_LANG) ?>);
+  });
+</script>
 <?php
 while (ob_get_level() > 0)
   ob_end_flush();

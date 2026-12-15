@@ -16,33 +16,6 @@ $LANG = [
   "nav.pdf" => "PDF",
   "nav.error" => "Error",
 
-  "sidebar.toggle" => "Toggle sidebar menu",
-  "sidebar.menu" => "menu",
-  "sidebar.logo_alt" => "byuwur/spa.php logo",
-
-  "language.selector" => "Language:",
-  "language.spanish" => "Español",
-  "language.english" => "English",
-
-  "footer.rights" => "All rights reserved.",
-  "footer.made_with" => "Made with",
-  "footer.by" => "by",
-
-  "accessibility.open_panel" => "Open accessibility tools",
-  "accessibility.increase_text" => "Increase text size",
-  "accessibility.reset_text" => "Reset text size",
-  "accessibility.decrease_text" => "Decrease text size",
-  "accessibility.toggle_motion" => "Toggle animations",
-  "accessibility.dyslexia" => "Use dyslexia-friendly font",
-  "accessibility.word_spacing" => "Increase word spacing",
-  "accessibility.highlight_links" => "Highlight links",
-  "accessibility.high_contrast" => "Toggle high contrast",
-  "accessibility.invert_colors" => "Invert colors",
-  "accessibility.grayscale" => "Use grayscale filter",
-  "accessibility.protanopia" => "Use protanopia filter",
-  "accessibility.deuteranopia" => "Use deuteranopia filter",
-  "accessibility.tritanopia" => "Use tritanopia filter",
-
   "demo.description" => "Explore this SPA framework and router. Switch demos without reloading the page.",
   "demo.this_is" => "This is",
   "demo.home.heading" => "Your pages.",
