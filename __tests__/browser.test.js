@@ -1162,6 +1162,21 @@ test("font loading works before jQuery and the picker attaches once after Select
   assert.equal(await page.locator(".font-preview, .select2-container").count(), 0);
 });
 
+test("date fields open from their text and leave read-only fields alone", async (t) => {
+  const page = await loadKit(t);
+  const date = page.locator("#kit-date");
+  await date.evaluate((input) => {
+    input.showPicker = () => (input.dataset.opened = "yes");
+    input.readOnly = true;
+  });
+  await date.click();
+  assert.equal(await date.getAttribute("data-opened"), null);
+  await date.evaluate((input) => (input.readOnly = false));
+  await date.click();
+  assert.equal(await date.getAttribute("data-opened"), "yes");
+  assert.equal(await date.inputValue(), "2026-09-30");
+});
+
 test("UI kit pickers match an input, open from the color value and search above multiple choices", async (t) => {
   const page = await loadKit(t);
   const tools = page.locator("#demo-select + .select2-container .select2-selection");

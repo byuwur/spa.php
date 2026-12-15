@@ -1359,6 +1359,17 @@
     new MutationObserver(() => $("[data-by-theme-toggle]").each(labelThemeToggle)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   $(document)
+    .on("click.byCommon", 'input[type="date"]:enabled:not([readonly])', function (event) {
+      if (!this.showPicker || !event.originalEvent?.isTrusted || event.isDefaultPrevented()) return;
+      try {
+        this.showPicker();
+        // The native icon would otherwise toggle the picker a second time.
+        event.preventDefault();
+      } catch (error) {
+        // Keep the browser's default action when an embedded page cannot open the picker.
+        if (error.name !== "SecurityError" && error.name !== "NotAllowedError") throw error;
+      }
+    })
     .on("byAccessibility:labels.byCommon", (event) => {
       // Bootstrap caches titles. Refresh only the controls whose language changed.
       byCommon.initBootstrap({ root: event.target, tooltipsOnly: true, refreshTooltips: true, showWarn: false });
