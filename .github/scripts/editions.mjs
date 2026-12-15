@@ -25,8 +25,8 @@ import { config, root } from "./release.mjs";
  */
 export async function buildEditions(files, staging) {
   const php = config.repository.endsWith("/spa.php");
-  const core = ["_load.js", "_functions.js", "_fonts.js", "_transitions.js", "_common.js", "_privacy.js", ...(!php ? ["_lang.js", "_router.js"] : []), "_spa.js"];
-  const libraries = [
+  const CORE = ["_load.js", "_functions.js", "_fonts.js", "_transitions.js", "_accessibility.js", "_sidebar.js", "_privacy.js", "_common.js", ...(!php ? ["_lang.js", "_router.js"] : []), "_spa.js"];
+  const LIBRARIES = [
     "jquery.min.js",
     "jquery-ui.min.js",
     "popper.min.js",
@@ -44,17 +44,17 @@ export async function buildEditions(files, staging) {
     "morphSVGplugin.min.js"
   ].map((file) => `js/${file}`);
   assert.deepEqual(
-    libraries.toSorted(),
+    LIBRARIES.toSorted(),
     Object.keys(files)
-      .filter((file) => /^js\/[^/]+\.js$/.test(file))
+      .filter((file) => path.posix.dirname(file) === "js" && path.posix.extname(file) === ".js")
       .toSorted(),
     "Update the complete edition order when bundled libraries change"
   );
-  const styles = ["animate.min.css", "fontawesome.min.css", "jquery-ui.min.css", "shards.css", "bootstrap.min.css", "swiper.min.css", "video.min.css", "select2.min.css", "pickr.min.css", "dropzone.min.css"].map((file) => `css/${file}`);
+  const STYLES = ["animate.min.css", "fontawesome.min.css", "jquery-ui.min.css", "shards.css", "bootstrap.min.css", "swiper.min.css", "video.min.css", "select2.min.css", "pickr.min.css", "dropzone.min.css"].map((file) => `css/${file}`);
   assert.deepEqual(
-    styles.toSorted(),
+    STYLES.toSorted(),
     Object.keys(files)
-      .filter((file) => /^css\/[^/]+\.css$/.test(file))
+      .filter((file) => path.posix.dirname(file) === "css" && path.posix.extname(file) === ".css")
       .toSorted(),
     "Update the complete stylesheet order when bundled libraries change"
   );
@@ -87,9 +87,9 @@ export async function buildEditions(files, staging) {
           name: "release-owned-css",
           setup(builder) {
             builder.onResolve({ filter: /.*/ }, (args) => {
-              if (/^(?:data:|#)/.test(args.path)) return { path: args.path, external: true };
+              if (args.path.startsWith("data:") || args.path.startsWith("#")) return { path: args.path, external: true };
               // Remote and protocol-relative CSS imports cannot be embedded from the local release tree.
-              assert.ok(!/^(?:https?:)?\/\//.test(args.path), `Framework CSS needs an unbundled remote asset: ${args.path}`);
+              assert.ok(!["http://", "https://", "//"].some((prefix) => args.path.startsWith(prefix)), `Framework CSS needs an unbundled remote asset: ${args.path}`);
               const target = path.resolve(args.resolveDir || root, args.path);
               const relative = path.relative(root, target).split(path.sep).join("/");
               assert.ok(files[relative], `Missing packaged CSS asset: ${relative}`);
@@ -114,10 +114,10 @@ export async function buildEditions(files, staging) {
   const completeSources = { ...files };
   if (php) {
     const source = await fs.readFile(path.join(root, "_spa.js"), "utf8");
-    const original = "const paths = [`${bySPA.HOME_PATH}/_error.php`, `${bySPA.HOME_PATH}/spa.php/_error.php`, `${bySPA.HOME_PATH}/../_error.php`];";
-    assert.ok(source.includes(original), "Review the complete PHP error-path adapter after changing the framework");
+    const ERROR_PATHS_SOURCE = "const paths = [`${bySPA.HOME_PATH}/_error.php`, `${bySPA.HOME_PATH}/spa.php/_error.php`, `${bySPA.HOME_PATH}/../_error.php`];";
+    assert.ok(source.includes(ERROR_PATHS_SOURCE), "Review the complete PHP error-path adapter after changing the framework");
     const adapted = source
-      .replace(original, "const paths = [bySPA.ERROR_PATH, `${bySPA.HOME_PATH}/_error.php`, `${bySPA.HOME_PATH}/spa.php/_error.php`, `${bySPA.HOME_PATH}/../_error.php`].filter(Boolean);")
+      .replace(ERROR_PATHS_SOURCE, "const paths = [bySPA.ERROR_PATH, `${bySPA.HOME_PATH}/_error.php`, `${bySPA.HOME_PATH}/spa.php/_error.php`, `${bySPA.HOME_PATH}/../_error.php`].filter(Boolean);")
       .replace("`${path}?probe=1`", '`${path}${path.includes("?") ? "&" : "?"}probe=1`');
     completeSources["_spa.js"] = Buffer.from(
       (
@@ -131,21 +131,21 @@ export async function buildEditions(files, staging) {
       ).code
     );
   }
-  const bundleScript = scripts(core);
+  const bundleScript = scripts(CORE);
   const bundleStyle = await stylesheet(["_common.css"], false);
-  const completeStyle = await stylesheet([...styles, "_common.css"], true);
+  const completeStyle = await stylesheet([...STYLES, "_common.css"], true);
   const cssLiteral = JSON.stringify(completeStyle.toString()).replaceAll("<", "\\u003c");
   const errorBootstrap = php
     ? '(() => { window.bySPA = window.bySPA || {}; const source = new URL(document.currentScript.src); if (source.searchParams.get("asset") === "spa.complete.js") { source.searchParams.set("asset", "_error.php"); window.bySPA.ERROR_PATH ||= source.href; } })();'
     : `window.bySPA = window.bySPA || {}; window.bySPA.ERROR_PATH ||= "data:text/html;charset=utf-8," + encodeURIComponent(${JSON.stringify(files["_error.html"].toString()).replaceAll("<", "\\u003c")}) + "#";`;
   const completeScript = Buffer.concat([
     Buffer.from(`/*! [EXPERIMENTAL] Complete reusable ${config.repository} framework; application bootstrap/routes load first. */\n`),
-    scripts(libraries),
+    scripts(LIBRARIES),
     Buffer.from(
       `\n;(() => {\n  const style = document.createElement("style");\n  style.dataset.source = "${config.repository} complete styles";\n  if (document.currentScript?.nonce) style.nonce = document.currentScript.nonce;\n  style.textContent = ${cssLiteral};\n  document.head.append(style);\n})();\n`
     ),
     Buffer.from(`\n;${errorBootstrap}\n`),
-    scripts(core, completeSources)
+    scripts(CORE, completeSources)
   ]);
   const assets = [
     { file: "spa.bundle.js", body: bundleScript, description: "Core JS", format: "bundle-script" },
@@ -171,12 +171,12 @@ export async function buildEditions(files, staging) {
     if (php) source = source.replace(/<\?=\s*"\{\$HOME_PATH\}\/\.\.\/([^"<>]+)"\s*\?>/g, "../$1");
     if (php && complete) source = source.replaceAll("../img/byuwur.png", "../spa.complete.php?asset=img/byuwur.png");
     // Capture the src of empty external script elements so the edition builder can replace those imports while preserving inline scripts.
-    const script = /<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi;
+    const SCRIPT_PATTERN = /<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/gi;
     const moved = [];
-    source = source.replace(script, (tag, url) => {
+    source = source.replace(SCRIPT_PATTERN, (tag, url) => {
       const normalized = php ? url.replace(/^<\?=\s*"\{\$HOME_PATH\}\/\.\.\//, "../").replace(/"\s*\?>$/, "") : url;
-      if (core.some((name) => normalized.endsWith(`/${name}`))) return "";
-      if (complete && libraries.some((name) => normalized.endsWith(`/${name}`))) return "";
+      if (CORE.some((name) => normalized.endsWith(`/${name}`))) return "";
+      if (complete && LIBRARIES.some((name) => normalized.endsWith(`/${name}`))) return "";
       if (!php && (url.endsWith("./_init.js") || url.endsWith("./_routes.js"))) {
         moved.push(tag);
         return "";
@@ -184,14 +184,18 @@ export async function buildEditions(files, staging) {
       return tag;
     });
     source = source.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi, (tag) => {
-      if (tag.includes("_common.css") || (complete && styles.some((name) => tag.includes(name)))) return "";
+      if (tag.includes("_common.css") || (complete && STYLES.some((name) => tag.includes(name)))) return "";
       return tag;
     });
     if ((!php && file === "demo/index.html") || (php && file === "demo/home.php")) {
       const framework = complete
-        ? /* HTML */ `<script src="../spa.complete.js" defer></script>`
-        : /* HTML */ `<link rel="stylesheet" href="../spa.bundle.css" />
-            <script src="../spa.bundle.js" defer></script>`;
+        ? /* HTML */ `
+            <script src="../spa.complete.js" defer></script>
+          `
+        : /* HTML */ `
+            <link rel="stylesheet" href="../spa.bundle.css" />
+            <script src="../spa.bundle.js" defer></script>
+          `;
       source = source.replace(`</head>`, `${moved.join("\n")}\n${framework}\n</head>`);
       if (complete) {
         // Live Google services stay application opt-ins instead of becoming framework dependencies.
@@ -216,11 +220,12 @@ export async function buildEditions(files, staging) {
     return source;
   }
 
+  const isPage = (file) => file.endsWith(".html") || file.endsWith(".php");
   const bundled = { ...files, "spa.bundle.js": bundleScript, "spa.bundle.css": bundleStyle };
-  for (const file of [...core, "_common.css", "_fonts.css", "_transitions.css"]) delete bundled[file];
-  for (const file of Object.keys(bundled).filter((file) => /^demo\/.*\.(?:html|php)$/.test(file))) bundled[file] = Buffer.from(await demo(bundled[file].toString(), false, file));
+  for (const file of [...CORE, "_common.css", "_fonts.css", "_transitions.css", "_accessibility.css", "_privacy.css", "_sidebar.css"]) delete bundled[file];
+  for (const file of Object.keys(bundled).filter((file) => file.startsWith("demo/") && isPage(file))) bundled[file] = Buffer.from(await demo(bundled[file].toString(), false, file));
   const complete = Object.fromEntries(Object.entries(files).filter(([file]) => file.startsWith("demo/") || ["README.md", "LICENSE.md"].includes(file)));
-  for (const file of Object.keys(complete).filter((file) => /\.(?:html|php)$/.test(file))) complete[file] = Buffer.from(await demo(complete[file].toString(), true, file));
+  for (const file of Object.keys(complete).filter(isPage)) complete[file] = Buffer.from(await demo(complete[file].toString(), true, file));
   complete["spa.complete.js"] = completeScript;
   if (php) {
     const archiveFiles = {
@@ -230,7 +235,7 @@ export async function buildEditions(files, staging) {
     // Keep error pages and cURL's certificate bytes available inside the reusable PHP file.
     let functions = archiveFiles["_functions.php"].toString();
     functions = functions.replace('$error_file, "{$TO_HOME}/_error.php"', '$error_file, byspa_framework_path() . "/_error.php", "{$TO_HOME}/_error.php"');
-    functions = functions.replace(/curl_setopt\(\$req, CURLOPT_CAINFO, \$cert_file\);/g, 'if (defined("CURLOPT_CAINFO_BLOB")) curl_setopt($req, CURLOPT_CAINFO_BLOB, file_get_contents(byspa_framework_path() . "/cacert.pem"));');
+    functions = functions.replaceAll("curl_setopt($req, CURLOPT_CAINFO, $cert_file);", 'if (defined("CURLOPT_CAINFO_BLOB")) curl_setopt($req, CURLOPT_CAINFO_BLOB, file_get_contents(byspa_framework_path() . "/cacert.pem"));');
     archiveFiles["_functions.php"] = Buffer.from(functions);
     const archiveDirectory = await fs.mkdtemp(path.join(staging, ".php-"));
     try {
@@ -263,9 +268,9 @@ export async function buildEditions(files, staging) {
     bundled,
     complete,
     inventory: {
-      core,
-      libraries,
-      styles,
+      core: CORE,
+      libraries: LIBRARIES,
+      styles: STYLES,
       application: "demo/",
       experimental: true,
       jqueryUIIcons: "https://code.jquery.com/ui/1.14.2/themes/base/images/",

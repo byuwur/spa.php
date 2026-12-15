@@ -60,24 +60,27 @@ for (const variant of ["bundled", "complete"])
         require ${framework}_router.php";
       ?>`;
       } else {
-        bootstrap = /* HTML */ `<script src="./_init.js"></script>
+        bootstrap = /* HTML */ `
+          <script src="./_init.js"></script>
           <script>
             bySPA.ROUTES = ${routes};
             byStorage.setItem("ROUTES", JSON.stringify(bySPA.ROUTES));
-          </script>`;
+          </script>
+        `;
       }
       await fs.writeFile(
         path.join(temporary, "demo", `release-test.${php ? "php" : "html"}`),
-        /* HTML */ `<!doctype html>
+        /* HTML */ `
+          <!doctype html>
           ${php ? bootstrap : ""}
           <head>
             <meta charset="UTF-8" />
-            ${
-              variant === "bundled"
-                ? /* HTML */ `<link rel="stylesheet" href="../spa.bundle.css" />
-                    <script src="../js/jquery.min.js"></script>`
-                : ""
-            }
+            ${variant === "bundled"
+              ? /* HTML */ `
+                  <link rel="stylesheet" href="../spa.bundle.css" />
+                  <script src="../js/jquery.min.js"></script>
+                `
+              : ""}
             ${!php ? bootstrap : ""}
             <script src="${script}" defer></script>
           </head>
@@ -85,7 +88,8 @@ for (const variant of ["bundled", "complete"])
             <div id="spa-loader"></div>
             <main id="spa-content"></main>
             <div id="particles"></div>
-          </body>`
+          </body>
+        `
       );
       const extension = php ? "php" : "html";
       // ===== DEMO PAGES =====
@@ -95,10 +99,12 @@ for (const variant of ["bundled", "complete"])
       ])
         await fs.writeFile(
           path.join(temporary, "demo", `release-${name}.${extension}`),
-          /* HTML */ `<p id="edition-content">${label}</p>
+          /* HTML */ `
+            <p id="edition-content">${label}</p>
             <script>
               window.editionRuns = (window.editionRuns || 0) + 1;
-            </script>`
+            </script>
+          `
         );
 
       server = http.createServer(async (request, response) => {
@@ -163,7 +169,7 @@ for (const variant of ["bundled", "complete"])
       await page.route("**/*", (route) => {
         const url = route.request().url();
         requests.push(url);
-        if (!url.startsWith(origin) && /^https?:/.test(url)) {
+        if (!url.startsWith(origin) && (url.startsWith("http:") || url.startsWith("https:"))) {
           external.push(url);
           return route.abort();
         }
@@ -193,7 +199,7 @@ for (const variant of ["bundled", "complete"])
       demoPage.on("pageerror", (error) => demoErrors.push(error.message));
       await demoPage.route("**/*", (route) => {
         const url = route.request().url();
-        if (!url.startsWith(origin) && /^https?:/.test(url)) {
+        if (!url.startsWith(origin) && (url.startsWith("http:") || url.startsWith("https:"))) {
           demoExternal.push(url);
           return route.abort();
         }
