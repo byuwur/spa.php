@@ -342,17 +342,19 @@ async function initializePage(page, preferences = {}) {
 test("the loader paints the configured fade and resets immediately for the next route", { skip: Boolean(reference) }, async (t) => {
   const page = await application(t);
   await page.addStyleTag({ content: source("_transitions.css") });
-  await page.evaluate(async () => {
+  const sample = await page.evaluate(async () => {
+    document.documentElement.style.setProperty("--transition-timing", "ease-in");
     byCommon.GLOBAL_TRANSITION_DURATION = 600;
     await bySPA.load("/next");
-  });
-  const sample = await page.waitForFunction(() => {
     const loader = document.getElementById("spa-loader");
-    const opacity = parseFloat(loader.style.opacity);
-    if (opacity > 0.05 && opacity < 0.5) return [opacity, Number(getComputedStyle(loader).opacity)];
+    const [fade] = loader.getAnimations();
+    const { duration, easing } = fade.effect.getTiming();
+    fade.currentTime = duration / 2;
+    return { duration, easing, opacity: Number(getComputedStyle(loader).opacity) };
   });
-  const [opacity, rendered] = await sample.jsonValue();
-  assert.ok(Math.abs(rendered - opacity) < 0.01, `Painted opacity ${rendered} should match ${opacity}`);
+  assert.equal(sample.duration, 600);
+  assert.equal(sample.easing, "ease-in");
+  assert.ok(sample.opacity > 0.5 && sample.opacity < 1);
   const { restored, display } = await page.evaluate(async () => {
     const loader = document.getElementById("spa-loader");
     const next = bySPA.load("/slow");

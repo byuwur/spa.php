@@ -110,9 +110,16 @@
     return isCurrent() ? html : null;
   }
 
-  /** Fade the navigation overlay using the configured duration and motion preference. */
+  let loaderFade;
+
+  /** Use the CSS curve and hide the loader only after the browser finishes fading it. */
   function hideLoader() {
-    $("#spa-loader").fadeOut($("html").hasClass("no-motion") ? 0 : byCommon.GLOBAL_TRANSITION_DURATION);
+    const loader = $("#spa-loader");
+    const duration = byCommon.GLOBAL_TRANSITION_DURATION;
+    if (!loader.length || !duration || $("html").hasClass("no-motion")) return loader.hide();
+    const easing = loader.css("--transition-timing") || "ease-in-out";
+    loaderFade = loader[0].animate({ opacity: [1, 0] }, { duration, easing });
+    loaderFade.onfinish = () => loader.hide();
   }
 
   /**
@@ -516,7 +523,8 @@
     if (navigationId !== bySPA.NAVIGATION_ID) return $.when(null);
     // Log debug information if in development mode
     if (bySPA.APP_ENV === "DEV") console.log(`loadSPA("${url}", ${parse_json(mode)})`);
-    $("#spa-loader").stop(true, true).show();
+    loaderFade?.cancel();
+    $("#spa-loader").show();
     const routing = routeURL(`${url}`);
     apply_route_metadata();
     if (routing?.metadata && !routing.file) apply_route_metadata(routing.metadata);
