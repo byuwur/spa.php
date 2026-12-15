@@ -1211,13 +1211,27 @@ form .btn:not(.btn-sm, .btn-lg),
   margin: 0 0.5rem !important;
 }
 /* ===== DROPZONE ===== */
+.dropzone {
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+}
 .dropzone .dz-preview {
-  width: 10rem;
-  margin-bottom: 3rem;
+  width: calc(var(--dropzone-preview-size) * var(--ui-scale));
+  max-width: calc(100% - 2rem);
+  min-height: 0;
+  aspect-ratio: 1;
+  margin: 1rem 1rem 3rem;
 }
 .dropzone .dz-preview .dz-image {
-  width: 10rem;
-  height: 10rem;
+  width: 100%;
+  height: 100%;
+}
+.dropzone .dz-preview.dz-image-preview {
+  background: transparent;
+}
+.dropzone .dz-preview.dz-file-preview .dz-image {
+  background: var(--bs-secondary-bg);
 }
 .dropzone .dz-preview .dz-image img {
   width: 100%;
@@ -1226,13 +1240,19 @@ form .btn:not(.btn-sm, .btn-lg),
 }
 .dropzone .dz-preview .dz-details {
   top: 0;
-  height: 10rem;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 0.5rem 0.5rem 2.5rem;
-  background: var(--light-opaque);
+  background: color-mix(in srgb, var(--bs-body-bg) 85%, transparent);
+  color: var(--bs-body-color);
   border-radius: 1.25rem;
+}
+.dropzone .dz-preview .dz-details :is(.dz-size, .dz-filename) span,
+.dropzone .dz-preview .dz-details .dz-filename:hover span {
+  background: transparent;
+  border-color: transparent;
 }
 .dropzone .dz-preview .dz-details .dz-size {
   margin-bottom: 0.25rem;
@@ -1256,7 +1276,7 @@ form .btn:not(.btn-sm, .btn-lg),
 .dropzone .dz-preview .dz-progress,
 .dropzone .dz-preview .dz-success-mark,
 .dropzone .dz-preview .dz-error-mark {
-  border: 0.0625rem solid #0006;
+  border: 0.0625rem solid var(--bs-border-color);
 }
 .dropzone .dz-preview .dz-progress {
   display: none;
@@ -1264,14 +1284,14 @@ form .btn:not(.btn-sm, .btn-lg),
   right: 0.5rem;
   width: auto;
   height: 0.5rem;
-  background: var(--light-color);
+  background: var(--bs-secondary-bg);
   transform: none;
 }
 .dropzone .dz-preview.dz-processing:not(.dz-complete) .dz-progress {
   display: block;
 }
 .dropzone .dz-preview .dz-progress .dz-upload {
-  background: var(--primary-color);
+  background: var(--primary-foreground);
 }
 .dropzone .dz-preview .dz-success-mark,
 .dropzone .dz-preview .dz-error-mark,
@@ -1288,14 +1308,19 @@ form .btn:not(.btn-sm, .btn-lg),
 .dropzone .dz-preview .dz-error-mark {
   left: 0.5rem;
   padding: 0.125rem;
-  background: var(--light-opaque);
   border-radius: 50%;
 }
 .dropzone .dz-preview .dz-success-mark {
-  background: #fff;
+  color: var(--bs-success-text-emphasis);
+  background: var(--bs-success-bg-subtle);
 }
-.dropzone .dz-preview .dz-success-mark svg path {
-  fill: #185;
+.dropzone .dz-preview .dz-error-mark,
+.dropzone .dz-preview .dz-error-message {
+  color: var(--bs-danger-text-emphasis);
+  background: var(--bs-danger-bg-subtle);
+}
+.dropzone .dz-preview :is(.dz-success-mark, .dz-error-mark) svg path {
+  fill: currentColor;
   fill-opacity: 1;
   stroke: none;
 }

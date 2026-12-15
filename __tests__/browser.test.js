@@ -694,6 +694,43 @@ test("UI kit label sizes keep the field gap and update only the labels in the ex
   }
 });
 
+test("unthemed panels use the light palette and respect a dark parent", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <main>
+      <div class="app-content">Panel</div>
+      <div class="accordion"></div>
+      <div class="accordion" style="--primary-color: #06c"></div>
+      <div class="accordion glass-tint-0"></div>
+      <div class="accordion has-overlay">
+        <div class="overlay"></div>
+        <div class="accordion-item"></div>
+      </div>
+      <div class="field-material-glass"><input class="form-control" /></div>
+      <div class="dropzone"></div>
+      <div id="spa-loader"></div>
+    </main>
+  `);
+  await loadCommonStyles(page);
+  const palette = () => page.locator(".app-content, .accordion:not(.has-overlay), .accordion-item, input, .dropzone, #spa-loader").evaluateAll((items) => items.map((el) => getComputedStyle(el).backgroundColor));
+  const initial = await palette();
+  for (const theme of ["light", "dark"]) {
+    await page.locator("main").evaluate((el, value) => {
+      el.dataset.bsTheme = value;
+    }, theme);
+    await waitForTransitions(page);
+    const colors = await palette();
+    const [, accordion, blue, neutral, overlayItem, field] = colors;
+    assert.notEqual(accordion, blue);
+    assert.notEqual(accordion, neutral);
+    assert.equal(accordion, field);
+    assert.equal(overlayItem, field);
+    if (theme === "light") assert.deepEqual(colors, initial);
+    else colors.forEach((color, index) => assert.notEqual(color, initial[index]));
+  }
+});
+
 test("glass utilities use rem radii and scale relative blur presets", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());
