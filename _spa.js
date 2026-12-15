@@ -17,9 +17,9 @@
   // ===== INITIALIZATION =====
   global.bySPA = global.bySPA || {};
   const bySPA = global.bySPA;
-  if (bySPA?.initialized) return;
-  if (typeof jQuery === "undefined" && !global.jQuery) return console.error("Init _spa.js FAILED. No jQuery found.");
+  if (bySPA.initialized) return;
   const $ = global.jQuery;
+  if (typeof $ !== "function") return console.error("Init _spa.js FAILED. No jQuery found.");
 
   // ===== METADATA =====
   bySPA.VERSION = "22"; // 2026-12-12
@@ -58,6 +58,7 @@
    */
   async function setHTML(target, html, navigationId, replaceDocument = false, isCurrent = () => navigationId === bySPA.NAVIGATION_ID) {
     if (!isCurrent()) return null;
+    // Keep scripts inert until their turn. jQuery HTML insertion would execute them immediately.
     let root;
     if (replaceDocument) {
       target.innerHTML = html;
@@ -327,6 +328,12 @@
     bySPA.load(`${bySPA.URL}`, { replace: true, post: bySPA._POST });
   }
 
+  /** Keep relative requests inside the application directory, including nested deployments. */
+  function homeDirectory() {
+    const home = String(bySPA.HOME_PATH || window.location.origin);
+    return home.endsWith("/") ? home : home + "/";
+  }
+
   // ===== PUBLIC API =====
   /**
    * Builds a fragment request URL while preserving query parameters already present in the route URI.
@@ -335,7 +342,8 @@
    * @return {string} Absolute request URL, safe for nested deployments.
    */
   bySPA.buildRequestURL = function (path, get = {}) {
-    const base = `${String(bySPA.HOME_PATH || window.location.origin).replace(/\/$/, "")}/`;
+    const base = homeDirectory();
+    // Strip all leading slashes so a relative route cannot switch hosts or escape the mount.
     const target = new URL(String(path || "/null").replace(/^\/+/, ""), base);
     Object.entries(get).forEach(function ([key, value]) {
       if (value !== undefined && value !== null) target.searchParams.set(key, value);
@@ -364,7 +372,7 @@
     const queryInput = queryIndex < 0 ? "" : uri.slice(queryIndex + 1);
     // Ensure the URI starts with a "/" and doesn't end with one
     let pathUri = pathInput || "/";
-    if (!pathUri.startsWith("/")) pathUri = `/${pathUri.replace(/^\/+/, "")}`;
+    if (!pathUri.startsWith("/")) pathUri = "/" + pathUri;
     while (pathUri.length > 1 && pathUri.endsWith("/")) pathUri = pathUri.substring(0, pathUri.length - 1);
     const query = Object.fromEntries(new URLSearchParams(queryInput));
     const url = `${pathUri}${queryInput ? `?${queryInput}` : ""}`;

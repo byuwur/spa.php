@@ -62,7 +62,7 @@ function is_public_https(): bool
   return public_scheme() === "https";
 }
 
-// Check if we're on localhost for DEVbugging
+// Only loopback hosts may use development mode. Allow a numeric port and both forms of IPv6 loopback.
 $NOTENV_APP_ENV = preg_match("/^(localhost|127\.0\.0\.1|\[::1\]|::1)(:\d+)?$/", $_SERVER["HTTP_HOST"] ?? "") ? "DEV" : "PROD";
 // Initializes the output buffer and sets up paths and environment variables.
 ob_start();
@@ -127,14 +127,15 @@ if (isset($setLocalStorage) && $setLocalStorage) { ?>
      * @returns {void}
      */
     (function(global) {
+      // ===== INITIALIZATION =====
       global.byStorage = global.byStorage || {};
       const byStorage = global.byStorage;
-      if (byStorage?.initialized) return;
+      if (byStorage.initialized) return;
 
       byStorage.memory = Object.create(null);
       // Only failed keys override disk; a successful explicit mutation restores persistent authority.
       const localKeys = new Set();
-      byStorage.base = new URL(<?= json_encode(rtrim($HOME_PATH, "/") . "/", $json_script_flags) ?>, document.baseURI).pathname.replace(/\/$/, "") || "/";
+      byStorage.base = new URL(<?= json_encode(rtrim($HOME_PATH, "/") . "/", $json_script_flags) ?>, document.baseURI).pathname.slice(0, -1) || "/";
       byStorage.prefix = `bySPA:${byStorage.base}:`;
 
       /**

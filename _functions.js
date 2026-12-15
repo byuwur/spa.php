@@ -139,7 +139,9 @@ function std_dir_separator(path) {
  * @return {string} Remaining path, or "." when the result is empty.
  */
 function dirname(path) {
-  return std_dir_separator(path).replace(/\/[^/]*$/, "") || ".";
+  const normalized = std_dir_separator(path);
+  const slash = normalized.lastIndexOf("/");
+  return (slash < 0 ? normalized : normalized.slice(0, slash)) || ".";
 }
 
 /**
@@ -167,7 +169,7 @@ async function compress_url_data(value) {
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
 /**
@@ -400,8 +402,8 @@ function make_http_request(options) {
   if (!$(elementId).length) return console.warn(`Element ID (${elementId}) doesn't exist.`);
   // Prepare URL for callback
   if ($url.includes("?")) console.warn(`URL (${elementId}) shouldn't have GET in itself since they're ignored. Use $_get Object instead.`);
-  const inputUrl = $url.match(/^[^?]+/);
-  const urlGet = `${inputUrl[0]}?${new URLSearchParams($_get).toString()}`;
+  const inputUrl = $url.split("?", 1)[0];
+  const urlGet = `${inputUrl}?${new URLSearchParams($_get).toString()}`;
   // Start request
   const formData = [];
   $_post.forEach((post) => {
@@ -498,8 +500,8 @@ function element_make_http_request(options) {
   const spinner = submitBtn.find(".spinner-border, .spinner-grow");
   // Prepare URL for callback
   if ($url.includes("?")) console.warn(`URL (${elementId}) shouldn't have GET in itself since they're ignored. Use $_get Object instead.`);
-  const inputUrl = $url.match(/^[^?]+/);
-  const urlGet = `${inputUrl[0]}?${new URLSearchParams($_get).toString()}`;
+  const inputUrl = $url.split("?", 1)[0];
+  const urlGet = `${inputUrl}?${new URLSearchParams($_get).toString()}`;
   const events = $trigger
     .trim()
     .split(/\s+/)
