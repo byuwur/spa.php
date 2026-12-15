@@ -982,6 +982,47 @@ test("selected text contrasts with the current primary color", async (t) => {
   ]);
 });
 
+test("buttons wrap long labels and keep their icons aligned with the text", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div style="width: 10rem">
+      <a href="#docs" class="btn btn-secondary d-flex">
+        <span class="fas fa-download" style="width: 1rem">↓</span>
+        Ver nuestra documentación
+      </a>
+      <button class="btn btn-primary w-100">UnaPalabraMuyLargaSinEspacios</button>
+      <a href="#home">Home page</a>
+      <button class="btn btn-outline-primary text-nowrap">
+        <i class="text-danger">+</i>
+        Stay together
+      </button>
+    </div>
+  `);
+  await loadCommonStyles(page);
+  for (const control of await page.locator(".btn:not(.text-nowrap)").all()) {
+    const [fits, height, line] = await control.evaluate((el) => [el.scrollWidth <= el.clientWidth, el.clientHeight, parseFloat(getComputedStyle(el).lineHeight)]);
+    assert.ok(fits && height >= 2 * line);
+    assert.equal(line, 20);
+  }
+  const link = page.locator("a.btn");
+  await link.hover();
+  const [width, icon, text] = await link.evaluate(async (el) => {
+    await new Promise(requestAnimationFrame);
+    return [el.firstElementChild.offsetWidth, getComputedStyle(el.firstElementChild).color, getComputedStyle(el).color];
+  });
+  assert.equal(width, 16);
+  assert.equal(icon, text);
+  const outline = page.locator(".btn-outline-primary");
+  const matches = () => outline.evaluate((el) => getComputedStyle(el.firstElementChild).color === getComputedStyle(el).color);
+  assert.ok(await matches());
+  await outline.hover();
+  await waitForTransitions(page);
+  assert.ok(await matches());
+  const singleLine = page.locator("a:not(.btn), .text-nowrap");
+  assert.deepEqual(await singleLine.evaluateAll((items) => items.map((item) => getComputedStyle(item).whiteSpace)), ["nowrap", "nowrap"]);
+});
+
 test("solid backgrounds follow the palette and respect explicit text colors", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
@@ -1008,11 +1049,11 @@ test("solid backgrounds follow the palette and respect explicit text colors", as
       return [...document.querySelectorAll(".bg-primary > *, button")].map((item) => getComputedStyle(item).color);
     });
   });
-  const white = "rgb(255, 255, 255)";
-  const black = "rgb(0, 0, 0)";
-  const override = "rgb(238, 238, 238)";
-  assert.deepEqual(colors[0], [white, white, white, override, white, white]);
-  assert.deepEqual(colors[1], [black, black, black, override, black, black]);
+  const WHITE = "rgb(255, 255, 255)";
+  const BLACK = "rgb(0, 0, 0)";
+  const OVERRIDE = "rgb(238, 238, 238)";
+  assert.deepEqual(colors[0], [WHITE, WHITE, WHITE, OVERRIDE, WHITE, WHITE]);
+  assert.deepEqual(colors[1], [BLACK, BLACK, BLACK, OVERRIDE, BLACK, BLACK]);
 });
 
 test("standalone accessibility preserves the open toolbar across languages and corners", async (t) => {

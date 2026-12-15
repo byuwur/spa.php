@@ -283,11 +283,25 @@ i.select-icon {
 a {
   color: var(--bs-link-color);
   text-decoration: none !important;
-  white-space: nowrap !important;
+  white-space: nowrap;
+}
+a.active[aria-current="location"]:not(.bywr-sidebar-option, .btn, .dropdown-item, .text-decoration-none) {
+  text-underline-offset: 0.25em;
+  text-decoration: underline 0.125em !important;
 }
 a:hover:not(.text-decoration-none),
 .link {
   text-decoration: underline !important;
+}
+a:is(.btn:not(.btn-link), .dropdown-item, .page-link, .list-group-item-action):hover,
+a:is(.bywr-sidebar-option, .bywr-sidebar-toggle, .a-lang, .swiper-button-next, .swiper-button-prev):hover,
+.bg-links a:hover,
+#bywr-accessibility a:hover {
+  box-shadow: none !important;
+  &,
+  & * {
+    text-shadow: none !important;
+  }
 }
 /* Match Bootstrap and Shards hover specificity without changing the link's shade. */
 a.text-success:any-link,
@@ -750,8 +764,24 @@ a.text-secondary:any-link,
 }
 /* ===== BUTTONS ===== */
 .btn {
-  padding: 0.25rem 0.5rem;
-  white-space: nowrap !important;
+  --button-factor: calc(var(--ui-scale) * var(--button-scale));
+  --bs-btn-line-height: var(--button-line-height);
+  --bs-btn-padding-x: calc(var(--button-padding-x) * var(--button-factor));
+  --bs-btn-padding-y: calc(var(--button-padding-y) * var(--button-factor));
+  font-size: calc(var(--bs-btn-font-size, 1rem) * var(--button-factor));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.btn > :is(i, svg, [class*="fa-"]) {
+  flex-shrink: 0;
+  color: inherit !important;
+}
+/* Keep Bootstrap's semantic fills and give hover and keyboard focus a distinct tint. */
+.btn:is(.btn-success, .btn-danger, .btn-warning, .btn-info) {
+  --bs-btn-border-color: color-mix(in srgb, var(--bs-btn-bg) 60%, var(--bs-emphasis-color));
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--bs-btn-bg) 15%, var(--bs-body-bg));
+  --bs-btn-hover-color: color-mix(in srgb, var(--bs-btn-bg) 35%, var(--bs-emphasis-color));
 }
 .btn.btn-primary,
 .btn.btn-secondary:hover {
