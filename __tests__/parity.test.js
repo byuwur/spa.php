@@ -1,6 +1,6 @@
 /*
  * File: __tests__/parity.test.js
- * Desc: Checks shared behavior across the SPA implementations for spa.php.
+ * Desc: Checks shared sources and behavior across both SPA implementations.
  * Deps: node:test, node:assert/strict, node:vm, node:fs, node:path, node:zlib, ./parity-source.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
  */
@@ -31,10 +31,81 @@ function loadHelpers(overrides = {}) {
 }
 
 // ===== PARITY TESTS =====
+// Compare unpublished edits only when a second working tree is supplied.
+if (process.env.SPA_COMPARE_TREE) {
+  test("shared sources and parity checks match the companion working tree", () => {
+    const root = path.join(__dirname, "..");
+    const sibling = path.resolve(process.env.SPA_COMPARE_TREE);
+    assert.notEqual(fs.realpathSync(root), fs.realpathSync(sibling), "Choose the other SPA checkout");
+    const FILES = [
+      "_load.js",
+      "_functions.js",
+      "_transitions.css",
+      "_transitions.js",
+      "_fonts.css",
+      "_fonts.js",
+      "_accessibility.css",
+      "_accessibility.js",
+      "_sidebar.css",
+      "_sidebar.js",
+      "_privacy.css",
+      "_privacy.js",
+      "_common.css",
+      "_common.js",
+      "__tests__/parity-source.js",
+      "__tests__/parity.test.js",
+      "__tests__/SPA_PARITY.md"
+    ];
+    // Git can check out the same text with different line endings.
+    const read = (tree, file) => fs.readFileSync(path.join(tree, file), "utf8").replaceAll("\r\n", "\n");
+    const differences = FILES.filter((file) => read(root, file) !== read(sibling, file));
+    assert.deepEqual(differences, [], "Shared files differ");
+  });
+}
+
+test("standalone browser helpers load in isolation without jQuery or a SPA", () => {
+  for (const [file, api, method] of [
+    ["_load", "byLoad"],
+    ["_transitions", "byTransition", "watch"],
+    ["_fonts", "byFont", "ready"],
+    ["_accessibility", "byAccessibility", "init"],
+    ["_privacy", "byPrivacy", "init"]
+  ]) {
+    const host = { document: { readyState: "complete" }, location: { hash: "" } };
+    host.window = host;
+    const script = fs.readFileSync(path.join(__dirname, "..", file + ".js"), "utf8");
+    vm.runInNewContext(script, host);
+    const original = host[api];
+    assert.equal(original.initialized, true, file);
+    const entry = method ? original[method] : original;
+    assert.equal(typeof entry, "function", file);
+    if (api === "byTransition") assert.equal(typeof original, "function");
+    vm.runInNewContext(script, host);
+    assert.equal(host[api], original, file);
+    if (method) assert.equal(host[api][method], entry, file);
+  }
+});
+
+test("callable modules replace uninitialized functions before installing their state", () => {
+  for (const [file, api] of [
+    ["_load.js", "byLoad"],
+    ["_transitions.js", "byTransition"]
+  ]) {
+    const previous = () => {};
+    const window = { [api]: previous };
+    const script = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    vm.runInNewContext(script, { window, document: { readyState: "complete" } });
+    assert.notEqual(window[api], previous);
+    assert.equal(typeof window[api], "function");
+    assert.equal(window[api].initialized, true);
+    assert.equal(previous.initialized, undefined);
+  }
+});
+
 test("standalone helpers preserve existing public globals", () => {
   const context = {};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "_functions.js"), "utf8"), context);
-  const entries = [
+  const ENTRIES = [
     "apply_route_metadata",
     "check_json",
     "parse_json",
@@ -59,8 +130,8 @@ test("standalone helpers preserve existing public globals", () => {
     "element_make_http_request",
     "init_websocket"
   ];
-  assert.deepEqual(Object.keys(context).sort(), entries.sort());
-  for (const name of entries) assert.equal(typeof context[name], "function", name);
+  assert.deepEqual(Object.keys(context).sort(), ENTRIES.sort());
+  for (const name of ENTRIES) assert.equal(typeof context[name], "function", name);
   assert.equal(context.parse_json('{"ok":true}').ok, true);
 });
 
@@ -188,6 +259,7 @@ test("local URL helpers reject unavailable native APIs without changing formats"
   await assert.rejects(decompress_url_data(token), { name: "TypeError" });
 });
 
+/** Exercise query parsing in the actual helper, including literal and encoded question marks. */
 function queryContract(code) {
   for (const [search, hash, expected] of [
     ["", "#/known?q=a?b", "a?b"],
@@ -205,11 +277,11 @@ function queryContract(code) {
   }
 }
 
-test("intentional helper mirror satisfies the query vectors", () => {
+test("shared helper satisfies the query contract at the selected revision", () => {
   queryContract(source("_functions.js"));
 });
 
-test("mirror vector rejects a deliberately mismatched helper", () => {
+test("query checks reject a helper that truncates the fragment query", () => {
   const original = source("_functions.js");
   const truncated = original.replace('hash.slice(hash.indexOf("?") + 1)', 'hash.split("?")[1]');
   assert.notEqual(truncated, original, "negative control must alter the actual helper");
