@@ -288,6 +288,129 @@ function destroy_modal_front($modalId, $delay = true) {
   );
 }
 
+// Shared dialogs and request messages work even when the application omits _common.js.
+show_modal_front.locales = {
+  en: {
+    info: "Information",
+    message: "Message",
+    cancel: "Cancel",
+    ok: "OK",
+    error: "Error",
+    retry: "Something went wrong. Please try again.",
+    connecting: "Connecting…",
+    connected: "Connected.",
+    closed: "Connection closed.",
+    maxRetries: "Retry limit reached",
+    failed: "Connection failed.",
+    empty: "[no data]"
+  },
+  es: {
+    info: "Información",
+    message: "Mensaje",
+    cancel: "Cancelar",
+    ok: "Aceptar",
+    error: "Error",
+    retry: "Ocurrió un error. Inténtalo de nuevo.",
+    connecting: "Conectando…",
+    connected: "Conexión establecida.",
+    closed: "Conexión cerrada.",
+    maxRetries: "Límite de reintentos alcanzado",
+    failed: "Error de conexión.",
+    empty: "[sin datos]"
+  },
+  pt: {
+    info: "Informações",
+    message: "Mensagem",
+    cancel: "Cancelar",
+    ok: "OK",
+    error: "Erro",
+    retry: "Ocorreu um erro. Tente novamente.",
+    connecting: "Conectando…",
+    connected: "Conexão estabelecida.",
+    closed: "Conexão encerrada.",
+    maxRetries: "Limite de tentativas atingido",
+    failed: "Falha na conexão.",
+    empty: "[sem dados]"
+  },
+  fr: {
+    info: "Information",
+    message: "Message",
+    cancel: "Annuler",
+    ok: "OK",
+    error: "Erreur",
+    retry: "Une erreur est survenue. Veuillez réessayer.",
+    connecting: "Connexion…",
+    connected: "Connexion établie.",
+    closed: "Connexion fermée.",
+    maxRetries: "Nombre maximal de tentatives atteint",
+    failed: "Échec de la connexion.",
+    empty: "[aucune donnée]"
+  },
+  de: {
+    info: "Information",
+    message: "Nachricht",
+    cancel: "Abbrechen",
+    ok: "OK",
+    error: "Fehler",
+    retry: "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+    connecting: "Verbindung wird hergestellt…",
+    connected: "Verbunden.",
+    closed: "Verbindung geschlossen.",
+    maxRetries: "Maximale Anzahl an Versuchen erreicht",
+    failed: "Verbindung fehlgeschlagen.",
+    empty: "[keine Daten]"
+  },
+  it: {
+    info: "Informazioni",
+    message: "Messaggio",
+    cancel: "Annulla",
+    ok: "OK",
+    error: "Errore",
+    retry: "Si è verificato un errore. Riprova.",
+    connecting: "Connessione in corso…",
+    connected: "Connessione stabilita.",
+    closed: "Connessione chiusa.",
+    maxRetries: "Numero massimo di tentativi raggiunto",
+    failed: "Connessione non riuscita.",
+    empty: "[nessun dato]"
+  },
+  ja: {
+    info: "お知らせ",
+    message: "メッセージ",
+    cancel: "キャンセル",
+    ok: "確認",
+    error: "エラー",
+    retry: "エラーが発生しました。もう一度お試しください。",
+    connecting: "接続中…",
+    connected: "接続しました。",
+    closed: "接続を閉じました。",
+    maxRetries: "再試行回数の上限に達しました",
+    failed: "接続に失敗しました。",
+    empty: "[データなし]"
+  },
+  zh: {
+    info: "提示",
+    message: "消息",
+    cancel: "取消",
+    ok: "确定",
+    error: "错误",
+    retry: "发生错误，请重试。",
+    connecting: "正在连接…",
+    connected: "已连接。",
+    closed: "连接已关闭。",
+    maxRetries: "已达到重试次数上限",
+    failed: "连接失败。",
+    empty: "[无数据]"
+  }
+};
+
+show_modal_front.labels = function () {
+  const lang = globalThis.document?.documentElement?.lang || globalThis.navigator?.language || "en";
+  const code = lang.trim().toLowerCase().replace("_", "-").split("-")[0];
+  const locales = show_modal_front.locales;
+  return Object.hasOwn(locales, code) ? locales[code] : locales.en;
+};
+
 /**
  * Displays a Bootstrap modal with a customizable message and actions.
  * @param {string} $modalId The ID of the modal element
@@ -298,19 +421,22 @@ function destroy_modal_front($modalId, $delay = true) {
  * @param {string} $redirect The URL to redirect to when "OK" is clicked.
  * @returns {void}
  */
-function show_modal_front($modalId, $state = "success", $title = "INFO.", $message = "Message.", $hideCancelBtn = false, $redirect = `javascript:destroy_modal_front('${$modalId}');`) {
-  // If already exist, destroy it with no delay
+function show_modal_front($modalId, $state = "success", $title, $message, $hideCancelBtn = false, $redirect = `javascript:destroy_modal_front('${$modalId}');`) {
+  const words = show_modal_front.labels();
+  $title ??= escape_html(words.info);
+  $message ??= escape_html(words.message);
+  // Replace any existing modal immediately.
   if ($(`#${$modalId}`).length) destroy_modal_front($modalId, false);
   // HTML structure for the modal
   const modal_front = /* HTML */ `
-    <div id="${$modalId}" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel">
+    <div id="${$modalId}" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="${$modalId}_title">
       <div id="${$modalId}_container" class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
           <div id="${$modalId}_title" class="modal-header m-0 fs-5 alert alert-${$state}">${$title}</div>
           <div id="${$modalId}_body" class="modal-body text-dark">${$message}</div>
           <div class="modal-footer">
-            <a id="${$modalId}_back" class="btn btn-dark" href="javascript:destroy_modal_front('${$modalId}');" onclick="javascript:destroy_modal_front('${$modalId}');">CANCEL</a>
-            <a id="${$modalId}_ok" class="btn btn-success" href="${$redirect}">OK</a>
+            <a id="${$modalId}_back" class="btn btn-dark" href="javascript:destroy_modal_front('${$modalId}');" onclick="javascript:destroy_modal_front('${$modalId}');">${escape_html(words.cancel)}</a>
+            <a id="${$modalId}_ok" class="btn btn-success" href="${$redirect}">${escape_html(words.ok)}</a>
           </div>
         </div>
       </div>
@@ -320,11 +446,16 @@ function show_modal_front($modalId, $state = "success", $title = "INFO.", $messa
   $("body").append(modal_front);
   $hideCancelBtn ? $(`#${$modalId}_back`).addClass("d-none") : $(`#${$modalId}_back`).removeClass("d-none");
   // Center if window size merits and show
-  window.innerWidth < 992 ? $(`#${$modalId}_container`).addClass("modal-dialog-centered") : $(`#${$modalId}_container`).removeClass("modal-dialog-centered");
+  $(`#${$modalId}_container`).toggleClass("modal-dialog-centered", window.matchMedia("(width < 62rem)").matches);
   $(`#${$modalId}`).modal("show");
 }
 
 // ===== REQUESTS =====
+/** Keep response details as text when a request fails. */
+show_modal_front.error = function (detail) {
+  const words = show_modal_front.labels();
+  return show_modal_front("modal_front", "danger", escape_html(words.error), `${escape_html(words.retry)}<br /><code>(${escape_html(detail)})</code>`, true);
+};
 
 /**
  * Returns the CSRF token provided by the consuming application.
@@ -427,38 +558,12 @@ function make_http_request(options) {
   })
     .then(function (response) {
       if (appIsDEV) console.log(`Response (${elementId}):`, response);
-      if (loudFail && ![200, 201, 202].includes(response?.status))
-        return show_modal_front(
-          "modal_front",
-          "danger",
-          "ERROR",
-          /* HTML */ `
-            Ocurrió un error.
-            <br />
-            Disculpe las molestias, intente nuevamente.
-            <br />
-            <code>(${escape_html(response?.message)})</code>
-          `,
-          true
-        );
+      if (loudFail && ![200, 201, 202].includes(response?.status)) return show_modal_front.error(response?.message);
       return response?.data ?? response;
     })
     .catch(function (xhr, status, error) {
       console.error(`Error (${elementId}): ${xhr?.status} ${status} ${error} "${xhr?.responseJSON?.message ?? xhr?.responseText}"`, appIsDEV ? xhr : "");
-      if (loudFail)
-        show_modal_front(
-          "modal_front",
-          "danger",
-          "ERROR",
-          /* HTML */ `
-            Ocurrió un error.
-            <br />
-            Disculpe las molestias, intente nuevamente.
-            <br />
-            <code>(${escape_html(xhr?.responseJSON?.message ?? xhr?.responseText)})</code>
-          `,
-          true
-        );
+      if (loudFail) show_modal_front.error(xhr?.responseJSON?.message ?? xhr?.responseText);
       return null;
     });
 }
@@ -534,39 +639,13 @@ function element_make_http_request(options) {
       })
         .then(function (response) {
           if (appIsDEV) console.log(`Response (${elementId}):`, response);
-          if (loudFail && ![200, 201, 202].includes(response?.status))
-            return show_modal_front(
-              "modal_front",
-              "danger",
-              "ERROR",
-              /* HTML */ `
-                Ocurrió un error.
-                <br />
-                Disculpe las molestias, intente nuevamente.
-                <br />
-                <code>(${escape_html(response?.message)})</code>
-              `,
-              true
-            );
+          if (loudFail && ![200, 201, 202].includes(response?.status)) return show_modal_front.error(response?.message);
           doneFn(response?.data ?? response);
           return response?.data ?? response;
         })
         .catch(function (xhr, status, error) {
           console.error(`Error (${elementId}): ${xhr?.status} ${status} ${error} "${xhr?.responseJSON?.message ?? xhr?.responseText}"`, appIsDEV ? xhr : "");
-          if (loudFail)
-            show_modal_front(
-              "modal_front",
-              "danger",
-              "ERROR",
-              /* HTML */ `
-                Ocurrió un error.
-                <br />
-                Disculpe las molestias, intente nuevamente.
-                <br />
-                <code>(${escape_html(xhr?.responseJSON?.message ?? xhr?.responseText)})</code>
-              `,
-              true
-            );
+          if (loudFail) show_modal_front.error(xhr?.responseJSON?.message ?? xhr?.responseText);
           failFn();
           return null;
         })
@@ -638,30 +717,30 @@ function init_websocket(options) {
     if (ws && [WebSocket.CONNECTING, WebSocket.OPEN].includes(ws.readyState)) return;
     console.log(`ws${appIsDEV ? `: ${ws_path}` : `.`}`);
     ws = new WebSocket(ws_path);
-    logToEl(`ws`, `Connecting...`);
+    logToEl(`ws`, show_modal_front.labels().connecting);
 
     ws.onopen = (e) => {
       if (appIsDEV) console.log("ws.onopen:", e);
       retries = 0;
-      logToEl(`ws.onopen`, `Connection established.`);
+      logToEl(`ws.onopen`, show_modal_front.labels().connected);
       onOpen(e);
     };
     ws.onclose = (e) => {
       if (appIsDEV) console.log("ws.onclose:", e);
-      logToEl(`ws.onclose`, `Connection closed. (${e.code})`);
+      logToEl(`ws.onclose`, `${show_modal_front.labels().closed} (${e.code})`);
       onClose(e);
       if (!closedManually && retries < maxRetries) retry();
-      else logToEl(`ws.retry`, `Max retries reached (${maxRetries})`);
+      else logToEl(`ws.retry`, `${show_modal_front.labels().maxRetries} (${maxRetries})`);
     };
     ws.onerror = (e) => {
       if (appIsDEV) console.log("ws.onerror:", e);
-      logToEl(`ws.onerror`, `Connection failed.`);
+      logToEl(`ws.onerror`, show_modal_front.labels().failed);
       onError(e);
       ws.close();
     };
     ws.onmessage = (e) => {
       if (appIsDEV) console.log("ws.onmessage:", e);
-      logToEl(`ws.onmessage`, e.data || `[no data]`);
+      logToEl(`ws.onmessage`, e.data || show_modal_front.labels().empty);
       onMessage(e);
     };
   }

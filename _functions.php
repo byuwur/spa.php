@@ -1268,9 +1268,7 @@ function show_modal_back($state = "success", $title = "INFO.", $message = "Messa
     }
     $(() => {
       $("#modal_back_back").toggleClass("d-none", <?= js_encode((bool) $hideCancelBtn) ?>);
-      window.innerWidth < 992 ?
-        $("#modal_back_container").addClass("modal-dialog-centered") :
-        $("#modal_back_container").removeClass("modal-dialog-centered");
+      $("#modal_back_container").toggleClass("modal-dialog-centered", window.matchMedia("(width < 62rem)").matches);
       $("#modal_back").modal("show");
     });
   </script>
