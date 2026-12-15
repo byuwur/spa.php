@@ -982,6 +982,46 @@ test("selected text contrasts with the current primary color", async (t) => {
   ]);
 });
 
+test("navbar dropdown fades in and stays in place when pinned", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav class="navbar navbar-expand-lg">
+      <div class="navbar-nav">
+        <div class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Log in</button>
+          <div class="dropdown-menu"><a class="dropdown-item" href="#demo">School</a></div>
+        </div>
+      </div>
+    </nav>
+  `);
+  await loadCommonStyles(page);
+  for (const file of ["popper", "bootstrap"]) await page.addScriptTag({ path: path.join(__dirname, "../js", file + ".min.js") });
+  const toggle = page.locator("button");
+  const menu = page.locator(".dropdown-menu");
+  await menu.evaluate((el) => {
+    el.addEventListener("transitionrun", (event) => {
+      if (event.target === el && event.propertyName === "opacity") el.dataset.fade = "yes";
+    });
+  });
+  await toggle.hover();
+  await waitForTransitions(page);
+  const preview = await menu.boundingBox();
+  assert.ok(preview);
+  assert.equal(await menu.getAttribute("data-fade"), "yes");
+  await toggle.click();
+  await page.mouse.move(500, 400);
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(await menu.boundingBox(), preview);
+  await toggle.press("Escape");
+  await waitForTransitions(page);
+  assert.equal(await menu.isVisible(), false);
+  await page.evaluate(() => document.documentElement.classList.add("no-motion"));
+  await toggle.press("Enter");
+  assert.deepEqual(await menu.boundingBox(), preview);
+  assert.equal(await menu.evaluate((el) => el.getAnimations().length), 0);
+});
+
 test("buttons wrap long labels and keep their icons aligned with the text", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());

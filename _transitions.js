@@ -9,7 +9,7 @@
 /**
  * @typedef {Object} ByTransitionOptions
  * @property {number} [duration] Non-negative milliseconds; otherwise read --transition-duration on each target.
- * @property {string} [easing="ease"] CSS transition timing function accepted by CSS.supports().
+ * @property {string} [easing] CSS easing function. Defaults to --transition-timing.
  * @property {boolean} [children=false] Animate direct children too; watchers also observe descendant content changes.
  * @property {string} [exclude] CSS selector excluding matching elements and their descendants from effects.
  */
@@ -26,8 +26,13 @@
  * @returns {void}
  */
 (function (global) {
-  if (typeof global.byTransition === "function") return;
+  // ===== INITIALIZATION =====
+  // Only a previously installed function owns the state used by this API.
+  global.byTransition = global.byTransition?.initialized ? global.byTransition : transition;
+  const byTransition = global.byTransition;
+  if (byTransition.initialized) return;
 
+  // ===== STATE =====
   // Cancel the previous animation before starting another on the same element.
   const active = new WeakMap();
   // Keep the normal height separate from the animated height.
@@ -61,13 +66,13 @@
   }
 
   /**
-   * Read the element's computed CSS height.
+   * Convert the measured height to the current root font size for the animation.
    * @private
    * @param {Element} element HTML Element to measure.
-   * @returns {number} Height in pixels, or 0 when the value is not numeric.
+   * @returns {number} Height in rem, or 0 when the value is not numeric.
    */
   function height(element) {
-    return Number.parseFloat(getComputedStyle(element).height) || 0;
+    return Number.parseFloat(getComputedStyle(element).height) / Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 0;
   }
 
   // ===== MOTION SETTINGS =====
@@ -82,9 +87,10 @@
    * @throws {DOMException} The exclusion selector is invalid CSS.
    */
   function settings(element, options) {
-    const value = getComputedStyle(element).getPropertyValue("--transition-duration").trim() || "0.3s";
+    const style = getComputedStyle(element);
+    const value = style.getPropertyValue("--transition-duration").trim() || "0.3s";
     const duration = options.duration ?? Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
-    const easing = options.easing ?? "ease";
+    const easing = options.easing ?? (style.getPropertyValue("--transition-timing").trim() || "ease");
     if (options.children !== undefined && typeof options.children !== "boolean") throw new TypeError("Transition children must be a boolean.");
     if (options.exclude !== undefined && typeof options.exclude !== "string") throw new TypeError("Transition exclude must be a CSS selector.");
     if (options.exclude) element.matches(options.exclude);
@@ -98,7 +104,7 @@
    * Animate a container and optionally its direct children.
    * @private
    * @param {Element} element Updated HTML container.
-   * @param {number} previousHeight Previous height in pixels.
+   * @param {number} previousHeight Previous height in rem.
    * @param {ByTransitionOptions} options Transition options.
    * @returns {Animation[]} Started animations. Hidden, excluded, and disabled targets are skipped.
    */
@@ -127,7 +133,7 @@
    * Replace any running animation, starting from the current height and opacity.
    * @private
    * @param {Element} element HTML element to animate.
-   * @param {number} previousHeight Height before the update, in pixels.
+   * @param {number} previousHeight Height before the update, in rem.
    * @param {ByTransitionOptions} options Transition options.
    * @returns {Animation|null} Animation, or null when the element cannot be animated.
    */
@@ -147,8 +153,8 @@
     // Set overflow in the keyframes so finishing or cancelling restores the original styles.
     const animation = element.animate(
       [
-        { height: `${startHeight}px`, opacity: startOpacity, overflow: "hidden" },
-        { height: `${endHeight}px`, opacity: endOpacity, overflow: "hidden" }
+        { height: `${startHeight}rem`, opacity: startOpacity, overflow: "hidden" },
+        { height: `${endHeight}rem`, opacity: endOpacity, overflow: "hidden" }
       ],
       { duration, easing }
     );
@@ -172,7 +178,7 @@
     return animation;
   }
 
-  // ===== TRANSITION API =====
+  // ===== PUBLIC API =====
   /**
    * Run a synchronous update once per matched container, then ease its height and opacity.
    * Updates still run with motion disabled or excluded. This helper neither clones nodes nor awaits promises.
@@ -184,8 +190,9 @@
    * @throws {TypeError} The target, callback, or supported options are invalid.
    * @throws {RangeError} The effective duration is invalid.
    * @throws {DOMException} A target or exclusion selector is invalid CSS.
+   * @example byTransition("#status", (box) => { box.textContent = "Ready"; }, { duration: 300 });
    */
-  function byTransition(target, update, options = {}) {
+  function transition(target, update, options = {}) {
     if (typeof update !== "function") throw new TypeError("byTransition expects a synchronous update callback.");
     const targets = elements(target);
     for (const element of targets) settings(element, options);
@@ -205,6 +212,7 @@
     return animations;
   }
 
+  // ===== WATCHERS =====
   /**
    * Watch content changes in a fixed set of containers and coalesce each batch into one effect per container.
    * With children:false, observe the container's own child-list changes; children:true also observes its subtree.
@@ -217,6 +225,9 @@
    * @throws {TypeError} The target or supported options are invalid.
    * @throws {RangeError} The effective duration is invalid.
    * @throws {DOMException} A target or exclusion selector is invalid CSS.
+   * @example
+   * const watcher = byTransition.watch("#results", { children: true });
+   * watcher.disconnect(); // Before replacing the container.
    */
   byTransition.watch = function (target, options = {}) {
     const targets = elements(target).filter((element) => !excluded(element, options));
@@ -303,5 +314,6 @@
     };
   };
 
-  global.byTransition = byTransition;
+  // ===== EXPORT =====
+  byTransition.initialized = true;
 })(typeof window !== "undefined" ? window : this);

@@ -267,21 +267,26 @@ Choose **Accept** or **Reject**, then reopen **Privacy settings** to see the sav
 
 ### Page transitions
 
-`_common.css` imports the font and transition stylesheets. Override `--transition-duration` (default 0.3s) or use `no-motion`. [\_transitions.js](_transitions.js) supplies `byTransition(target, update, options)` and `byTransition.watch(target, options)`. Updates run once per matched container even with motion disabled. `children` includes direct children and observes descendants; `exclude` omits matching subtrees. Disconnect watchers before replacing their container.
-
-```js
-byTransition(
-  "#results",
-  (element) => {
-    element.replaceChildren(...results);
-  },
-  { duration: 200, children: false }
-);
-
-const watcher = byTransition.watch("#notifications", { children: true, exclude: ".preview" });
-// Existing code can now update the container normally.
-watcher.disconnect(); // Before removing or replacing the watched container.
+```html
+<button type="button" id="add-result">Add result</button>
+<ol id="results"></ol>
+<script src="./spa.php/_transitions.js"></script>
+<script>
+  document.querySelector("#add-result").addEventListener("click", () => {
+    byTransition("#results", (list) => {
+      const item = document.createElement("li");
+      item.textContent = "New result";
+      list.append(item);
+    });
+  });
+</script>
 ```
+
+Each click adds one item and animates the list's height and opacity. Fetch data **before** calling `byTransition(target, update, options)`. It runs `update` synchronously once per matching element, even with motion disabled or the Web Animations API unavailable. It returns the animations started immediately.
+
+- Pass an element or selector. Set `duration` in milliseconds and `easing` to a CSS timing function. By default the helper reads `--transition-duration` and `--transition-timing` on the target, falling back to `0.3s` and `ease`.
+- If another script owns the update, use `const watcher = byTransition.watch("#results", { children: true, exclude: ".preview" })`. The watcher batches changes to the current matches. `children: true` observes descendants and animates direct children. `exclude` skips matching subtrees. Call `watcher.disconnect()` before discarding or rewatching a container.
+- Add [`_transitions.css`](_transitions.css) for the shared curve and page-wide `*` rule. Checks, radios and switches use half the duration. Put `no-motion` on `<html>` to turn motion off. With shared UI, `byCommon.GLOBAL_TRANSITION_DURATION` sets loader fades and section scrolling in milliseconds (default `300`).
 
 ### Optional Google Fonts
 

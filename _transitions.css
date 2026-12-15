@@ -10,7 +10,7 @@
   --transition-effects: opacity, transform, background, border-width, border-radius, outline-color, outline-offset, box-shadow, filter;
   --transition-properties: var(--transition-effects), color, border-color;
   --transition-duration: 0.3s;
-  --transition-timing: ease;
+  --transition-timing: cubic-bezier(0.85, 0, 0.15, 1);
 }
 
 :root.no-motion {
@@ -19,7 +19,6 @@
 
 * {
   min-width: 0;
-  scrollbar-color: #111 #fff;
   transition-property: var(--transition-properties) !important;
   transition-duration: var(--transition-duration) !important;
   transition-timing-function: var(--transition-timing) !important;
@@ -38,27 +37,47 @@
 .app-container {
   transition-property: var(--transition-properties), padding !important;
 }
-.collapsing {
-  transition-property: width, height !important;
-}
 
 /* Switch the shared palette halfway through the background fade. */
 [data-bs-theme] {
   --transition-properties: var(--transition-effects);
-  --transition-timing: ease, ease, linear;
-  transition-property: background-color, color, --bs-body-color, --bs-secondary-color, --bs-border-color, --primary-foreground, opacity, transform, padding !important;
-  transition-timing-function: linear, steps(2, jump-none), linear, linear, linear, linear, ease, ease, ease !important;
-  transition-delay: 0s !important;
+  transition-property: background-color, --bs-body-color, --bs-body-color-rgb, --bs-secondary-color, --bs-border-color, --primary-foreground, opacity, transform, padding !important;
   transition-behavior: allow-discrete !important;
 }
 .btn,
-:is(.field-material, [data-field="material"]) > .form-label {
+:is(.field-material, [data-field="material"], .field-material-glass, [data-field="material-glass"]) > .form-label {
   transition-property: var(--transition-properties), color !important;
+}
+/* Inherit the animated button color without starting a second transition. */
+.btn > * {
+  --transition-properties: var(--transition-effects);
 }
 .form-control,
 .form-select,
 .form-check-input {
   transition-property: var(--transition-properties), border-color !important;
+}
+
+/* Short feedback for checks, radios and switches, using the same easing as their borders. */
+.form-check-input {
+  transition-duration: calc(var(--transition-duration) * 0.5) !important;
+}
+
+/* Fade the menu without animating Popper positioning. */
+.dropdown-menu {
+  transition-property: opacity, display !important;
+  @starting-style {
+    opacity: 0 !important;
+  }
+}
+.navbar .dropdown-menu {
+  transition-behavior: allow-discrete;
+}
+.collapsing {
+  transition-property: height !important;
+}
+.collapsing.collapse-horizontal {
+  transition-property: width !important;
 }
 
 /* ===== REDUCED MOTION ===== */
@@ -67,8 +86,13 @@
 }
 
 /* ===== COMPONENT TRANSITIONS ===== */
-/* jQuery drives the loader opacity on each animation frame. */
+/* The navigation fade uses the Web Animations API and the shared easing. */
 #spa-loader {
+  transition: none !important;
+}
+
+/* Closed examples should not replay a theme change when opened. */
+details:not([open]) > :not(summary) {
   transition: none !important;
 }
 

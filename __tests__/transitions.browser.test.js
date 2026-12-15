@@ -122,6 +122,7 @@ test("explicit content changes preserve nodes, use host timing, and restore over
   const page = await pageFor(t);
   const result = await page.evaluate(async () => {
     document.documentElement.style.setProperty("--transition-duration", "80ms");
+    document.documentElement.style.setProperty("--transition-timing", "ease-in-out");
     const button = document.getElementById("keep");
     button.addEventListener("click", () => {
       window.clicks = (window.clicks || 0) + 1;
@@ -147,7 +148,7 @@ test("explicit content changes preserve nodes, use host timing, and restore over
   assert.deepEqual(result, {
     count: 1,
     duration: 80,
-    easing: "ease",
+    easing: "ease-in-out",
     clipped: true,
     grows: true,
     sameNode: true,
