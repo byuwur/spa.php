@@ -1380,32 +1380,58 @@ form .btn:not(.btn-sm, .btn-lg),
   margin-top: 0.5rem;
 }
 /* ===== NAVBAR ===== */
+.navbar-nav > .nav-item,
+.navbar-nav .nav-link,
+.dropdown-menu {
+  --menu-factor: calc(var(--ui-scale) * var(--menu-scale));
+  --menu-unit: calc(1rem * var(--menu-factor));
+}
+/* Keep the hover preview on the same edge Bootstrap uses when pinned. */
+.navbar .dropdown-menu {
+  --bs-dropdown-spacer: 0;
+  left: 0;
+}
+.navbar .dropdown > .dropdown-menu {
+  top: 100%;
+}
+.navbar .dropup > .dropdown-menu {
+  bottom: 100%;
+}
+.navbar .dropdown-menu:not(.show) {
+  opacity: 0;
+  pointer-events: none;
+}
 @media (hover: hover) and (pointer: fine) {
-  .dropdown:hover > .dropdown-menu,
-  .dropup:hover > .dropdown-menu {
+  :is(.dropdown, .dropup):hover > .dropdown-menu {
     display: block;
     opacity: 1;
+    pointer-events: auto;
   }
 }
-.dropdown-menu-end {
+.dropdown-menu.dropdown-menu-end {
   right: 0;
   left: auto;
 }
 .dropdown-menu {
+  --bs-dropdown-font-size: var(--menu-unit);
+  --bs-dropdown-item-padding-x: var(--menu-unit);
+  --bs-dropdown-item-padding-y: calc(0.25rem * var(--menu-factor));
   --bs-dropdown-link-active-bg: var(--primary-color);
   --bs-dropdown-link-active-color: var(--on-primary);
   --bs-dropdown-link-hover-color: var(--bs-dropdown-link-color);
   border: var(--bs-dropdown-border-width) solid var(--bs-dropdown-border-color);
   box-shadow: none;
-  max-height: 50vh;
+  max-height: var(--dropdown-max-height);
   overflow-x: hidden;
   overflow-y: auto;
 }
 .navbar-nav > .nav-item {
-  padding: 0.25rem;
+  padding: calc(var(--navbar-item-padding) * var(--menu-factor));
 }
 .navbar-nav .nav-link {
-  padding: 0.5rem;
+  --bs-navbar-nav-link-padding-x: calc(var(--navbar-link-padding) * var(--menu-factor));
+  font-size: var(--menu-unit);
+  padding: var(--bs-navbar-nav-link-padding-x);
 }
 .navbar-light .navbar-nav a.nav-link:not(.active, .show, .disabled, .active > *, .show > *) {
   color: rgb(0 0 0 / 50%);
