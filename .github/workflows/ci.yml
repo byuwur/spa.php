@@ -60,6 +60,9 @@ jobs:
           node --check _transitions.js
           node --check _functions.js
           node --check _common.js
+          node --check _accessibility.js
+          node --check _sidebar.js
+          node --check _privacy.js
           node --check _spa.js
           node --check _fonts.js
       - name: Test core runtime contracts

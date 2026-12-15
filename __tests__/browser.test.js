@@ -1010,6 +1010,61 @@ test("standalone accessibility preserves the open toolbar across languages and c
   assert.equal(await toggle.getAttribute("aria-expanded"), "false");
 });
 
+test("standalone sidebar owns its selectors and exposes links when Bootstrap Collapse is absent", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1080, height: 720 } });
+  t.after(() => page.close());
+  await page.route("https://sidebar.test/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: /* HTML */ `
+        <nav id="menu" class="bywr-sidebar bywr-accordion">
+          <button id="pin" class="bywr-sidebar-toggle">Menu</button>
+          <div class="bywr-sidebar-header">Site</div>
+          <div class="bywr-sidebar-content bywr-sidebar-options">
+            <a class="bywr-sidebar-option" href="/home">Home</a>
+            <a class="bywr-sidebar-option" href="#contact">Contact</a>
+            <button data-bs-toggle="collapse" data-bs-target="#more" data-by-submenu="flyout" aria-controls="more" aria-expanded="false">More</button>
+            <div id="more" class="collapse"><a href="/next">Next</a></div>
+          </div>
+          <div id="rail" class="bywr-sidebar-hidden"></div>
+        </nav>
+        <main id="contact" class="app-container"></main>
+      `
+    })
+  );
+  await page.goto("https://sidebar.test/home");
+  for (const file of ["css/bootstrap.min.css", "_sidebar.css"]) await page.addStyleTag({ path: path.join(__dirname, "..", file) });
+  await page.addScriptTag({ path: path.join(__dirname, "../js/jquery.min.js") });
+  await page.evaluate(() => {
+    window.bySidebar = { SIDEBAR_ID: "#menu", SIDEBAR_TOGGLE_ID: "#pin", SIDEBAR_HIDDEN_ID: "#rail", APP_CONTAINER_SELECTOR: "#contact" };
+  });
+  for (let i = 0; i < 2; i++) {
+    await page.addScriptTag({ path: path.join(__dirname, "../_sidebar.js") });
+    await page.evaluate(() => bySidebar.init());
+  }
+  const current = page.locator(".active[aria-current]");
+  assert.equal(await current.textContent(), "Home");
+  await page.getByText("Contact").click();
+  await page.waitForSelector('[href="#contact"].active');
+  assert.equal(await current.textContent(), "Contact");
+  const more = page.getByRole("button", { name: "More" });
+  assert.ok(await more.isDisabled());
+  assert.ok(await page.getByRole("link", { name: "Next" }).isVisible());
+
+  await page.addScriptTag({ path: path.join(__dirname, "../js/bootstrap.min.js") });
+  await page.evaluate(() => bySidebar.init());
+  assert.equal(await more.getAttribute("aria-expanded"), "false");
+  await more.click();
+  await page.locator("#more.collapse.show").waitFor();
+  await more.click();
+  await page.locator("#more").waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#contact").evaluate((el) => el.classList.contains("bywr-sidebar-expanded")));
+  await page.getByText("Contact").press("Escape");
+  assert.equal(await page.locator("#pin").getAttribute("aria-expanded"), "false");
+  assert.ok(await page.locator(".bywr-sidebar-content").evaluate((el) => el.inert));
+  assert.match(await page.evaluate(() => document.cookie), /SidebarExpand=off/);
+});
+
 test("accordion arrows follow the label in both states and cards stay flat", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());

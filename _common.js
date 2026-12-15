@@ -17,7 +17,7 @@
   // ===== INITIALIZATION =====
   global.byCommon = global.byCommon || {};
   const byCommon = global.byCommon;
-  if (byCommon?.initialized) return;
+  if (byCommon.initialized) return;
   const $ = global.jQuery;
   if (typeof $ !== "function") return console.error("Init _common.js FAILED. No jQuery found.");
 

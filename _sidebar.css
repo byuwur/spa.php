@@ -1,0 +1,379 @@
+/*
+ * File: _sidebar.css
+ * Desc: Styles the responsive sidebar, its flyout menus and the adjacent page.
+ * Deps: Bootstrap 5 for accordion styles.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
+:root {
+  --sidebar-width: 5rem;
+  --sidebar-height: 4.5rem;
+  --sidebar-expanded-width: 20rem;
+  --sidebar-item-padding: 0.75rem;
+  --sidebar-item-bg: var(--dark-clear, #0003);
+  --sidebar-open-bg: var(--light-clear, #fff3);
+  --sidebar-toggle-bg: #000;
+  --sidebar-accent: #fff;
+  --sidebar-hover-scale: 0.33;
+  --sidebar-active-border-width: 0.75rem;
+}
+
+/* Keep the plain sidebar usable outside the SPA theme. */
+:where(.bywr-sidebar) {
+  top: 0;
+  left: 0;
+  color: #fff;
+  background: var(--secondary-color, #123);
+}
+:where(.bywr-sidebar, .bywr-sidebar *, .app-container) {
+  box-sizing: border-box;
+}
+.bywr-sidebar :where(a, button) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ===== ACCORDIONS ===== */
+.bywr-accordion .accordion-button,
+.bywr-accordion .accordion-item {
+  color: inherit;
+}
+.bywr-accordion .accordion-item {
+  background: var(--transparent, transparent);
+  border: 0;
+}
+.bywr-accordion .accordion-button:not(.collapsed) {
+  background: var(--sidebar-open-bg);
+}
+.bywr-sidebar-header {
+  height: var(--sidebar-height);
+  flex-shrink: 0;
+  margin-right: var(--sidebar-width);
+  overflow: hidden;
+}
+.bywr-sidebar-header .wordmark {
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.08rem;
+  white-space: nowrap;
+}
+.bywr-sidebar-header .wordmark span {
+  font-weight: 350;
+}
+small[data-sidebar-version]:not(:empty) {
+  display: block;
+  margin-top: 0.25rem;
+  font: 0.63rem/1.25 var(--bs-font-monospace, monospace);
+  text-align: end;
+  opacity: 0.8;
+}
+.bywr-sidebar-option[aria-pressed="true"] {
+  text-decoration: underline !important;
+}
+.bywr-accordion .accordion-button,
+.bywr-accordion .bywr-sidebar-option {
+  --menu-factor: calc(var(--ui-scale, 1) * var(--menu-scale, 1));
+  --sidebar-padding: calc(var(--sidebar-item-padding) * var(--menu-factor));
+  --bs-accordion-btn-icon-width: calc(1.25rem * var(--menu-factor));
+  font-size: calc(1rem * var(--menu-factor));
+}
+.bywr-sidebar-header,
+.bywr-accordion .bywr-sidebar-option {
+  display: flex;
+  align-items: center;
+  padding: var(--sidebar-padding, var(--sidebar-item-padding));
+}
+.bywr-accordion .bywr-sidebar-option {
+  flex-grow: 1;
+}
+.bywr-sidebar-header,
+.bywr-accordion .accordion-button,
+.bywr-accordion .bywr-sidebar-option {
+  background: var(--sidebar-item-bg);
+  border-width: 0 0 0.0625rem 0 !important;
+  border-style: solid !important;
+  border-color: var(--sidebar-divider, var(--light-transparent, #fff7)) !important;
+}
+.p-2o5 {
+  padding: var(--sidebar-padding, 0.75rem) !important;
+}
+/* ===== SIDEBAR ===== */
+/* Keep the contrast of dark sidebars that only declare white text. */
+.text-white .bywr-flyout[popover]:not([data-bs-theme], [data-bs-theme] *) {
+  color-scheme: dark;
+  --bs-body-color: var(--light-color, #eee);
+  --bs-border-color: var(--gray-color, #666);
+}
+/* A flyout uses the same Bootstrap Collapse transition as the inline panel. */
+.bywr-flyout:popover-open {
+  --sidebar-item-bg: transparent;
+  --sidebar-open-bg: light-dark(var(--dark-clear, #0003), var(--light-clear, #fff3));
+  --sidebar-divider: light-dark(var(--dark-clear, #0003), var(--light-transparent, #fff7));
+  --sidebar-accent: currentColor;
+  position: fixed;
+  inset: auto;
+  position-area: right span-bottom;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-inline flip-block,
+    right,
+    left;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+  min-width: min(13rem, 95vw);
+  max-width: min(24rem, 95vw);
+  max-height: 100dvh;
+  background-color: var(--bywr-submenu-bg, var(--glass-bg, light-dark(#fffd, #111d))) !important;
+  border: 0.0625rem solid var(--bs-border-color, #888);
+
+  &,
+  & * {
+    color: var(--bywr-submenu-color, var(--bs-body-color, CanvasText)) !important;
+  }
+}
+.bywr-flyout.show:popover-open {
+  overflow: auto;
+}
+.bywr-flyout .inline-logo,
+[data-sidebar-language] .inline-logo {
+  aspect-ratio: auto 4 / 3;
+  height: calc(var(--inline-logo-height, 1.13rem) * var(--ui-scale, 1));
+  flex-shrink: 0;
+}
+@media (min-width: 48rem) {
+  .accordion-button.bywr-flyout-trigger::after {
+    transform: rotate(-90deg);
+  }
+  .bywr-sidebar[data-position$="-right"] .accordion-button.bywr-flyout-trigger::after {
+    transform: rotate(90deg);
+  }
+}
+
+.bywr-sidebar {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100dvh;
+  width: var(--sidebar-width);
+  margin: 0;
+  z-index: 99;
+  overflow: hidden;
+}
+.bywr-sidebar-options {
+  flex-grow: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-width: 0 0 0.0625rem 0 !important;
+  border-style: solid !important;
+  border-color: var(--light-transparent, #fff7) !important;
+}
+/* Hover leaves the label in place. Only the active link makes room for the marker. */
+.bywr-sidebar :is(a.bywr-sidebar-option, button.bywr-sidebar-option, .accordion-button) {
+  --marker-width: calc(var(--sidebar-active-border-width) * var(--menu-factor, 1));
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -0.0625rem;
+    border-block: 0.125rem solid transparent;
+    border-left: var(--marker-width) solid var(--sidebar-accent);
+    pointer-events: none;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: inherit;
+  }
+  &:hover {
+    text-decoration: underline !important;
+  }
+  &:hover::before {
+    transform: scaleX(var(--sidebar-hover-scale));
+  }
+  &.active {
+    padding-left: calc(var(--sidebar-padding, var(--sidebar-item-padding)) + var(--marker-width));
+  }
+  &.active::before {
+    border-block-color: var(--sidebar-accent);
+    transform: scaleX(1);
+  }
+}
+.bywr-sidebar i::before {
+  display: inline-block;
+}
+.bywr-sidebar.bywr-sidebar-expanded {
+  width: var(--sidebar-expanded-width);
+  overflow-y: auto;
+}
+/* Keep the outgoing content visible until its opacity reaches zero. */
+.bywr-sidebar-content,
+.bywr-sidebar-hidden {
+  transition-property: opacity, visibility !important;
+}
+.bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-content {
+  opacity: 0;
+  visibility: hidden;
+}
+.bywr-sidebar-toggle {
+  color: #fff;
+  cursor: pointer;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: var(--sidebar-height);
+  width: var(--sidebar-width);
+  background: var(--sidebar-toggle-bg);
+  top: 0;
+  right: 0;
+  padding: 0.5rem;
+  border: 0.0625rem solid var(--light-clear, #fff3);
+  outline: 0.0625rem solid var(--light-clear, #fff3);
+}
+.bywr-sidebar-hidden {
+  position: absolute;
+  display: flex;
+  visibility: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidebar-width);
+  top: var(--sidebar-height);
+  bottom: 0;
+  right: 0;
+  padding: 0.5rem;
+  gap: 1rem;
+  opacity: 0;
+}
+.bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-hidden {
+  visibility: visible;
+  opacity: 1;
+}
+/* ===== SIDEBAR POSITION ===== */
+/* The toggle stays on the edge facing the page. Keep the title and links readable in their original direction. */
+.bywr-sidebar[data-position$="-right"] {
+  right: 0;
+  left: auto;
+
+  .bywr-sidebar-header {
+    margin-right: 0;
+    margin-left: var(--sidebar-width);
+    justify-content: end;
+  }
+  .bywr-sidebar-toggle,
+  .bywr-sidebar-hidden {
+    left: 0;
+    right: auto;
+  }
+  .bywr-flyout:popover-open {
+    position-area: left span-bottom;
+  }
+}
+/* Start at the bottom so the header stays visible as the phone menu collapses. */
+.bywr-sidebar[data-position^="bottom-"] {
+  top: auto;
+  bottom: 0;
+  flex-direction: column-reverse;
+
+  .bywr-sidebar-header {
+    border-width: 0.0625rem 0 0 !important;
+  }
+  .bywr-sidebar-options {
+    order: 1;
+  }
+  .bywr-sidebar-toggle {
+    top: auto;
+    bottom: 0;
+  }
+  .bywr-sidebar-hidden {
+    top: 0;
+    bottom: var(--sidebar-height);
+  }
+}
+
+/* ===== PAGE LAYOUT ===== */
+.app-container {
+  --sidebar-space: var(--sidebar-width);
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  padding: 0 0 0 var(--sidebar-space);
+  overflow-x: hidden;
+  overflow-y: auto;
+  z-index: 9;
+}
+.app-container.bywr-sidebar-expanded {
+  --sidebar-space: var(--sidebar-expanded-width);
+}
+@media (width > 36rem) {
+  .app-container[data-sidebar-position$="-right"] {
+    padding: 0 var(--sidebar-space) 0 0;
+  }
+}
+@media (max-width: 48rem) {
+  /* The full-width menu and its parent sit above floating accessibility controls. */
+  #spa-nav:has(.bywr-sidebar-expanded),
+  .bywr-sidebar.bywr-sidebar-expanded {
+    z-index: 1002;
+  }
+  .bywr-sidebar.bywr-sidebar-expanded {
+    width: 100vw;
+  }
+  .app-container.bywr-sidebar-expanded {
+    --sidebar-space: 0rem;
+  }
+  .bywr-sidebar-hidden {
+    pointer-events: none;
+  }
+}
+@media (max-width: 36rem) {
+  .bywr-sidebar {
+    height: var(--sidebar-height);
+    width: 100vw;
+  }
+  .bywr-sidebar.bywr-sidebar-expanded {
+    height: 100dvh;
+  }
+  .bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-content {
+    opacity: 1;
+    visibility: visible;
+  }
+  .app-container {
+    --sidebar-space: var(--sidebar-height);
+    --sidebar-top: var(--sidebar-height);
+    padding: var(--sidebar-space) 0 0;
+    scroll-padding-top: var(--sidebar-height);
+  }
+  .app-container[data-sidebar-position^="bottom-"] {
+    --sidebar-top: 0rem;
+    padding: 0 0 var(--sidebar-space);
+    scroll-padding: 0 0 var(--sidebar-height);
+  }
+  .bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-hidden {
+    display: none;
+  }
+}
+
+/* Follow the shared motion settings when present. */
+.bywr-sidebar,
+.app-container,
+.bywr-sidebar-option {
+  transition-duration: var(--transition-duration, 0.3s);
+  transition-timing-function: var(--transition-timing, ease-in-out);
+}
+.bywr-sidebar {
+  transition-property: var(--transition-properties, opacity, transform), width !important;
+}
+@media (max-width: 36rem) {
+  .bywr-sidebar {
+    transition-property: var(--transition-properties, opacity, transform), height !important;
+  }
+}
+.app-container,
+.bywr-sidebar-option {
+  transition-property: var(--transition-properties, opacity, transform), padding !important;
+}

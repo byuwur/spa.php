@@ -1,0 +1,351 @@
+"use strict";
+/*
+ * File: _sidebar.js
+ * Desc: Pins the sidebar, marks the current page and positions Bootstrap submenus.
+ * Deps: jQuery, Bootstrap 5 (CSS and Collapse), _sidebar.css.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
+/** @param {Window} global Browser window. */
+(function (global) {
+  // ===== INITIALIZATION =====
+  global.bySidebar = global.bySidebar || {};
+  const bySidebar = global.bySidebar;
+  if (bySidebar.initialized) return;
+  const $ = global.jQuery;
+  if (typeof $ !== "function") return console.error("Init _sidebar.js FAILED. No jQuery found.");
+
+  // ===== DEFAULTS =====
+  // Set these selectors before init() when the host uses its own markup.
+  bySidebar.SIDEBAR_ID ??= "#bywr-sidebar";
+  bySidebar.SIDEBAR_TOGGLE_ID ??= "#bywr-sidebar-toggle";
+  bySidebar.SIDEBAR_HIDDEN_ID ??= "#bywr-sidebar-hidden";
+  bySidebar.APP_CONTAINER_SELECTOR ??= ".app-container";
+
+  // ===== CONSTANTS =====
+  const POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"];
+  const MOBILE = "(max-width: 48rem)";
+  const EXPANDED_CLASS = "bywr-sidebar-expanded";
+  const FLYOUT_BUTTON = 'button[data-by-submenu="flyout"][aria-controls]';
+
+  // ===== STATE =====
+  let language = "auto";
+  let languageObserver;
+  let flyoutViewport;
+
+  // ===== SIDEBAR LANGUAGES =====
+  // The application owns its routes and link text. Mark shared labels with data-sidebar.
+  bySidebar.locales = {
+    en: { name: "English", menu: "menu", toggle: "Toggle sidebar menu", language: "Language:", logo: "{name} logo", rights: "All rights reserved.", made_with: "Made with", by: "by" },
+    es: { name: "Español", menu: "menú", toggle: "Alternar menú lateral", language: "Idioma:", logo: "Logo de {name}", rights: "Derechos reservados.", made_with: "Hecho con", by: "por" },
+    pt: { name: "Português", menu: "menu", toggle: "Alternar menu lateral", language: "Idioma:", logo: "Logotipo de {name}", rights: "Todos os direitos reservados.", made_with: "Feito com", by: "por" },
+    fr: { name: "Français", menu: "menu", toggle: "Afficher ou masquer le menu latéral", language: "Langue\u00A0:", logo: "Logo de {name}", rights: "Tous droits réservés.", made_with: "Créé avec", by: "par" },
+    de: { name: "Deutsch", menu: "Menü", toggle: "Seitenmenü ein- oder ausblenden", language: "Sprache:", logo: "Logo von {name}", rights: "Alle Rechte vorbehalten.", made_with: "Erstellt mit", by: "von" },
+    it: { name: "Italiano", menu: "menu", toggle: "Mostra o nascondi il menu laterale", language: "Lingua:", logo: "Logo di {name}", rights: "Tutti i diritti riservati.", made_with: "Creato con", by: "da" },
+    ja: { name: "日本語", menu: "メニュー", toggle: "サイドバーメニューを切り替え", language: "言語：", logo: "{name} のロゴ", rights: "無断転載を禁じます。", made_with: "心を込めて制作", by: "制作：" },
+    zh: { name: "中文", menu: "菜单", toggle: "切换侧边菜单", language: "语言：", logo: "{name} 的标志", rights: "保留所有权利。", made_with: "用心制作", by: "作者：" }
+  };
+
+  /** Update only shared labels. Keep the open submenu, active page and keyboard focus. */
+  function translate() {
+    const lang = language === "auto" ? document.documentElement.lang || navigator.language || "en" : language;
+    const code = lang.trim().toLowerCase().replace("_", "-").split("-")[0];
+    const locales = bySidebar.locales;
+    const key = Object.hasOwn(locales, code) ? code : "en";
+    const words = { ...locales.en, ...locales[key] };
+    const menu = $(bySidebar.SIDEBAR_ID);
+    menu.find("[data-sidebar]").each(function () {
+      const text = words[this.dataset.sidebar];
+      if (typeof text === "string") $(this).attr("lang", key).text(text);
+    });
+    menu.find("[data-sidebar-logo]").attr("aria-label", function () {
+      return words.logo.replace("{name}", () => this.dataset.sidebarLogo);
+    });
+    // Keep each language name in its own language.
+    menu.find("[data-sidebar-language]").each(function () {
+      const name = locales[this.dataset.sidebarLanguage]?.name;
+      if (name) $(this).attr({ title: name, "aria-label": name }).find("img").attr("alt", name);
+    });
+
+    const toggle = $(bySidebar.SIDEBAR_TOGGLE_ID);
+    if (!toggle.length) return;
+    const label = toggle.children("span").first();
+    if (label.length) label.text(words.menu);
+    else if (!toggle.children().length) toggle.text(words.menu);
+    if (toggle.attr("aria-label") === words.toggle && toggle.attr("lang") === key) return;
+    toggle.attr({ lang: key, "aria-label": words.toggle, "data-bs-title": words.toggle });
+    const tooltip = global.bootstrap?.Tooltip?.getInstance(toggle[0]);
+    if (tooltip) tooltip.setContent({ ".tooltip-inner": words.toggle });
+    else toggle.attr("title", words.toggle);
+  }
+
+  /** Use a language tag, or "auto" to follow the document again. */
+  bySidebar.setLanguage = function (lang = "auto") {
+    language = lang;
+    translate();
+  };
+
+  // ===== RESPONSIVE SUBMENUS =====
+
+  /** Open a flyout toward the page and return with the opposite arrow. */
+  function openArrow(button) {
+    return button.closest('.bywr-sidebar[data-position$="-right"]').length ? "ArrowLeft" : "ArrowRight";
+  }
+
+  /** Resolve the literal panel ID, including dots or colons used in menu names. */
+  function submenuPanel(button) {
+    const id = $(button).attr("aria-controls");
+    return id ? $("#" + $.escapeSelector(id)) : $();
+  }
+
+  /** Queue a close if Bootstrap is still sliding the panel open. */
+  function dismissSubmenu(panel) {
+    $(panel).data("dismissSubmenu", true).collapse("hide");
+  }
+
+  /** Position existing Bootstrap accordions beside their triggers on wide screens. */
+  bySidebar.initSubmenus = function () {
+    // Keep the links reachable while Collapse is unavailable. Only undo our own changes on a later init.
+    const menu = $(bySidebar.SIDEBAR_ID);
+    if (typeof $.fn?.collapse !== "function") {
+      menu.find(".collapse:not(.show)").addClass("show bywr-sidebar-inline");
+      menu.find('button[data-bs-toggle="collapse"]:enabled').addClass("bywr-sidebar-inline").attr("aria-expanded", "true").prop("disabled", true);
+      return;
+    }
+    menu.find(".collapse.bywr-sidebar-inline").removeClass("show bywr-sidebar-inline");
+    menu
+      .find("button.bywr-sidebar-inline")
+      .removeClass("bywr-sidebar-inline")
+      .prop("disabled", false)
+      .attr("aria-expanded", function () {
+        return String(submenuPanel(this).hasClass("show"));
+      });
+
+    const buttons = $(FLYOUT_BUTTON);
+    if (!buttons.length || !("showPopover" in HTMLElement.prototype) || !CSS.supports("position-area: right span-bottom")) return;
+    if (!flyoutViewport) {
+      flyoutViewport = global.matchMedia("(min-width: 48rem)");
+      $(flyoutViewport).on("change", bySidebar.initSubmenus);
+      $(document)
+        .on("click keydown bySPA:before-unload", (event) => {
+          const keyboard = event.type === "keydown";
+          if (keyboard && (event.isDefaultPrevented() || !["Escape", "ArrowLeft", "ArrowRight"].includes(event.key))) return;
+          const target = $(event.target);
+          for (const button of $(FLYOUT_BUTTON + '[aria-expanded="true"]')
+            .get()
+            .reverse()) {
+            if (keyboard && event.key === openArrow($(button))) continue;
+            const panel = submenuPanel(button);
+            if (!panel.is("[popover]") || panel.data("dismissSubmenu")) continue;
+            if (event.type === "click" && (target.closest(button).length || (target.closest(panel).length && !target.closest("a[href]").length))) continue;
+            dismissSubmenu(panel);
+            if (keyboard) {
+              event.preventDefault();
+              button.focus({ preventScroll: true });
+              break;
+            }
+          }
+        })
+        .on("hide.bs.collapse", (event) => {
+          $(event.target)
+            .find(".bywr-flyout.show, .bywr-flyout.collapsing")
+            .each((_, panel) => dismissSubmenu(panel));
+        });
+    }
+    buttons.each(function () {
+      const button = $(this);
+      const panel = submenuPanel(this);
+      if (!panel.length) return;
+      /** Anchor the same panel beside its button or restore the inline layout. */
+      function position() {
+        if (flyoutViewport.matches) {
+          panel.attr("popover", "manual");
+          panel[0].showPopover({ source: button[0] });
+        } else panel.removeAttr("popover");
+      }
+      if (panel.is(".show, .collapsing") && button.is(":visible")) position();
+      if (panel.hasClass("bywr-flyout")) return;
+      button.addClass("bywr-flyout-trigger");
+      panel
+        .addClass("bywr-flyout")
+        .on("show.bs.collapse", (event) => {
+          if (event.target === panel[0]) position();
+        })
+        .on("shown.bs.collapse", (event) => {
+          // Bootstrap finishes an opening transition before it accepts a close request.
+          if (event.target === panel[0] && panel.data("dismissSubmenu")) panel.collapse("hide");
+        })
+        .on("hidden.bs.collapse", (event) => {
+          if (event.target === panel[0]) {
+            panel.removeAttr("popover").removeData("dismissSubmenu");
+          }
+        });
+      button.on("keydown", (event) => {
+        if (event.key !== openArrow(button) || !flyoutViewport.matches) return;
+        event.preventDefault();
+        if (button.attr("aria-expanded") !== "true") button.trigger("click");
+        panel.find("a[href], button:enabled")[0]?.focus({ preventScroll: true });
+      });
+    });
+  };
+
+  // ===== CURRENT PAGE =====
+  /** Match the current content route, including localized links to the same page. */
+  bySidebar.updatePage = function () {
+    const spa = global.bySPA;
+    const $links = $(bySidebar.SIDEBAR_ID).find(".bywr-sidebar-options a.bywr-sidebar-option[href]");
+    if (!$links.length) return;
+    $links.removeClass("active").filter("[data-bywr-current]").removeAttr("aria-current data-bywr-current");
+    const $page = $links.filter('[aria-current="page"], [aria-current="location"]');
+    if ($page.length) {
+      $page.addClass("active");
+      return;
+    }
+
+    if (!spa?.linkURL) {
+      $links
+        .not('[download], [href="#"]')
+        .filter(function () {
+          return (!this.target || this.target === "_self") && this.origin === location.origin && this.pathname === location.pathname && this.hash === location.hash;
+        })
+        .addClass("active")
+        .attr({ "aria-current": "page", "data-bywr-current": "" });
+      return;
+    }
+
+    const path = spa._GET.uri || spa.URI;
+    const uri = spa.ROUTES[path]?.URI;
+    const exact = [];
+    const aliases = [];
+    for (const link of $links) {
+      const url = spa.linkURL(link);
+      if (!url) continue;
+      const target = spa.parseURL(url).path;
+      if (target === path) exact.push(link);
+      else if (uri && spa.ROUTES[target]?.URI === uri) aliases.push(link);
+    }
+    const matches = exact.length ? exact : aliases;
+    if (exact.length || aliases.length === 1) $(matches).addClass("active").attr({ "aria-current": "page", "data-bywr-current": "" });
+  };
+
+  // ===== PINNING AND KEYBOARD CONTROLS =====
+  /** Release the menu after following an in-page link on a narrow screen. */
+  bySidebar.closeMobile = function () {
+    if (global.matchMedia(MOBILE).matches)
+      $(bySidebar.SIDEBAR_TOGGLE_ID)
+        .filter("." + EXPANDED_CLASS)
+        .trigger("click");
+  };
+
+  // ===== VERSION LABEL =====
+  function version(value) {
+    const text = String(value);
+    return text[0]?.toLowerCase() === "v" ? text.slice(1) : text;
+  }
+
+  // ===== PUBLIC API =====
+  /**
+   * Bind the sidebar on DOM ready or after replacing its navigation.
+   * @param {Object} [options]
+   * @param {string} [options.lang="auto"] Follow the page language or choose a locale.
+   * @param {"top-left"|"top-right"|"bottom-left"|"bottom-right"} [options.position] Override data-position for this document. Defaults to top-left.
+   * @throws {RangeError} The requested corner is unsupported.
+   * @example bySidebar.init({ position: "bottom-right" });
+   */
+  bySidebar.init = function ({ lang = language, position = bySidebar.POSITION } = {}) {
+    if (position !== undefined) {
+      if (!POSITIONS.includes(position)) throw new RangeError("Invalid sidebar position.");
+      bySidebar.POSITION = position;
+    }
+    bySidebar.initSubmenus();
+    const menu = $(bySidebar.SIDEBAR_ID);
+    $(document).off(".bySidebar");
+    $(global).off(".bySidebar");
+    if (!menu.length) return;
+
+    // The page can live outside the navigation and be replaced independently.
+    if (position) menu.attr("data-position", position);
+    const content = $(bySidebar.APP_CONTAINER_SELECTOR);
+    content.attr("data-sidebar-position", menu.attr("data-position") || "top-left");
+
+    if (!languageObserver) {
+      languageObserver = new MutationObserver(() => {
+        if (language === "auto") translate();
+      });
+      languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
+
+    // The router uses 0.1by when an application has no configured release.
+    const versions = [];
+    const { APP_VERSION: app, VERSION: spa } = global.bySPA || {};
+    if (app && app !== "0.1by") versions.push("app: v" + version(app));
+    if (spa) versions.push("spa: v" + version(spa));
+    menu.find("[data-sidebar-version]").text(versions.join(" · "));
+
+    bySidebar.setLanguage(lang);
+    bySidebar.updatePage();
+    $(document).on("byCommon:language.bySidebar", bySidebar.updatePage);
+    if (!global.bySPA?.linkURL) $(global).on("hashchange.bySidebar popstate.bySidebar", bySidebar.updatePage);
+
+    const toggle = $(bySidebar.SIDEBAR_TOGGLE_ID);
+    if (!toggle.length) return;
+    const hidden = $(bySidebar.SIDEBAR_HIDDEN_ID);
+    const overlay = menu.find(".overlay");
+
+    /** A hover preview changes visibility without shifting the page. */
+    function show(expanded) {
+      overlay.css("height", "");
+      menu.toggleClass(EXPANDED_CLASS, expanded);
+      toggle.attr("aria-expanded", String(expanded));
+      menu.find(".bywr-sidebar-content").prop("inert", !expanded);
+    }
+
+    /** A pinned menu reserves space in the page layout. */
+    function pin(expanded) {
+      toggle.add(content).toggleClass(EXPANDED_CLASS, expanded);
+      show(expanded);
+    }
+
+    // Replace handlers only on the persistent shell. Fragment controls may be new.
+    menu
+      .off(".bySidebar")
+      .on("scroll.bySidebar", function () {
+        if (overlay.length) overlay.css("height", this.scrollHeight / parseFloat($("html").css("font-size")) + "rem");
+      })
+      .on("mouseleave.bySidebar", () => {
+        if (!toggle.hasClass(EXPANDED_CLASS)) show(false);
+      });
+    toggle.off(".bySidebar").on("click.bySidebar", (event) => {
+      event.preventDefault();
+      const expanded = !toggle.hasClass(EXPANDED_CLASS);
+      pin(expanded);
+      if (!expanded) menu.scrollTop(0);
+      try {
+        document.cookie = "SidebarExpand=" + (expanded ? "on" : "off") + ";max-age=31536000;path=/";
+      } catch {
+        // Pinning still works in a sandbox that blocks cookies.
+      }
+    });
+    hidden
+      .off(".bySidebar")
+      .on("mouseenter.bySidebar", () => show(true))
+      .on("mouseleave.bySidebar", () => {
+        if (!toggle.hasClass(EXPANDED_CLASS) && !menu.is(":hover")) show(false);
+      });
+    $(document).on("keydown.bySidebar", (event) => {
+      if (event.key !== "Escape" || event.isDefaultPrevented() || $(".bywr-flyout[popover], .modal.show, .offcanvas.show").length) return;
+      if (toggle.hasClass(EXPANDED_CLASS) && (event.target === document.body || $(event.target).closest(menu).length)) toggle.trigger("click").trigger("focus");
+    });
+
+    let expanded = !global.matchMedia(MOBILE).matches;
+    try {
+      if (document.cookie.split(";").some((cookie) => cookie.trim() === "SidebarExpand=off")) expanded = false;
+    } catch {
+      // Use the viewport default when cookies are blocked.
+    }
+    pin(expanded);
+  };
+
+  // ===== EXPORT =====
+  bySidebar.initialized = true;
+})(typeof window !== "undefined" ? window : this);

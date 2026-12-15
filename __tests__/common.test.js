@@ -56,17 +56,34 @@ function loadCommon(window = { byCommon: {} }) {
 }
 
 // ===== COMMON TESTS =====
-test("jQuery modules stop before publishing APIs or reading application state when the dependency is missing", () => {
-  const modules = { "_common.js": ["byCommon"], "_spa.js": ["bySPA"] };
-  for (const [file, namespaces] of Object.entries(modules)) {
+test("jQuery modules leave only an empty namespace when the dependency is missing", () => {
+  const MODULES = { "_common.js": "byCommon", "_sidebar.js": "bySidebar", "_spa.js": "bySPA" };
+  for (const [file, namespace] of Object.entries(MODULES)) {
     const errors = [];
     const window = {};
     const context = { window, console: { error: (message) => errors.push(message) } };
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context);
-    assert.deepEqual(Object.keys(window), namespaces, `${file} published unexpected globals`);
-    for (const namespace of namespaces) assert.deepEqual(Object.keys(window[namespace]), [], `${file} initialized without jQuery`);
+    assert.deepEqual(Object.keys(window), [namespace], `${file} published unexpected globals`);
+    assert.deepEqual(Object.keys(window[namespace]), [], `${file} initialized without jQuery`);
     assert.deepEqual(errors, [`Init ${file} FAILED. No jQuery found.`]);
   }
+});
+
+test("bySidebar keeps its selectors on retry and installs its API once", () => {
+  const script = fs.readFileSync(path.join(__dirname, "..", "_sidebar.js"), "utf8");
+  const bySidebar = { SIDEBAR_ID: "#menu" };
+  const window = { bySidebar };
+  vm.runInNewContext(script, { window });
+  assert.equal(bySidebar.initialized, undefined);
+
+  window.jQuery = () => {};
+  vm.runInNewContext(script, { window });
+  assert.equal(window.bySidebar, bySidebar);
+  assert.equal(bySidebar.SIDEBAR_ID, "#menu");
+  assert.equal(bySidebar.initialized, true);
+  const { init } = bySidebar;
+  vm.runInNewContext(script, { window });
+  assert.equal(bySidebar.init, init);
 });
 
 test("byCommon preserves configuration after a missing dependency and initializes only once on retry", () => {

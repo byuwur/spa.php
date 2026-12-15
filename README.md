@@ -317,6 +317,40 @@ For local fonts, [`_fonts.css`](_fonts.css) declares Archivo, Bahnschrift and Op
 
 Choose another family to update the sample. `byFont.init(container)` finds marked inputs and selects. Without jQuery or Select2 it leaves the fields alone, so you can call it again after the libraries load. For one field, `byFont.picker(field, { weight: 600 })` returns the enhanced select or the original field. Save the selected value in your app. Call `byFont.destroy(container)` before removing dynamic fields.
 
+### Sidebar
+
+```html
+<link rel="stylesheet" href="./spa.php/css/bootstrap.min.css" />
+<link rel="stylesheet" href="./spa.php/_sidebar.css" />
+<nav id="bywr-sidebar" class="bywr-sidebar bywr-accordion">
+  <div class="bywr-sidebar-header">Site</div>
+  <button type="button" id="bywr-sidebar-toggle" class="bywr-sidebar-toggle" aria-controls="pages">Menu</button>
+  <div id="pages" class="bywr-sidebar-content bywr-sidebar-options">
+    <a class="bywr-sidebar-option" href="#home">Home</a>
+    <a class="bywr-sidebar-option" href="#work">Work</a>
+  </div>
+</nav>
+<main class="app-container">
+  <h1 id="home">Home</h1>
+  <h2 id="work">Work</h2>
+</main>
+<script src="./spa.php/js/jquery.min.js"></script>
+<script src="./spa.php/js/bootstrap.min.js"></script>
+<script src="./spa.php/_sidebar.js"></script>
+<script>
+  $(() => bySidebar.init());
+</script>
+```
+
+Choose **Work** to mark the current link, then use **Menu** to pin or collapse the sidebar. Load jQuery before `_sidebar.js`. If jQuery is missing, load it and run the sidebar script again. For a flat list of links you can omit both Bootstrap files.
+
+- **Placement.** Set `data-position="bottom-right"` on `.bywr-sidebar` or call `bySidebar.init({ position: "bottom-right" })`. Choose `top-left` (default), `top-right`, `bottom-left` or `bottom-right`. The option takes precedence across navigation. Keep the header and options directly inside the sidebar. The title and toggle move together while links keep their order.
+- **State.** The toggle updates `aria-expanded` and hidden content becomes `inert`. The `SidebarExpand` cookie remembers a collapsed menu. An optional `#bywr-sidebar-hidden` previews it on hover. On phones the collapsed bar reserves space above or below the page.
+- **Selectors.** Set `bySidebar.SIDEBAR_ID`, `SIDEBAR_TOGGLE_ID`, `SIDEBAR_HIDDEN_ID` and `APP_CONTAINER_SELECTOR` on `bySidebar` before initialization. Move any old selector settings from `byCommon`. Call `bySidebar.init()` again for replacement markup or `bySidebar.updatePage()` after editing links in place.
+- **Selection.** An explicit `aria-current="page"` or `"location"` wins. Standalone links match the current path and fragment. Routed links match the route path, ignoring the query and `/$/` parameters. A single alias with the same page URI can match `/home` to `/`. The sidebar sets `.active` and `aria-current="page"`. [Section tracking](#section-links) also works outside the sidebar.
+- **Submenus.** Use a Bootstrap button with `type="button"`, `data-bs-toggle="collapse"`, `aria-controls="topics"` and `data-bs-target="#topics"` for a panel with `id="topics" class="collapse"`. Give nested panels unique IDs. Add `data-by-submenu="flyout"` to open beside the trigger on wide screens with popovers and CSS anchor positioning. Other screens use inline accordions. Without the jQuery Collapse plugin, links stay visible and the triggers are disabled. Call `bySidebar.initSubmenus()` after loading the plugin or adding buttons.
+- **Branding.** With `_common.css`, use a sized `<div class="has-background-contain" role="img" data-sidebar-logo="Site name"></div>` and set its `background-image` in CSS. Use `<strong class="wordmark">SPA<span>.php</span></strong>` inside `.bywr-sidebar-header` as in the [demo sidebar](demo/sidebar.php). In a routed app, `<small data-sidebar-version></small>` shows available versions such as `app: v1.2.3 · spa: v23`. It omits an empty or default `bySPA.APP_VERSION`.
+
 ## Security basics
 
 Applications own authorization and must sanitize untrusted HTML. `_auth.php` uses strict sessions and regenerates login session IDs; require CSRF checks on state-changing endpoints. Browser request helpers prefer a meta token, then `sessionStorage.CSRF_TOKEN`:
