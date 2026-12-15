@@ -401,6 +401,75 @@ test("sidebar selection follows the loaded route and respects the app's current 
   assert.deepEqual(states, [["Known"], ["Next"], [], ["Known"]]);
 });
 
+test("section links share the current target and scroll the right panel without replacing the route", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(4500);
+  await page.route("https://sections.test/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: /* HTML */ `
+        <!doctype html>
+        <nav>
+          <a href="#first">First</a>
+          <a href="#md.view">Viewer</a>
+          <a href="#short">Short</a>
+          <a href="#/demo">Route</a>
+          <a href="#md.view" data-bs-toggle="tab">Tab</a>
+          <a href="#md.view" download>Download</a>
+          <a href="/other#md.view">Other</a>
+        </nav>
+        <main style="height: 600px; overflow: auto; scroll-padding-top: 10px; scroll-behavior: smooth">
+          <section id="first" style="height: 800px"></section>
+          <section id="short" style="height: 100px"></section>
+          <section id="md.view" style="height: 900px; scroll-margin-top: 15px"></section>
+        </main>
+        <a href="/page?q=1#md.view">Same viewer</a>
+      `
+    })
+  );
+  const url = "https://sections.test/page?q=1#/demo";
+  await page.goto(url);
+  await loadCommon(page);
+  await page.evaluate(() => {
+    byCommon.GLOBAL_TRANSITION_DURATION = 450;
+    byCommon.SECTION_TOP_OVERHEAD = 25;
+    byCommon.init();
+    byCommon.init();
+  });
+  const current = page.locator('a.active[aria-current="location"]');
+  await current.first().waitFor();
+  assert.deepEqual(await current.allTextContents(), ["First"]);
+  await page.getByText("Viewer", { exact: true }).click();
+  await page.waitForFunction(() => document.querySelector("main").scrollTop > 0 && document.querySelector("main").scrollTop < 850);
+  await page.waitForFunction(() => document.querySelector("main").scrollTop === 850);
+  assert.deepEqual(await current.allTextContents(), ["Viewer", "Same viewer"]);
+  assert.equal(page.url(), url);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+
+  const instant = await page.evaluate(() => {
+    byCommon.GLOBAL_TRANSITION_DURATION = 0;
+    document.querySelector('a[href="#short"]').click();
+    return document.querySelector("main").scrollTop;
+  });
+  assert.equal(instant, 765);
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  assert.deepEqual(await current.allTextContents(), ["Short"]);
+  await page.locator("main").evaluate((el) => el.scrollTo({ top: 850, behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelector("nav a.active")?.hash === "#md.view");
+  assert.equal(
+    await page.evaluate(() => {
+      byCommon.GLOBAL_TRANSITION_DURATION = 300;
+      document.documentElement.classList.add("no-motion");
+      document.querySelector('a[href="#first"]').click();
+      return document.querySelector("main").scrollTop;
+    }),
+    0
+  );
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("bySPA:before-unload")));
+  assert.equal(await current.count(), 0);
+});
+
 test("route metadata overrides shell defaults and releases them on the next navigation", { skip: Boolean(reference) }, async (t) => {
   const page = await application(t);
   const snapshot = await page.evaluate(async () => {

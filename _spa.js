@@ -155,7 +155,10 @@
   function historyReplace(url) {
     if (bySPA.HISTORY_INDEX < 0) bySPA.HISTORY_INDEX = 0;
     bySPA.HISTORY_PATH[bySPA.HISTORY_INDEX] = url;
-    history.replaceState({ index: bySPA.HISTORY_INDEX, url }, "", `${bySPA.HOME_PATH}${url}`);
+    // Keep a direct section link until initSections can find its target in the first fragment.
+    // The route in history.state stays independent of the section.
+    const section = bySPA.NAVIGATION_ID === 1 && !window.location.hash.startsWith("#/") ? window.location.hash : "";
+    history.replaceState({ index: bySPA.HISTORY_INDEX, url }, "", `${bySPA.HOME_PATH}${url}` + section);
   }
 
   /**

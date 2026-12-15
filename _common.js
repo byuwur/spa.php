@@ -413,46 +413,145 @@
     }
   }
 
-  /**
-   * Some other initializations for common resources in the page.
-   * @returns {void}
-   */
-  function initMisc() {
-    // Smooth scroll for links with hashes in their href (excluding empty hashes)
-    $("a[href*='#']:not([href='#'])")
-      .off("click.byCommon")
-      .on("click.byCommon", function (event) {
-        if (event.defaultPrevented || event.isDefaultPrevented() || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (this.target || $(this).is('[download], [custom-folder="true"]')) return;
-        const targetURL = new URL(this.href, document.baseURI);
-        const currentURL = new URL(window.location.href);
-        if (targetURL.origin !== currentURL.origin || targetURL.pathname !== currentURL.pathname || targetURL.search !== currentURL.search) return;
-        if (!targetURL.hash || targetURL.hash.startsWith("#/")) return;
-        let target;
-        try {
-          target = document.getElementById(decodeURIComponent(targetURL.hash.slice(1)));
-        } catch (_) {
-          return;
-        }
-        if (!target) return;
-        event.preventDefault();
-        // Scroll to the target element if it exists on the same page
-        $(`html, body, ${byCommon.APP_CONTAINER_SELECTOR}`)
-          .stop()
-          .animate({ scrollTop: $(target).offset().top - byCommon.SECTION_TOP_OVERHEAD }, byCommon.GLOBAL_TRANSITION_DURATION, "easeInOutExpo");
-        // Collapse the navbar after clicking the link
-        setTimeout(() => {
-          $(".navbar-collapse").collapse("hide");
-          if (window.innerWidth < 768 && $(byCommon.SIDEBAR_TOGGLE_ID).hasClass("bywr-sidebar-expanded")) {
-            $(byCommon.SIDEBAR_TOGGLE_ID).removeClass("bywr-sidebar-expanded");
-            $(byCommon.SIDEBAR_ID).removeClass("bywr-sidebar-expanded");
-            $(byCommon.APP_CONTAINER_SELECTOR).removeClass("bywr-sidebar-expanded");
-            $(byCommon.SIDEBAR_ID).scrollTop(0);
-          }
-        }, 333);
-      });
-    console.log("Init misc");
+  // ===== SECTION LINKS =====
+  let sectionObserver;
+  let scrollAnimation;
+  let $scrollArea;
+  let $currentLinks;
+
+  /** Resolve a document fragment by ID. The SPA router owns #/ paths. */
+  function hashTarget(hash) {
+    if (!hash || hash.startsWith("#/")) return null;
+    try {
+      return $("#" + $.escapeSelector(decodeURIComponent(hash.slice(1))))[0];
+    } catch {
+      return null;
+    }
   }
+
+  /** Leave routes, Bootstrap controls and links to other pages alone. */
+  function sectionTarget(link) {
+    if (link.target && link.target !== "_self") return null;
+    if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return null;
+    if ($(link).is('[download], [custom-folder="true"], [data-bs-toggle]:not([data-bs-toggle="tooltip"]), [data-bs-slide], [data-bs-slide-to], [role="tab"]')) return null;
+    return hashTarget(link.hash);
+  }
+
+  function stopSectionScroll() {
+    scrollAnimation?.stop();
+    $scrollArea?.off("scroll.byCommonSections");
+    $scrollArea = null;
+  }
+
+  /** Scroll only the panel containing the section, or the document for a full page. */
+  function scrollToSection(target, resume) {
+    stopSectionScroll();
+    const panel = $(target)
+      .parentsUntil("body")
+      .get()
+      .find((el) => el.scrollHeight > el.clientHeight && ["auto", "scroll"].includes($(el).css("overflow-y")));
+    const scroller = panel || document.scrollingElement;
+    const offset = panel ? panel.getBoundingClientRect().top + panel.clientTop : 0;
+    const padding = parseFloat($(scroller).css("scroll-padding-top")) || 0;
+    const margin = parseFloat($(target).css("scroll-margin-top")) || 0;
+    const top = scroller.scrollTop + target.getBoundingClientRect().top - offset - padding - margin - byCommon.SECTION_TOP_OVERHEAD;
+    const destination = Math.max(0, Math.min(top, scroller.scrollHeight - scroller.clientHeight));
+    const duration = $("html").hasClass("no-motion") ? 0 : byCommon.GLOBAL_TRANSITION_DURATION;
+    // A short section may never reach the midpoint. Follow the viewport again once the user scrolls on.
+    $scrollArea = $(panel || document).on("scroll.byCommonSections", () => {
+      if (scrollAnimation || Math.abs(scroller.scrollTop - destination) < 1) return;
+      stopSectionScroll();
+      resume();
+    });
+    // Keep Bootstrap's smooth scrolling from restarting the animation on every frame.
+    const scroll = (top) => scroller.scrollTo({ top, behavior: "instant" });
+    if (!duration) return scroll(destination);
+    const easing = $.easing.easeInOutExpo ? "easeInOutExpo" : "swing";
+    scrollAnimation = $({ y: scroller.scrollTop });
+    scrollAnimation.animate(
+      { y: destination },
+      {
+        duration,
+        easing,
+        step: scroll,
+        always() {
+          scrollAnimation = null;
+        }
+      }
+    );
+  }
+
+  /** Release the outgoing page's links, observer and in-flight scroll before the next scan. */
+  function clearSections() {
+    $(document).off("click.byCommonSections");
+    stopSectionScroll();
+    sectionObserver?.disconnect();
+    $currentLinks?.removeClass("active").removeAttr("aria-current");
+    sectionObserver = $currentLinks = null;
+  }
+
+  /** Track all links to each section, including links outside the sidebar. */
+  byCommon.initSections = function () {
+    clearSections();
+    const sections = new Map();
+    const visible = new Set();
+
+    function select(target) {
+      const $previous = $currentLinks;
+      $previous?.removeClass("active").removeAttr("aria-current");
+      $currentLinks = $(sections.get(target)).addClass("active").attr("aria-current", "location");
+      if ($previous?.is(".bywr-sidebar-option") || $currentLinks.is(".bywr-sidebar-option")) global.bySidebar?.updatePage();
+    }
+
+    function follow() {
+      if (!$scrollArea) select([...visible].at(-1));
+    }
+
+    function observe(entries, observer) {
+      if (observer !== sectionObserver) return;
+      // Keep both sections while reversing direction at a boundary.
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      follow();
+    }
+
+    function track(link) {
+      const target = sectionTarget(link);
+      if (!target) return;
+      if (!sections.has(target)) {
+        sections.set(target, []);
+        if (global.IntersectionObserver) {
+          sectionObserver ??= new IntersectionObserver(observe, { rootMargin: "-45% 0% -45%" });
+          sectionObserver.observe(target);
+        }
+      }
+      const links = sections.get(target);
+      if (!links.includes(link)) links.push(link);
+      return target;
+    }
+
+    function goTo(target) {
+      select(target);
+      scrollToSection(target, follow);
+    }
+
+    const SECTION_SELECTOR = 'a[href*="#"]';
+    $(SECTION_SELECTOR).each((_, link) => track(link));
+    const initial = hashTarget(location.hash);
+    if (initial) goTo(initial);
+
+    $(document).on("click.byCommonSections", SECTION_SELECTOR, function (event) {
+      if (event.isDefaultPrevented() || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = track(this);
+      if (!target) return;
+      event.preventDefault();
+      $(".navbar-collapse.show").collapse?.("hide");
+      global.bySidebar?.closeMobile();
+      goTo(target);
+    });
+  };
 
   /**
    * Reloads Google ReCaptcha if present
@@ -1413,13 +1512,13 @@
   byCommon.init = function ({ showWarn = byCommon.INIT_WARNINGS } = {}) {
     $(() => {
       console.log("Init _common.js");
-      initMisc();
       const options = { showWarn };
       initCaptcha(options);
       if (typeof byCommon.initBootstrap === "function") byCommon.initBootstrap(options);
       initSidebar(options);
       byCommon.initSubmenus();
       byCommon.initTheme();
+      byCommon.initSections();
       initCookieConsent(options);
       initParticles(options);
       if (typeof byCommon.initSelect2Keyboard === "function") byCommon.initSelect2Keyboard();
@@ -1434,5 +1533,7 @@
   if (global.MutationObserver) {
     new MutationObserver(() => $("[data-by-theme-toggle]").each(labelThemeToggle)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
+  $(document)
+    .on("bySPA:before-unload.byCommon", clearSections);
   byCommon.initialized = true;
 })(typeof window !== "undefined" ? window : this);

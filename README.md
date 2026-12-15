@@ -127,6 +127,12 @@ Fragments are trusted application HTML. Ordered external/inline scripts, `defer`
 
 Error pages replace the document; Back reloads a clean runtime, even while error-page scripts load.
 
+### Section links
+
+Use an ordinary link such as `href="#resume"` and give its section `id="resume"`. On each page load, `byCommon.init()` tracks the section crossing the middle of the viewport and marks every matching link with `.active` and `aria-current="location"`. The sidebar is optional. Call `byCommon.initSections()` to refresh the links after adding sections dynamically.
+
+Same-page links scroll the nearest scrollable panel or the document. Set `byCommon.GLOBAL_TRANSITION_DURATION = 0` for instant jumps. The accessibility motion setting also disables animation. Set `scroll-margin-top` in rem on a section to clear a fixed header. The existing `byCommon.SECTION_TOP_OVERHEAD` option accepts a numeric scroll offset. Hash routes such as `#/home` stay intact.
+
 ### Route metadata
 
 Add an optional `METADATA` map alongside `COMPONENT`. The `title`, `description`, and `image` strings supply the matching Open Graph and Twitter Card tags. `canonical` also sets `og:url`. Set `robots` or individual social fields such as `og:title`, `og:type`, and `twitter:card` directly. Explicit social fields take precedence. Use absolute public URLs for links and images.
