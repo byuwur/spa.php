@@ -1185,6 +1185,50 @@ test("glass utilities use rem radii and scale relative blur presets", async (t) 
   assert.equal(opaque.blur, "blur(0px)");
 });
 
+test("glass fields follow the kit theme and the accordion blurs only its panel", async (t) => {
+  const page = await loadKit(t);
+  const samples = await page.locator("#kit-glass [data-glass]").evaluateAll((rows) =>
+    rows.map((row) => {
+      const property = row.previousElementSibling.querySelector("code").textContent;
+      return Array.from(row.querySelectorAll(".bg-glass"), (panel) => {
+        const value = getComputedStyle(panel).getPropertyValue(property).trim();
+        // Minifiers can omit the leading zero in a fractional CSS value.
+        return value.startsWith(".") ? "0" + value : value;
+      });
+    })
+  );
+  assert.deepEqual(samples, [
+    ["5%", "0%", "25%", "50%", "75%", "100%"],
+    ["75%", "0%", "25%", "50%", "75%", "100%"],
+    ["0.5rem", "0rem", "0.25rem", "0.5rem", "0.75rem", "1rem"]
+  ]);
+  const field = page.locator("#glass-username");
+  const label = page.locator('label[for="glass-username"]');
+  const position = () => label.evaluate((el) => el.getBoundingClientRect().top - el.control.getBoundingClientRect().top);
+  const fill = () => field.evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.deepEqual(await field.evaluate((el) => [getComputedStyle(el).transitionDuration, byCommon.GLOBAL_TRANSITION_DURATION]), ["0.3s", 300]);
+  const themes = () => page.locator("[data-theme-surface]").evaluateAll((items) => items.map((el) => el.dataset.bsTheme));
+  assert.deepEqual(await themes(), ["light", "light", "light"]);
+  const light = await fill();
+  const resting = await position();
+  await label.click();
+  await waitForTransitions(page);
+  assert.ok((await position()) < resting);
+  await field.fill("Alex");
+  await field.blur();
+  await waitForTransitions(page);
+  assert.ok((await position()) < resting);
+  await page.locator("[data-theme-toggle]").click();
+  await waitForTransitions(page);
+  assert.deepEqual(await themes(), ["dark", "dark", "dark"]);
+  assert.notEqual(await fill(), light);
+
+  await page.addStyleTag({ content: ":root { --backdrop-blur: 0.25rem; }" });
+  const surfaces = page.locator("#glass-username, #glass-email, #kit-accordion, #kit-accordion .accordion-item");
+  const blur = await surfaces.evaluateAll((items) => items.map((el) => getComputedStyle(el).backdropFilter));
+  assert.deepEqual(blur, ["blur(4px)", "blur(4px)", "blur(4px)", "none", "none"]);
+});
+
 test("kit theme reaches the loader, viewport, stacked panels and Dropzone previews", async (t) => {
   const page = await loadKit(t);
   await page.evaluate(() => {

@@ -164,6 +164,24 @@
               </div>
             </div>
           </div>
+          <div id="kit-glass">
+            <h3 class="h5 mt-4 mb-3">Glass backgrounds</h3>
+            <h4 class="h6 mb-3">
+              Tint
+              <code class="ms-2">--glass-tint</code>
+            </h4>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4 text-center" data-glass="tint"></div>
+            <h4 class="h6 mb-3">
+              Opacity
+              <code class="ms-2">--glass-opacity</code>
+            </h4>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4 text-center" data-glass="opacity"></div>
+            <h4 class="h6 mb-3">
+              Blur
+              <code class="ms-2">--backdrop-blur</code>
+            </h4>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 text-center glass-opacity-0" data-glass="blur"></div>
+          </div>
         </section>
         <section id="kit-typography" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-typography-title">
           <span class="small text-uppercase fw-bold text-body-secondary">02</span>
@@ -984,6 +1002,12 @@
       #ui-kit > .container > section {
         scroll-margin-top: calc(var(--kit-nav-top) + var(--kit-nav-height));
       }
+      #kit-glass .glass-sample {
+        background: linear-gradient(120deg, transparent 55%, #fff9 55% 60%, transparent 60% 65%, #fff9 65% 67%, transparent 67%), var(--kit-backdrop);
+      }
+      #kit-glass .bg-glass {
+        height: 3.5rem;
+      }
     </style>
     <script>
       (async () => {
@@ -1019,6 +1043,27 @@
           $("#ui-kit").removeClass("app-container");
           byCommon.init();
         }
+
+        $("#kit-glass [data-glass]").each(function () {
+          const row = $(this);
+          const name = row.attr("data-glass");
+          const property = name === "blur" ? "--backdrop-blur" : "--glass-" + name;
+          const base = row.css(property);
+          for (const step of [null, 0, 25, 50, 75, 100]) {
+            const modifier = step === null ? "" : `glass-${name}-${step}`;
+            const value = step === null ? "Default · " + base : name === "blur" ? step / 100 + "rem" : step + "%";
+            const sample = $(/* HTML */ `
+              <figure class="col mb-0">
+                <div class="glass-sample rounded p-3"><div class="bg-glass rounded ${modifier}"></div></div>
+                <figcaption class="small fw-semibold mt-2">
+                  <span></span>
+                  <code class="d-block text-break fw-normal">.${modifier || "bg-glass"}</code>
+                </figcaption>
+              </figure>
+            `).appendTo(row);
+            sample.find("span").text(value);
+          }
+        });
 
         // WebKit does not focus buttons on click. The popover closes on blur.
         $('#kit-overlays [data-bs-toggle="popover"]').on("click", function () {
