@@ -187,17 +187,23 @@ Requires native `CompressionStream`/`DecompressionStream` support for `deflate-r
 
 ### Ordered assets
 
-Load [\_load.js](_load.js) before calling `byLoad()`. It loads CSS and classic scripts in array order. Await required assets before initializing the app.
-
 ```html
-<script src="https://cdn.jsdelivr.net/gh/byuwur/spa.js@latest/_load.min.js"></script>
+<p id="status" role="status">Loading...</p>
+<script src="./spa.php/_load.js"></script>
 <script>
-  const host = "https://cdn.jsdelivr.net/gh/byuwur/spa.js@latest";
-  byLoad(["/css/bootstrap.min.css", "/js/jquery.min.js"], { host, defer: false }).catch(console.error);
+  byLoad(["/css/bootstrap.min.css", "/js/jquery.min.js"], { host: "./spa.php" })
+    .then(() => $("#status").text("Ready").addClass("text-success"))
+    .catch((error) => {
+      document.querySelector("#status").textContent = error.message;
+    });
 </script>
 ```
 
-`defer` defaults to true and waits for DOM parsing. Use false for early CSS. A leading slash uses `host`; relative paths resolve against the document. Absolute and data URLs also work. Use `before` to position styles, and `{ path, attributes, optional }` for individual files. Optional failures resolve to `null`; required failures reject. Duplicate URLs share their request, and failed loads can be retried.
+`byLoad(files, options)` returns a Promise for the loaded elements in order. Each stylesheet or classic script finishes loading before the next starts. Separate calls can overlap. Await the batch before using the libraries.
+
+- **Paths.** `host` prefixes paths starting with `/`. Relative paths use `document.baseURI`. Absolute URLs and CSS or JavaScript data URLs also work. For jsDelivr, use `https://cdn.jsdelivr.net/gh/byuwur/spa.php@latest/_load.min.js` and set `host` to `https://cdn.jsdelivr.net/gh/byuwur/spa.php@latest`.
+- **Timing.** The default `defer: true` waits for `DOMContentLoaded`. Use `defer: false` for early CSS. Pass a child of `document.head` as `before` to insert assets ahead of it.
+- **Failures.** A required request failure stops the batch and keeps earlier successes. An entry such as `{ path: "./print.css", attributes: { media: "print" }, optional: true }` yields `null` on request failure. Invalid descriptors still reject. A repeated URL shares the first request and its attributes. Failed requests can be retried.
 
 ### Page transitions
 
