@@ -64,7 +64,8 @@ for (const archive of manifest.packages.filter((archive) => ["regular", "minifie
         assert.ok(!file.file.startsWith("/") && !file.file.split("/").includes(".."));
         assert.equal(sha256(entries[file.file]), file.sha256);
         if (file.file.endsWith("/")) continue;
-        const filename = config.kind === "easy" ? file.file.replace(/\.min\.(js|css)$/, ".$1") : file.file;
+        const suffix = [".min.js", ".min.css"].find((ext) => file.file.endsWith(ext));
+        const filename = config.kind === "easy" && suffix ? file.file.slice(0, -suffix.length) + path.extname(file.file) : file.file;
         const destination = path.join(extracted, filename);
         await fs.mkdir(path.dirname(destination), { recursive: true });
         await fs.writeFile(destination, entries[file.file]);

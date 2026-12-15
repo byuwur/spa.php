@@ -21,6 +21,18 @@ import { buildEditions } from "./editions.mjs";
 import { config, dist, finishBuild, git, releaseChangelog, root, sha256, validateTag } from "./release.mjs";
 
 // ===== ASSET MINIFICATION =====
+/** Only root-level underscore files are framework modules. */
+function frameworkFile(file, extensions) {
+  const { dir, name, ext } = path.posix.parse(file);
+  return !dir && name.startsWith("_") && name.length > 1 && extensions.includes(ext);
+}
+
+/** Insert the minification suffix before the final extension, including on multi-part names. */
+function minifiedName(file) {
+  const ext = path.extname(file);
+  return [".js", ".css"].includes(ext) ? file.slice(0, -ext.length) + ".min" + ext : file;
+}
+
 /**
  * Prefer jsDelivr's generated minification of the exact committed source; edited files stay local.
  * @param {string} file Repository-relative authored JS/CSS filename.
@@ -31,7 +43,7 @@ import { config, dist, finishBuild, git, releaseChangelog, root, sha256, validat
  */
 export async function minified(file, source, commit, { offline = false, request = fetch } = {}) {
   const loader = path.extname(file).slice(1);
-  const url = `https://cdn.jsdelivr.net/gh/${config.repository}@${commit}/${file.replace(/\.(js|css)$/, ".min.$1")}`;
+  const url = `https://cdn.jsdelivr.net/gh/${config.repository}@${commit}/${minifiedName(file)}`;
   if (!offline) {
     try {
       const committed = execFileSync("git", ["show", `${commit}:${file}`], {
@@ -93,7 +105,7 @@ export async function buildRelease(tag, options = {}) {
     packages: []
   };
   const tracked = git("ls-files", "-z").split("\0").filter(Boolean);
-  const selected = [...new Set([...config.files, ...tracked.filter((file) => config.directories.some((directory) => file.startsWith(`${directory}/`)) || /^_[^/]+\.(js|css|php|html)$/.test(file))])];
+  const selected = [...new Set([...config.files, ...tracked.filter((file) => config.directories.some((directory) => file.startsWith(`${directory}/`)) || frameworkFile(file, [".js", ".css", ".php", ".html"]))])];
   assert.ok(selected.length > 2, "No runtime files found");
   const regular = {};
   const compressed = {};
@@ -104,10 +116,10 @@ export async function buildRelease(tag, options = {}) {
     const bytes = await fs.readFile(path.join(root, file));
     regular[file] = bytes;
     compressed[file] = bytes;
-    const authored = config.kind === "easy" ? config.runtime.includes(file) : config.kind === "spa" && /^_[^/]+\.(js|css)$/.test(file);
+    const authored = config.kind === "easy" ? config.runtime.includes(file) : config.kind === "spa" && frameworkFile(file, [".js", ".css"]);
     if (!authored) continue;
     const result = await minified(file, bytes, changelog.commit, options);
-    const name = config.kind === "easy" ? file.replace(/\.(js|css)$/, ".min.$1") : file;
+    const name = config.kind === "easy" ? minifiedName(file) : file;
     delete compressed[file];
     compressed[name] = result.bytes;
     manifest.minification.push({
