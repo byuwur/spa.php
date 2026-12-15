@@ -12,7 +12,7 @@
     <title>BONYUR's SPA UI kit</title>
   </head>
   <body>
-    <div class="bg-body-tertiary text-body app-container" lang="en" data-demo-surface data-bs-theme="light" id="ui-kit">
+    <div class="bg-body-tertiary text-body app-container" lang="en" data-demo-surface data-bs-theme="light" id="ui-kit" style="--kit-backdrop: linear-gradient(120deg, var(--secondary-color), #68a 45%, #c56 45%, var(--primary-color))">
       <header class="py-4 bg-body border-bottom">
         <div class="container ps-4 pe-2 pe-sm-4">
           <div class="d-flex align-items-center justify-content-between gap-2 py-3 me-5 mb-3">
@@ -347,8 +347,8 @@
               </select>
             </div>
           </div>
-          <div id="kit-fields" class="row g-3">
-            <div class="col-12 col-lg-4">
+          <div id="kit-fields" class="row row-cols-1 row-cols-lg-2 row-cols-xxl-4 g-3">
+            <div class="col">
               <div class="p-3 bg-body border h-100">
                 <h3 class="h6 mb-2">Bootstrap</h3>
                 <p class="small">
@@ -362,11 +362,11 @@
                 </div>
                 <div data-field="bootstrap" class="mt-3">
                   <label for="bootstrap-email" class="form-label">Email address</label>
-                  <input id="bootstrap-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+                  <input id="bootstrap-email" type="email" class="form-control" value="alex@ui.test" placeholder=" " autocomplete="off" />
                 </div>
               </div>
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col">
               <div class="p-3 bg-body border h-100">
                 <h3 class="h6 mb-2">Shards</h3>
                 <p class="small">
@@ -380,11 +380,11 @@
                 </div>
                 <div data-field="shards" class="mt-3">
                   <label for="shards-email" class="form-label">Email address</label>
-                  <input id="shards-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+                  <input id="shards-email" type="email" class="form-control" value="alex@ui.test" placeholder=" " autocomplete="off" />
                 </div>
               </div>
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col">
               <div class="p-3 bg-body border h-100">
                 <h3 class="h6 mb-2">Material</h3>
                 <p class="small">
@@ -398,15 +398,39 @@
                 </div>
                 <div data-field="material" class="mt-3">
                   <label for="material-email" class="form-label">Email address</label>
-                  <input id="material-email" type="email" class="form-control" value="alex@example.com" placeholder=" " autocomplete="off" />
+                  <input id="material-email" type="email" class="form-control" value="alex@ui.test" placeholder=" " autocomplete="off" />
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="bg-body border h-100">
+                <div class="p-3">
+                  <h3 class="h6 mb-2">Material glass</h3>
+                  <p class="small mb-0">
+                    <code>.field-material-glass</code>
+                    <br />
+                    <code>data-field="material-glass"</code>
+                  </p>
+                </div>
+                <div class="p-3" style="background: var(--kit-backdrop)">
+                  <div class="field-material-glass">
+                    <i class="fas fa-user field-icon" aria-hidden="true"></i>
+                    <label for="glass-username" class="form-label">Username</label>
+                    <input id="glass-username" class="form-control" placeholder=" " autocomplete="off" />
+                  </div>
+                  <div data-field="material-glass" class="mt-3">
+                    <i class="fas fa-envelope field-icon" aria-hidden="true"></i>
+                    <label for="glass-email" class="form-label">Email address</label>
+                    <input id="glass-email" type="email" class="form-control" value="alex@ui.test" placeholder=" " autocomplete="off" />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+          <!-- prettier-ignore -->
           <p class="form-text mb-4">
             For Material fields, use
-            <code>placeholder=" "</code>
-            . Focus an empty field, type, then leave it to see the label stay above the value.
+            <code>placeholder=" "</code>. Focus an empty field, type, then leave it to see the label stay above the value.
           </p>
           <div class="row g-3">
             <div class="col-lg-6">

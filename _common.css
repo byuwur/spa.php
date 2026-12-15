@@ -858,16 +858,34 @@ a.text-secondary:any-link,
 .form-select:focus {
   border-color: var(--primary-foreground);
 }
+/* ===== FORM CONTROLS ===== */
+:where(.form-control, .form-select, .input-group-text, .form-label, .form-check, .form-switch, form .btn),
+:where(.field-material-glass, [data-field="material-glass"], .color-preview, .pickr, .pcr-app, .select2-container, .font-preview) {
+  --control-factor: calc(var(--ui-scale) * var(--control-scale));
+  --control-unit: calc(1rem * var(--control-factor));
+  --control-line-height: calc(1.5 * var(--control-unit));
+  --control-height: calc(var(--form-control-height) * var(--control-factor));
+  /* Keep the border at its native width while the text and padding scale. */
+  --control-padding-y: max(0rem, (var(--control-height) - var(--control-line-height)) / 2 - var(--bs-border-width, 0.0625rem));
+}
+:is(.form-control, .form-select, .input-group-text):not(:where(.form-control-sm, .form-control-lg, .form-control-color, .form-select-sm, .form-select-lg, [type="file"]), :where(.form-floating, .input-group-sm, .input-group-lg) > *) {
+  font-size: var(--control-unit);
+  padding-block: var(--control-padding-y);
+}
+.form-check {
+  font-size: var(--control-unit);
+}
 /* ===== FIELD VARIANTS ===== */
 .form-label {
-  margin-bottom: 0.25rem;
-  font-size: calc(1rem * var(--field-label-scale));
+  --label-scale: calc(var(--field-label-scale) * var(--label-multiplier, 1));
+  margin-bottom: calc(var(--field-label-gap) * var(--control-factor));
+  font-size: calc(var(--control-unit) * var(--label-scale));
 }
 .form-label-sm {
-  --field-label-scale: 0.625;
+  --label-multiplier: var(--scale-sm);
 }
 .form-label-lg {
-  --field-label-scale: 0.875;
+  --label-multiplier: var(--scale-lg);
 }
 /* Bootstrap is the default. Both spellings accept a local accent. */
 :is(.field-bootstrap, [data-field="bootstrap"], .field-shards, [data-field="shards"]) > :is(.form-control, .form-select) {
@@ -884,16 +902,18 @@ a.text-secondary:any-link,
 [data-field="shards"] {
   & > :is(.form-control, .form-select) {
     border-color: var(--bs-border-color-translucent, #bcd);
-    min-height: var(--form-control-height);
-    padding-inline-start: 1rem;
-    font-size: 0.95rem;
+    min-height: var(--control-height);
+    padding-inline-start: var(--control-unit);
+    font-size: calc(0.95 * var(--control-unit));
     font-weight: 300;
     border-radius: 0.375rem;
   }
 }
 /* Only the label, control and underline overlap. Help and validation stay in flow. */
 .field-material,
-[data-field="material"] {
+[data-field="material"],
+.field-material-glass,
+[data-field="material-glass"] {
   --field-border: var(--bs-secondary-color, #777);
   --field-ink: var(--field-accent, var(--primary-foreground));
   display: grid;
@@ -901,14 +921,14 @@ a.text-secondary:any-link,
 
   & > :is(.form-control, .form-select) {
     grid-area: 1 / 1;
-    margin-top: 0.875rem;
+    margin-top: calc(0.875 * var(--control-unit));
     padding-inline-start: 0;
     border: 0;
     border-bottom: calc(2 * var(--bs-border-width)) solid var(--field-border);
     border-radius: 0;
   }
   & > :is(.form-control, .form-select):not(:disabled, [readonly]) {
-    background-color: transparent;
+    background-color: var(--field-bg, transparent);
   }
   & > .form-label {
     grid-area: 1 / 1;
@@ -916,10 +936,10 @@ a.text-secondary:any-link,
     z-index: 1;
     margin: 0;
     color: var(--field-ink);
-    font-size: 1rem;
+    font-size: var(--control-unit);
     line-height: 1.5;
     transform-origin: left top;
-    transform: scale(var(--field-label-scale));
+    transform: scale(var(--label-scale));
     cursor: text;
   }
   & > .form-label:dir(rtl) {
@@ -927,7 +947,7 @@ a.text-secondary:any-link,
   }
   &:has(> .form-control:placeholder-shown:not(:focus)) > .form-label {
     color: var(--bs-secondary-color);
-    transform: translateY(1.25rem);
+    transform: translateY(var(--field-label-offset, calc(0.875 * var(--control-unit) + var(--control-padding-y))));
   }
   & > .form-control:not(:focus)::placeholder {
     color: transparent;
@@ -954,6 +974,34 @@ a.text-secondary:any-link,
     }
   }
 }
+.field-material-glass,
+[data-field="material-glass"] {
+  --field-inset: var(--control-unit);
+  --field-label-offset: calc(0.75 * var(--control-unit));
+  --field-bg: var(--glass-bg);
+
+  &:has(> .field-icon) {
+    --field-inset: calc(3 * var(--control-unit));
+  }
+  & > :is(.form-control, .form-select) {
+    margin-top: 0;
+    padding-block: var(--control-line-height) calc(0.5 * var(--control-unit));
+    padding-inline-start: var(--field-inset);
+  }
+  & > .form-label {
+    margin-block-start: calc(var(--field-label-gap) * var(--control-factor));
+    margin-inline-start: var(--field-inset);
+  }
+  & > .field-icon {
+    grid-area: 1 / 1;
+    place-self: center start;
+    font-size: var(--control-unit);
+    margin-inline-start: var(--control-unit);
+    color: var(--bs-body-color);
+    z-index: 1;
+    pointer-events: none;
+  }
+}
 .form-check-input:checked,
 .form-check-input[type="checkbox"]:indeterminate {
   background-color: var(--primary-color);
@@ -974,15 +1022,15 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
 .form-switch.form-switch-lg {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 1.75rem;
+  gap: calc(0.5 * var(--control-unit));
+  min-height: calc(1.75 * var(--control-unit));
   padding-left: 0;
 }
 .form-switch.form-switch-lg .form-check-input {
   float: none;
   flex-shrink: 0;
-  width: 2.75rem;
-  height: 1.5rem;
+  width: calc(2.75 * var(--control-unit));
+  height: var(--control-line-height);
   margin: 0;
 }
 .form-range::-webkit-slider-thumb {
@@ -1005,8 +1053,8 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
 }
 .color-preview {
   display: block;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--control-line-height);
+  height: var(--control-line-height);
   flex-shrink: 0;
 }
 [data-bs-theme="dark"] .form-control[readonly] {
@@ -1099,23 +1147,26 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
+  font-size: calc(1.125 * var(--control-unit));
+  line-height: calc(1.75 * var(--control-unit));
 }
 .font-preview {
-  min-height: 2rem;
-  font-size: 1.25rem;
+  min-height: calc(2 * var(--control-unit));
+  font-size: calc(1.25 * var(--control-unit));
   overflow-wrap: anywhere;
 }
 .pickr .pcr-button {
-  width: var(--form-control-height);
-  height: var(--form-control-height);
+  width: var(--control-height);
+  height: var(--control-height);
 }
 form .btn:not(.btn-sm, .btn-lg),
 .pcr-app .pcr-interaction input,
 .select2-container .select2-selection,
 .select2-search--dropdown .select2-search__field {
-  min-height: var(--form-control-height);
+  min-height: var(--control-height);
+}
+.select2-container {
+  font-size: var(--control-unit);
 }
 .select2-container--default .select2-selection {
   border-color: var(--bs-border-color);
@@ -1125,7 +1176,7 @@ form .btn:not(.btn-sm, .btn-lg),
   height: auto;
 }
 .select2-container .select2-selection--single .select2-selection__rendered {
-  padding: 0.375rem 2rem 0.375rem 0.75rem;
+  padding: var(--control-padding-y) 2rem var(--control-padding-y) 0.75rem;
   line-height: 1.5;
 }
 .select2-container .select2-selection--single .select2-selection__arrow {
@@ -1134,19 +1185,19 @@ form .btn:not(.btn-sm, .btn-lg),
   height: 100%;
 }
 .select2-container .select2-selection--multiple {
-  padding: 0 0.75rem 0.375rem;
+  padding: 0 0.75rem var(--control-padding-y);
 }
 .select2-container .select2-selection--multiple .select2-selection__placeholder {
-  padding-top: 0.375rem;
+  padding-top: var(--control-padding-y);
   color: var(--bs-secondary-color);
 }
 .select2-container .select2-selection--multiple .select2-selection__choice {
-  margin: 0.375rem 0.375rem 0 0;
-  line-height: calc(1.5rem - 2 * var(--bs-border-width));
+  margin: var(--control-padding-y) 0.375rem 0 0;
+  line-height: calc(var(--control-line-height) - 2 * var(--bs-border-width));
 }
 .select2-container .select2-search--inline .select2-search__field {
-  height: 1.5rem;
-  margin: 0.375rem 0 0;
+  height: var(--control-line-height);
+  margin: var(--control-padding-y) 0 0;
   font-family: inherit;
 }
 .select2-container .select2-search--inline .select2-search__field::placeholder {

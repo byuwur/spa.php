@@ -673,26 +673,55 @@ test("UI kit label sizes keep the field gap and update only the labels in the ex
   await page.locator("#bootstrap-username").fill("Private input");
 
   for (const [modifier, size] of [
-    ["form-label-sm", 0.625],
-    ["form-label-lg", 0.875],
-    ["", 0.75]
+    ["form-label-sm", 10.2],
+    ["form-label-lg", 13.8],
+    ["", 12]
   ]) {
     await page.locator("#kit-label-size").selectOption(modifier);
     await waitForTransitions(page);
     const dimensions = await page.locator("#kit-fields label").evaluateAll((labels) => {
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const gap = labels[0].control.getBoundingClientRect().top - labels[0].getBoundingClientRect().bottom;
       const sizes = labels.map((label) => {
         const style = getComputedStyle(label);
         const scale = style.transform === "none" ? 1 : new DOMMatrixReadOnly(style.transform).a;
-        return (parseFloat(style.fontSize) * scale) / rem;
+        return Number((parseFloat(style.fontSize) * scale).toFixed(1));
       });
-      return { gap: gap / rem, sizes };
+      return { gap: Number(gap.toFixed(1)), sizes };
     });
-    assert.deepEqual(dimensions, { gap: 0.25, sizes: [size, size, size, size, 1, size] });
+    assert.deepEqual(dimensions, { gap: 4, sizes: [size, size, size, size, 16, size, 16, size] });
     const classes = modifier ? "form-label " + modifier : "form-label";
     assert.equal(await code.inputValue(), initial.replaceAll('class="form-label"', 'class="' + classes + '"'));
   }
+});
+
+test("glass utilities use rem radii and scale relative blur presets", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <section style="--backdrop-blur: 0.75rem">
+      <main class="glass-tint-25 glass-opacity-50 glass-blur-25">
+        <div class="bg-glass">Glass</div>
+        <div class="accordion glass-blur-100"></div>
+        <div class="field-material-glass bg-blurred-subtle"><input class="form-control" /></div>
+        <div class="bg-glass glass-opacity-100 glass-blur-0"></div>
+      </main>
+      <div id="reference" class="bg-glass" style="--glass-tint: 25%; --glass-opacity: 50%"></div>
+    </section>
+  `);
+  await loadCommonStyles(page);
+  const reference = await page.locator("#reference").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const [glass, accordion, wrapper, field, opaque] = await page.locator("main > div, input").evaluateAll((items) =>
+    items.map((el) => {
+      const style = getComputedStyle(el);
+      return { color: style.backgroundColor, blur: style.backdropFilter, opacity: style.opacity };
+    })
+  );
+  assert.deepEqual(glass, { color: reference, blur: "blur(4px)", opacity: "1" });
+  assert.deepEqual(accordion, { ...glass, blur: "blur(16px)" });
+  assert.equal(wrapper.blur, "none");
+  assert.deepEqual(field, { ...glass, blur: "blur(2px)" });
+  assert.notEqual(opaque.color, reference);
+  assert.equal(opaque.blur, "blur(0px)");
 });
 
 test("font loading works before jQuery and the picker attaches once after Select2 loads", async (t) => {
