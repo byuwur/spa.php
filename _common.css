@@ -386,9 +386,40 @@ th {
   outline: 0.125rem solid var(--bs-emphasis-color, var(--primary-color));
   outline-offset: 0.125rem;
 }
+.bg-glass,
+.field-material-glass,
+[data-field="material-glass"],
+.accordion,
+.bywr-flyout[popover] {
+  --glass-tinted-color: color-mix(in srgb, var(--primary-color) var(--glass-tint), light-dark(var(--glass-light-color), var(--glass-dark-color)));
+  --glass-bg: color-mix(in srgb, var(--glass-tinted-color) var(--glass-opacity), transparent);
+}
 .accordion {
+  --accordion-factor: calc(var(--ui-scale) * var(--accordion-scale));
+  --bs-accordion-btn-padding-x: calc(var(--accordion-padding-x) * var(--accordion-factor));
+  --bs-accordion-btn-padding-y: calc(var(--accordion-padding-y) * var(--accordion-factor));
+  --bs-accordion-body-padding-x: var(--bs-accordion-btn-padding-x);
+  --bs-accordion-body-padding-y: var(--bs-accordion-btn-padding-y);
+  --bs-accordion-btn-icon-width: calc(1.25rem * var(--accordion-factor));
   --bs-accordion-active-color: var(--bs-accordion-btn-color);
-  --bs-accordion-active-bg: color-mix(in srgb, currentColor 12.5%, var(--bs-accordion-btn-bg));
+  --bs-accordion-active-bg: color-mix(in srgb, var(--primary-foreground) var(--accordion-active-tint), var(--bs-accordion-btn-bg));
+  --bs-accordion-bg: transparent;
+  --bs-accordion-border-color: light-dark(var(--dark-clear), var(--light-transparent));
+}
+/* Keep the tint above a section overlay, with one blur per panel. */
+.bg-glass,
+:where(.accordion:not(.has-overlay)),
+.accordion.has-overlay > .accordion-item {
+  background-color: var(--glass-bg);
+}
+.accordion:not(.accordion-flush, .bywr-sidebar, .has-overlay) {
+  border-radius: var(--bs-accordion-border-radius);
+}
+.accordion-button {
+  font-size: calc(1rem * var(--accordion-factor, 1));
+}
+.accordion:not(.bywr-accordion) .accordion-button {
+  font-weight: 600;
 }
 .accordion-button::after,
 .accordion-button:not(.collapsed)::after {
@@ -399,6 +430,10 @@ th {
   outline-offset: -0.125rem;
 }
 /* ===== BACKGROUND COLORS AND TEXTS ===== */
+.bg-glass {
+  color: var(--bs-body-color);
+  color: contrast-color(var(--glass-tinted-color));
+}
 .bg-primary {
   background: var(--primary-color) !important;
   color: contrast-color(var(--primary-color));
@@ -462,6 +497,7 @@ th {
     color: #000;
   }
 }
+.bg-glass,
 .bg-primary,
 .bg-secondary,
 .bg-tertiary,
@@ -1364,28 +1400,123 @@ form .btn:not(.btn-sm, .btn-lg),
 .overlay-tertiary {
   background: var(--tertiary-color);
 }
-/* ===== FX ===== */
-.blurred {
-  filter: blur(0.5rem);
+/* ===== GLASS ===== */
+.glass-tint-0 {
+  --glass-tint: 0%;
 }
-.blurred-subtle {
-  filter: blur(0.25rem);
+.glass-tint-5 {
+  --glass-tint: 5%;
 }
-.blurred-subtlest {
-  filter: blur(0.125rem);
+.glass-tint-10 {
+  --glass-tint: 10%;
 }
-.bg-blurred {
-  backdrop-filter: blur(0.5rem);
+.glass-tint-25 {
+  --glass-tint: 25%;
 }
+.glass-tint-50 {
+  --glass-tint: 50%;
+}
+.glass-tint-75 {
+  --glass-tint: 75%;
+}
+.glass-tint-90 {
+  --glass-tint: 90%;
+}
+.glass-tint-95 {
+  --glass-tint: 95%;
+}
+.glass-tint-100 {
+  --glass-tint: 100%;
+}
+.glass-opacity-0 {
+  --glass-opacity: 0%;
+}
+.glass-opacity-5 {
+  --glass-opacity: 5%;
+}
+.glass-opacity-10 {
+  --glass-opacity: 10%;
+}
+.glass-opacity-25 {
+  --glass-opacity: 25%;
+}
+.glass-opacity-50 {
+  --glass-opacity: 50%;
+}
+.glass-opacity-75 {
+  --glass-opacity: 75%;
+}
+.glass-opacity-90 {
+  --glass-opacity: 90%;
+}
+.glass-opacity-95 {
+  --glass-opacity: 95%;
+}
+.glass-opacity-100 {
+  --glass-opacity: 100%;
+}
+/* ===== BLUR ===== */
+.glass-blur-0 {
+  --backdrop-blur: 0rem;
+}
+.glass-blur-5 {
+  --backdrop-blur: 0.05rem;
+}
+.glass-blur-10 {
+  --backdrop-blur: 0.1rem;
+}
+.glass-blur-25 {
+  --backdrop-blur: 0.25rem;
+}
+.glass-blur-50 {
+  --backdrop-blur: 0.5rem;
+}
+.glass-blur-60 {
+  --backdrop-blur: 0.6rem;
+}
+.glass-blur-65 {
+  --backdrop-blur: 0.65rem;
+}
+.glass-blur-75 {
+  --backdrop-blur: 0.75rem;
+}
+.glass-blur-85 {
+  --backdrop-blur: 0.85rem;
+}
+.glass-blur-90 {
+  --backdrop-blur: 0.9rem;
+}
+.glass-blur-95 {
+  --backdrop-blur: 0.95rem;
+}
+.glass-blur-100 {
+  --backdrop-blur: 1rem;
+}
+.blurred-subtle,
 .bg-blurred-subtle {
-  backdrop-filter: blur(0.25rem);
+  --blur-scale: 0.5;
 }
+.blurred-subtlest,
 .bg-blurred-subtlest {
-  backdrop-filter: blur(0.125rem);
+  --blur-scale: 0.25;
+}
+.blurred,
+.blurred-subtle,
+.blurred-subtlest {
+  filter: blur(calc(var(--blur-radius) * var(--blur-scale)));
+}
+:is(.bg-blurred, .bg-blurred-subtle, .bg-blurred-subtlest):not(.field-material-glass, [data-field="material-glass"], .accordion.has-overlay),
+.bg-glass,
+:where(.accordion:not(.has-overlay)),
+.accordion.has-overlay > .accordion-item,
+.bywr-flyout[popover],
+:is(.field-material-glass, [data-field="material-glass"]) > :is(.form-control, .form-select) {
+  backdrop-filter: blur(calc(var(--backdrop-blur) * var(--blur-scale)));
 }
 .no-blur {
-  filter: blur(0) !important;
-  backdrop-filter: blur(0) !important;
+  --blur-scale: 0;
+  filter: none !important;
+  backdrop-filter: none !important;
 }
 /* ===== ICONS ===== */
 .fab-sm {
@@ -1651,7 +1782,7 @@ form .btn:not(.btn-sm, .btn-lg),
   color: #fff !important;
   font-size: 0.75rem !important;
   background: var(--dark-color) !important;
-  backdrop-filter: blur(0.125rem) !important;
+  backdrop-filter: blur(calc(var(--backdrop-blur) / 4)) !important;
 }
 .vjs-current-time,
 .vjs-duration,
