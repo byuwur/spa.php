@@ -1069,6 +1069,41 @@ test("unthemed panels use the light palette and respect a dark parent", async (t
   }
 });
 
+test("UI scale keeps inputs, pickers and Dropzone layers aligned", async (t) => {
+  const page = await loadKit(t);
+  await page.locator("#demo-select + .select2-container").waitFor();
+  await page.evaluate(() => {
+    $("#demo-select").val(["bootstrap", "jquery"]).trigger("change");
+    Dropzone.forElement("#demo-dropzone").addFile(new File(["test"], "notes.txt"));
+  });
+  const fields = page.locator("#bootstrap-username, #shards-username, #material-username, #kit-select, #demo-color, #libraries-demo .select2-selection");
+  const preview = page.locator("#demo-dropzone .dz-preview, #demo-dropzone .dz-image, #demo-dropzone .dz-details");
+  for (const [preset, factor] of [
+    ["ui-xs", 0.75],
+    ["ui-sm", 0.85],
+    ["ui-lg", 1.15],
+    ["ui-xl", 1.25],
+    ["ui-md", 1]
+  ]) {
+    await page.locator("#kit-scale").selectOption(preset);
+    await waitForTransitions(page);
+    const heights = await fields.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height));
+    assert.equal(heights.length, 7);
+    for (const height of heights) assert.ok(Math.abs(height - 38 * factor) < 1, preset + " field height " + height);
+    const font = await page.locator("#libraries-demo .font-preview").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    assert.ok(Math.abs(font - 20 * factor) < 0.1);
+    assert.deepEqual(await preview.evaluateAll((items) => items.map((item) => item.offsetHeight)), Array(3).fill(Math.round(160 * factor)));
+  }
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.locator("#kit-scale").selectOption("ui-xl");
+  await waitForTransitions(page);
+  assert.ok(await page.locator("#demo-dropzone").evaluate((el) => el.scrollWidth <= el.clientWidth));
+  assert.ok(await preview.evaluateAll((items) => items.every((el) => el.offsetHeight === el.offsetWidth && el.offsetWidth === items[0].offsetWidth)));
+  assert.ok(await page.locator("#glass-email").evaluate((el) => el.scrollWidth <= el.clientWidth));
+  assert.ok(await page.locator("#demo-pagination").evaluate((el) => el.offsetTop > el.previousElementSibling.offsetTop));
+});
+
 test("UI scale multiplies host settings and resets inside a nested group", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());
@@ -1148,6 +1183,39 @@ test("glass utilities use rem radii and scale relative blur presets", async (t) 
   assert.deepEqual(field, { ...glass, blur: "blur(2px)" });
   assert.notEqual(opaque.color, reference);
   assert.equal(opaque.blur, "blur(0px)");
+});
+
+test("kit theme reaches the loader, viewport, stacked panels and Dropzone previews", async (t) => {
+  const page = await loadKit(t);
+  await page.evaluate(() => {
+    Object.assign(document.body.dataset, { themeSurface: "", bsTheme: "light" });
+    document.body.insertAdjacentHTML("beforeend", '<div id="spa-loader" hidden></div>');
+    Dropzone.forElement("#demo-dropzone").addFile(new File(["test"], "notes.txt"));
+  });
+  const palette = () =>
+    page.evaluate(() => {
+      const style = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
+      return {
+        loader: style("#spa-loader").backgroundColor,
+        text: style("#spa-loader").color,
+        scrollbar: style("html").scrollbarColor || style("html").getPropertyValue("--scrollbar-track"),
+        panel: style("#kit-grid .app-content").backgroundColor,
+        sheet: style("#kit-grid .app-content", "::before").backgroundImage,
+        title: style("#kit-grid .app-title", "::after").backgroundImage,
+        accordion: style("#kit-accordion").backgroundColor,
+        file: style(".dz-details").backgroundColor,
+        filename: style(".dz-filename span").color,
+        track: style(".dz-progress").backgroundColor,
+        progress: style(".dz-upload").backgroundColor,
+        success: style(".dz-success-mark").backgroundColor,
+        error: style(".dz-error-message").backgroundColor
+      };
+    });
+  const light = await palette();
+  await page.locator("[data-theme-toggle]").click();
+  await waitForTransitions(page);
+  const dark = await palette();
+  for (const key of Object.keys(dark)) assert.notEqual(light[key], dark[key], key);
 });
 
 test("font loading works before jQuery and the picker attaches once after Select2 loads", async (t) => {
@@ -1828,6 +1896,30 @@ test("accessibility labels and Bootstrap tooltips follow the host language", asy
     await page.mouse.move(200, 200);
   }
   assert.equal(await page.getByRole("button", { name: "Reset" }).count(), 1);
+});
+
+test("kit accordions animate from zero when switching and back to zero on close", async (t) => {
+  const page = await loadKit(t);
+  const panel = page.locator("#kit-answer-two");
+  await panel.evaluate((el) => (el.dataset.bsTheme = "light"));
+  for (const opening of [true, false]) {
+    const heights = await panel.evaluate(async (el) => {
+      const collapse = bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+      const before = el.offsetHeight;
+      collapse.toggle();
+      const start = el.offsetHeight;
+      const motion = el.getAnimations().find((animation) => animation.transitionProperty === "height");
+      motion.currentTime = motion.effect.getTiming().duration / 2;
+      const middle = el.offsetHeight;
+      await motion.finished;
+      return [before, start, middle, el.offsetHeight];
+    });
+    const [before, start, middle, end] = heights;
+    assert.equal(start, before);
+    assert.equal(opening ? start : end, 0);
+    assert.ok(middle > 0 && middle < Math.max(start, end));
+    await page.waitForFunction(() => !document.querySelector("#kit-accordion .collapsing"));
+  }
 });
 
 test("accordion arrows follow the label in both states and cards stay flat", async (t) => {

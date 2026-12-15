@@ -11,13 +11,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>BONYUR's SPA UI kit</title>
   </head>
-  <body>
-    <div class="bg-body-tertiary text-body app-container" lang="en" data-demo-surface data-bs-theme="light" id="ui-kit" style="--kit-backdrop: linear-gradient(120deg, var(--secondary-color), #68a 45%, #c56 45%, var(--primary-color))">
-      <header class="py-4 bg-body border-bottom">
+  <body data-theme-surface="DEMO_THEME" data-bs-theme="light">
+    <div class="bg-body-tertiary text-body app-container" lang="en" data-theme-surface data-bs-theme="light" id="ui-kit" style="--kit-backdrop: linear-gradient(120deg, var(--secondary-color), #68a 45%, #c56 45%, var(--primary-color))">
+      <header class="pt-3 pb-2 bg-body">
         <div class="container ps-4 pe-2 pe-sm-4">
-          <div class="d-flex align-items-center justify-content-between gap-2 py-3 me-5 mb-3">
+          <div class="d-flex align-items-center justify-content-between gap-2 py-4 py-sm-5 me-5 mb-3">
             <h1 class="display-4 fw-bold mb-0">BONYUR's SPA UI kit.</h1>
-            <button type="button" class="theme-toggle" data-demo-theme title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
+            <button type="button" class="theme-toggle" data-theme-toggle title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
               </svg>
@@ -27,62 +27,76 @@
               </svg>
             </button>
           </div>
-          <blockquote class="blockquote border-start border-3 ps-3 mb-0">
-            <p>Simple is complicated enough.</p>
-            <footer class="blockquote-footer">Our approach to building</footer>
-          </blockquote>
-          <nav class="d-flex flex-wrap column-gap-3 row-gap-2 mt-4" aria-label="UI kit sections">
-            <a href="#kit-colors" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Colors
-            </a>
-            <a href="#kit-typography" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Typography
-            </a>
-            <a href="#kit-layout" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Layout
-            </a>
-            <a href="#kit-icons" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Icons
-            </a>
-            <a href="#kit-buttons" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Buttons
-            </a>
-            <a href="#kit-forms" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Forms
-            </a>
-            <a href="#kit-cards" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Cards
-            </a>
-            <a href="#kit-tables" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Tables
-            </a>
-            <a href="#kit-navigation" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Navigation
-            </a>
-            <a href="#kit-feedback" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Feedback
-            </a>
-            <a href="#kit-overlays" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Overlays
-            </a>
-            <a href="#libraries-demo" class="link-body-emphasis small">
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-              Libraries
-            </a>
-          </nav>
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 me-5">
+            <blockquote class="blockquote border-start border-3 ps-3 mb-0">
+              <p>Simple is complicated enough.</p>
+              <footer class="blockquote-footer">Our approach to building</footer>
+            </blockquote>
+            <div class="d-flex align-items-center gap-2">
+              <label class="small" for="kit-scale">UI scale</label>
+              <select id="kit-scale" class="form-select form-select-sm w-auto">
+                <option value="ui-xs">Extra small · .ui-xs</option>
+                <option value="ui-sm">Small · .ui-sm</option>
+                <option value="ui-md" selected>Default · .ui-md</option>
+                <option value="ui-lg">Large · .ui-lg</option>
+                <option value="ui-xl">Extra large · .ui-xl</option>
+              </select>
+            </div>
+          </div>
         </div>
       </header>
+      <nav class="sticky-top bg-body border-bottom" aria-label="UI kit sections">
+        <div class="container d-flex align-items-center justify-content-between gap-2 overflow-x-auto h-100 px-4">
+          <a href="#kit-colors" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Colors
+          </a>
+          <a href="#kit-typography" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Typography
+          </a>
+          <a href="#kit-layout" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Layout
+          </a>
+          <a href="#kit-icons" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Icons
+          </a>
+          <a href="#kit-buttons" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Buttons
+          </a>
+          <a href="#kit-forms" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Forms
+          </a>
+          <a href="#kit-cards" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Cards
+          </a>
+          <a href="#kit-tables" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Tables
+          </a>
+          <a href="#kit-navigation" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Navigation
+          </a>
+          <a href="#kit-feedback" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Feedback
+          </a>
+          <a href="#kit-overlays" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Overlays
+          </a>
+          <a href="#libraries-demo" class="link-body-emphasis small">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            Libraries
+          </a>
+        </div>
+      </nav>
       <div class="container px-4">
         <section id="kit-colors" class="py-4 py-lg-5 border-bottom" aria-labelledby="kit-colors-title">
           <span class="small text-uppercase fw-bold text-body-secondary">01</span>
@@ -210,9 +224,9 @@
           <h2 id="kit-layout-title" class="h3 mt-2 mb-3">Layout</h2>
           <p class="text-body-secondary mb-4">Stack content on small screens. Give the main panel eight columns on larger screens and keep four for details.</p>
           <div id="kit-grid" class="row g-3">
-            <div class="col-12 col-lg-8">
-              <div class="bg-body border p-3 h-100">
-                <h3 class="h6">Main panel</h3>
+            <div class="col-12 col-lg-8 position-relative z-0">
+              <div class="app-content bg-body p-3 text-center">
+                <h3 class="app-title h6">Main panel</h3>
                 <code>.col-12 .col-lg-8</code>
               </div>
             </div>
@@ -794,22 +808,25 @@
             </div>
           </div>
           <div class="p-4 bg-body border rounded mb-3">
-            <h3 class="h6 mb-4">Accordion</h3>
-            <div id="kit-accordion" class="accordion">
-              <div class="accordion-item">
-                <h4 class="accordion-header">
-                  <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#kit-answer-one" aria-expanded="true" aria-controls="kit-answer-one">What is in this collection?</button>
-                </h4>
-                <div id="kit-answer-one" class="accordion-collapse collapse show" data-bs-parent="#kit-accordion">
-                  <div class="accordion-body">The visual building blocks used across our SPAs, collected on a single page.</div>
+            <h3 class="h6 mb-2">Accordion</h3>
+            <p class="small"><code>.accordion</code></p>
+            <div class="p-3" style="background: var(--kit-backdrop)">
+              <div id="kit-accordion" class="accordion">
+                <div class="accordion-item">
+                  <h4 class="accordion-header">
+                    <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#kit-answer-one" aria-expanded="true" aria-controls="kit-answer-one">What is in this collection?</button>
+                  </h4>
+                  <div id="kit-answer-one" class="accordion-collapse collapse show" data-bs-parent="#kit-accordion">
+                    <div class="accordion-body">The visual building blocks used across our SPAs, collected on a single page.</div>
+                  </div>
                 </div>
-              </div>
-              <div class="accordion-item">
-                <h4 class="accordion-header">
-                  <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#kit-answer-two" aria-expanded="false" aria-controls="kit-answer-two">Can I try the components?</button>
-                </h4>
-                <div id="kit-answer-two" class="accordion-collapse collapse" data-bs-parent="#kit-accordion">
-                  <div class="accordion-body">Yes. Open a menu, change a tab, or adjust a control. The examples do not submit data or save changes.</div>
+                <div class="accordion-item">
+                  <h4 class="accordion-header">
+                    <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#kit-answer-two" aria-expanded="false" aria-controls="kit-answer-two">Can I try the components?</button>
+                  </h4>
+                  <div id="kit-answer-two" class="accordion-collapse collapse" data-bs-parent="#kit-accordion">
+                    <div class="accordion-body">Yes. Open a menu, change a tab, or adjust a control. The examples do not submit data or save changes.</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -913,13 +930,13 @@
                     </div>
                     <div class="swiper-controls mt-3">
                       <button id="demo-slide-prev" type="button" class="btn btn-outline-secondary" aria-label="Previous slide">
-                        <i class="fas fa-chevron-left me-2" aria-hidden="true"></i>
+                        <i class="fas fa-chevron-left me-2 d-none d-sm-inline" aria-hidden="true"></i>
                         Previous
                       </button>
                       <div id="demo-pagination" class="text-center bg-body-tertiary rounded-pill px-3 py-2" aria-label="Slide selection"></div>
                       <button id="demo-slide-next" type="button" class="btn btn-outline-secondary" aria-label="Next slide">
                         Next
-                        <i class="fas fa-chevron-right ms-2" aria-hidden="true"></i>
+                        <i class="fas fa-chevron-right ms-2 d-none d-sm-inline" aria-hidden="true"></i>
                       </button>
                     </div>
                   </div>
@@ -931,7 +948,7 @@
         <footer class="py-4 text-body-secondary small">One collection. The same components in SPA.js and SPA.php.</footer>
       </div>
     </div>
-    <div id="kit-modal" class="modal fade" lang="en" data-demo-surface data-bs-theme="light" tabindex="-1" aria-labelledby="kit-modal-title" aria-hidden="true">
+    <div id="kit-modal" class="modal fade" lang="en" data-theme-surface data-bs-theme="light" tabindex="-1" aria-labelledby="kit-modal-title" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
@@ -948,17 +965,35 @@
         </div>
       </div>
     </div>
+    <style>
+      #ui-kit {
+        --kit-nav-top: var(--sidebar-top, 0rem);
+        --kit-nav-height: 3.5rem;
+        overflow: clip visible;
+      }
+      #ui-kit > nav {
+        top: var(--kit-nav-top);
+        height: var(--kit-nav-height);
+      }
+      #ui-kit > nav .container {
+        scrollbar-width: thin;
+      }
+      #ui-kit > nav a {
+        flex-shrink: 0;
+      }
+      #ui-kit > .container > section {
+        scroll-margin-top: calc(var(--kit-nav-top) + var(--kit-nav-height));
+      }
+    </style>
     <script>
       (async () => {
         "use strict";
-        const kit = document.getElementById("ui-kit");
         // The SPA already supplies these assets and initializes the shared controls.
-        if (window.byCommon) {
+        if (window.byCommon?.initialized) {
           $("#spa-content > meta, #spa-content > title").remove();
         } else {
-          kit.classList.remove("app-container");
-          const host = "https://cdn.jsdelivr.net/gh/byuwur/spa.php@v22";
-          await import(`${host}/_load.min.js`);
+          const SPA_HOST = "https://cdn.jsdelivr.net/gh/byuwur/spa.php@v23";
+          await import(`${SPA_HOST}/_load.min.js`);
           await byLoad(
             [
               "/css/fontawesome.min.css",
@@ -976,31 +1011,26 @@
               "/js/select2.full.min.js",
               "/js/pickr.min.js",
               "/js/dropzone.min.js",
-              "/_fonts.min.js",
               "/_common.min.js"
             ],
-            { host }
+            { host: SPA_HOST }
           );
-          byCommon.initBootstrap();
-          byCommon.initSelect2Keyboard();
-          byFont.init(kit);
+          await byCommon.ready;
+          $("#ui-kit").removeClass("app-container");
+          byCommon.init();
         }
 
         // WebKit does not focus buttons on click. The popover closes on blur.
-        $('#kit-overlays [data-bs-toggle="popover"]').on("click", (event) => event.currentTarget.focus());
+        $('#kit-overlays [data-bs-toggle="popover"]').on("click", function () {
+          $(this).trigger("focus");
+        });
 
         const disposers = [];
         const cleanup = () => {
           for (const dispose of disposers.splice(0)) dispose();
         };
-        const themeButton = $("[data-demo-theme]")[0];
-        $(themeButton).on("click", () => {
-          const theme = byCommon.toggleTheme("[data-demo-surface]", { button: themeButton });
-          window.byStorage?.setItem("DEMO_THEME", theme);
-        });
-        byCommon.toggleTheme("[data-demo-surface]", {
-          theme: window.byStorage?.getItem("DEMO_THEME") === "dark" ? "dark" : "light",
-          button: themeButton
+        $("#kit-scale").on("change", function () {
+          $("#ui-kit").removeClass("ui-xs ui-sm ui-md ui-lg ui-xl").addClass($(this).val());
         });
 
         $(document).one("bySPA:before-unload", cleanup);
@@ -1018,7 +1048,8 @@
           `).insertAfter(element);
           const code = details.find("textarea");
           function updateCode(sample = element) {
-            let source = sample[0].outerHTML;
+            let source = sample.prop("outerHTML");
+            // Use the final closing tag as the baseline when showing indented example markup.
             const indent = source.match(/\n( +)<\/[^>]+>$/)?.[1] || "";
             if (indent) source = source.replaceAll("\n" + indent, "\n");
             if (setup) source += "\n\n<script>\n(" + setup.toString() + ")();\n<\/script>";
@@ -1031,7 +1062,7 @@
               await navigator.clipboard.writeText(code.val());
               status.text("Copied.");
             } catch {
-              code[0].select();
+              code.trigger("select");
               status.text("Select Copy from the context menu.");
             }
           });
@@ -1045,7 +1076,7 @@
         const fieldSample = $("#kit-fields").clone();
         const labels = $("#kit-fields").add(fieldSample).find(".form-label");
         $("#kit-label-size").on("change", function () {
-          labels.removeClass("form-label-sm form-label-lg").addClass(this.value);
+          labels.removeClass("form-label-sm form-label-lg").addClass($(this).val());
           updateFieldsCode(fieldSample);
         });
         example("#kit-form", function () {
@@ -1060,13 +1091,13 @@
           form.on("submit", (event) => {
             event.preventDefault();
             form.find("[required]").each((_, field) => validate(field));
-            const first = form.find(".is-invalid")[0];
-            status.text(first ? "Check the highlighted fields." : "Form is valid. Nothing was sent.");
-            first?.focus();
+            const first = form.find(".is-invalid").first();
+            status.text(first.length ? "Check the highlighted fields." : "Form is valid. Nothing was sent.");
+            first.trigger("focus");
           });
           form.on("input", (event) => {
             status.empty();
-            if (event.target.classList.contains("is-invalid")) validate(event.target);
+            if ($(event.target).hasClass("is-invalid")) validate(event.target);
           });
           form.on("reset", () => {
             form.find(".is-invalid").removeClass("is-invalid").removeAttr("aria-invalid");
@@ -1080,23 +1111,24 @@
           search.on("input", () => {
             const term = search.val().trim().toLowerCase();
             let count = 0;
-            rows.each((_, row) => {
-              row.hidden = !row.textContent.toLowerCase().includes(term);
-              if (!row.hidden) count++;
+            rows.prop("hidden", function () {
+              const match = $(this).text().toLowerCase().includes(term);
+              if (match) count++;
+              return !match;
             });
             projects.find("[role=status]").text(count ? count + (count === 1 ? " project" : " projects") : "No matches. Try another search.");
           });
           projects.find("button").on("click", () => search.val("").trigger("input").trigger("focus"));
         });
 
-        const range = $("#kit-range")[0];
-        if (range) {
-          const tooltip = new bootstrap.Tooltip(range, {
-            title: () => range.value,
+        const range = $("#kit-range");
+        if (range.length) {
+          const tooltip = new bootstrap.Tooltip(range[0], {
+            title: () => range.val(),
             trigger: "hover focus",
             placement: "top",
             animation: false,
-            container: range.parentElement,
+            container: range.parent()[0],
             popperConfig: (config) => ({
               ...config,
               modifiers: [
@@ -1106,12 +1138,12 @@
                   enabled: true,
                   phase: "beforeRead",
                   fn: ({ state }) => {
-                    const min = Number(range.min || 0);
-                    const max = Number(range.max || 100);
-                    let fraction = max > min ? (Number(range.value) - min) / (max - min) : 0;
-                    if (getComputedStyle(range).direction === "rtl") fraction = 1 - fraction;
+                    const min = Number(range.prop("min") || 0);
+                    const max = Number(range.prop("max") || 100);
+                    let fraction = max > min ? (Number(range.val()) - min) / (max - min) : 0;
+                    if (range.css("direction") === "rtl") fraction = 1 - fraction;
                     // Bootstrap's range thumb is 1rem; its center stops half a thumb from each edge.
-                    const thumb = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                    const thumb = parseFloat($("html").css("font-size"));
                     state.rects.reference.x += thumb / 2 + fraction * (state.rects.reference.width - thumb);
                     state.rects.reference.width = 0;
                   }
@@ -1120,16 +1152,16 @@
             })
           });
           const update = () => {
-            const tipId = $(range).attr("aria-describedby");
+            const tipId = range.attr("aria-describedby");
             if (tipId)
               $("#" + $.escapeSelector(tipId))
                 .find(".tooltip-inner")
-                .text(range.value);
+                .text(range.val());
             tooltip.update();
           };
-          $(range).on("input", update);
+          range.on("input", update);
           disposers.push(() => {
-            $(range).off("input", update);
+            range.off("input", update);
             tooltip.dispose();
           });
         }
@@ -1137,6 +1169,7 @@
         if (!$("#libraries-demo").length) return;
 
         const picker = Pickr.create({
+          i18n: byCommon.widgetLabels("pickr"),
           el: "#demo-color",
           useAsButton: true,
           position: "bottom-start",
@@ -1145,11 +1178,7 @@
           defaultRepresentation: "HEX",
           components: { preview: true, opacity: true, hue: true, interaction: { input: true, save: true } }
         });
-        const pickerSurface = picker.getRoot().app;
-        $(pickerSurface).attr("data-demo-surface", "");
-        byCommon.toggleTheme(pickerSurface, {
-          theme: $("#ui-kit").attr("data-bs-theme")
-        });
+        $(picker.getRoot().app).attr("data-theme-surface", "");
         picker.on("init", (instance) => instance.setColor(instance.options.default));
         picker.on("change", (color) => {
           const value = color.toHEXA().toString();
@@ -1176,6 +1205,7 @@
         // Add the class after loading Dropzone so auto-discovery cannot claim this preview.
         $("#demo-dropzone").addClass("dropzone");
         const dropzone = new Dropzone("#demo-dropzone", {
+          ...byCommon.widgetLabels("dropzone"),
           url: "./preview-only",
           autoProcessQueue: false,
           autoQueue: false,
