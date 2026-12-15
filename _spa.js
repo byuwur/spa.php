@@ -226,17 +226,15 @@
     // Application configuration is authoritative: route > /$/ params > query.
     const get = { ...query, ...params, ...(route?.GET ?? {}) };
     const post = { ...(route?.POST ?? {}) };
-    // Determine the final URI based on the route
-    uri = route?.URI;
-    // Determine the correct URI if it's not explicitly set
-    if (uri == "") {
-      get.uri = bySPA.URI || "/";
-      uri = bySPA.ROUTES[get.uri]?.URI ? bySPA.ROUTES[get.uri]?.URI : bySPA.ROUTES["/"]?.URI;
-    } else get.uri = path;
+    // Routes with an empty URI keep the loaded page across repeated language changes.
+    get.uri = path;
+    if (route.URI === "") {
+      const current = bySPA._GET.uri || bySPA.URI;
+      get.uri = bySPA.ROUTES[current]?.URI ? current : "/";
+    }
     setRouteState({ path, url, get, post });
-    const contentRoute = bySPA.ROUTES[get.uri]?.URI ? bySPA.ROUTES[get.uri] : bySPA.ROUTES["/"];
-    const metadata = route.METADATA ?? (route.URI === "" ? contentRoute?.METADATA : undefined);
-    return { path, url, uri, file: route?.FILE, get, post, component: route?.COMPONENT, metadata };
+    const page = bySPA.ROUTES[get.uri];
+    return { path, url, uri: page?.URI, file: route.FILE, get, post, component: route.COMPONENT, metadata: route.METADATA ?? page?.METADATA };
   }
 
   /**

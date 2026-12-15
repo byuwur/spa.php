@@ -405,6 +405,39 @@ test("sidebar selection follows the loaded route and respects the app's current 
   assert.deepEqual(states, [["Known"], ["Next"], [], ["Known"]]);
 });
 
+test("sidebar selects a single page alias and prefers an exact path", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  const states = await page.evaluate(async () => {
+    const home = { URI: "/main" };
+    Object.assign(bySPA.ROUTES, {
+      "/": home,
+      "/home": { ...home, GET: { lang: "en" } },
+      "/inicio": { ...home, GET: { lang: "es" } },
+      "/es": { URI: "", GET: { lang: "es" } },
+      "/en": { URI: "", GET: { lang: "en" } }
+    });
+    const menu = $('<nav id="bywr-sidebar"><div class="bywr-sidebar-options"></div></nav>').appendTo("body").find("div");
+    menu.append('<a class="bywr-sidebar-option" href="/home">Home</a>');
+    const selected = () => menu.find('.active[aria-current="page"]').text();
+    await bySPA.load("/?ref=demo");
+    const root = selected();
+    menu.find("a").attr("href", "/inicio");
+    document.dispatchEvent(new CustomEvent("byCommon:language"));
+    const translated = selected();
+    menu.append('<a class="bywr-sidebar-option" href="/home">English</a>');
+    await bySPA.load("/");
+    const ambiguous = selected();
+    await bySPA.load("/home");
+    const direct = selected();
+    await bySPA.load("/known");
+    menu.append('<a class="bywr-sidebar-option" href="/known">Known</a>');
+    await bySPA.load("/es");
+    await bySPA.load("/en");
+    return [root, translated, ambiguous, direct, selected()];
+  });
+  assert.deepEqual(states, ["Home", "Home", "", "English", "Known"]);
+});
+
 test("section links share the current target and scroll the right panel without replacing the route", async (t) => {
   const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
   t.after(() => page.close());
@@ -472,6 +505,45 @@ test("section links share the current target and scroll the right panel without 
   );
   await page.evaluate(() => document.dispatchEvent(new CustomEvent("bySPA:before-unload")));
   assert.equal(await current.count(), 0);
+});
+
+test("sidebar follows visible page sections and releases them on navigation", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "afterbegin",
+      /* HTML */ `
+        <nav id="bywr-sidebar" style="position: fixed">
+          <a class="bywr-sidebar-option" href="#about">About</a>
+          <a class="bywr-sidebar-option" href="#r%C3%A9sum%C3%A9">Résumé</a>
+          <a class="bywr-sidebar-option" href="#contact">Contact</a>
+          <a class="bywr-sidebar-option" href="https://outside.test/#contact">Outside</a>
+        </nav>
+      `
+    );
+    $("#spa-content").html(/* HTML */ `
+      <section id="about" style="height: 100vh"></section>
+      <section id="résumé" style="height: 150vh"></section>
+      <section id="contact" style="height: 100vh"></section>
+    `);
+    byCommon.init();
+  });
+  const active = page.locator("#bywr-sidebar .active");
+  // Reverse while both sections touch the middle of the screen, then jump past a tall section.
+  for (const [label, offset] of [
+    ["About", 0],
+    ["Résumé", 0.5],
+    ["About", 0],
+    ["Contact", 2.5],
+    ["Résumé", 1]
+  ]) {
+    await page.evaluate((offset) => scrollTo(0, document.getElementById("about").offsetTop + innerHeight * offset), offset);
+    await page.waitForFunction((text) => document.querySelector('#bywr-sidebar .active[aria-current="location"]')?.textContent === text, label);
+    assert.deepEqual(await active.allTextContents(), [label]);
+  }
+  await page.evaluate(() => bySPA.load("/known"));
+  assert.equal(await active.count(), 0);
+  assert.equal(await page.locator("#bywr-sidebar [aria-current]").count(), 0);
 });
 
 test("route metadata overrides shell defaults and releases them on the next navigation", { skip: Boolean(reference) }, async (t) => {
