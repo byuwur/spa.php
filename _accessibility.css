@@ -1,0 +1,146 @@
+/*
+ * File: _accessibility.css
+ * Desc: Positions the accessibility toolbar and applies its page preferences.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
+:root {
+  /* Default top inset. A toolbar can override either edge through byAccessibility.init(). */
+  --accessibility-top: 12.5vh;
+  --accessibility-size: 3rem;
+  --accessibility-bg: #009;
+  --accessibility-hover-bg: #00f;
+  --accessibility-color: #fff;
+}
+
+/* ===== ACCESSIBILITY ===== */
+.accessibility-sm {
+  --accessibility-scale: var(--scale-sm, 0.85);
+}
+.accessibility-lg {
+  --accessibility-scale: var(--scale-lg, 1.15);
+}
+#bywr-accessibility {
+  --edge-y: var(--accessibility-offset-y, var(--accessibility-top));
+  position: fixed;
+  top: var(--edge-y);
+  right: var(--accessibility-offset-x, 0rem);
+  max-height: calc(100dvh - var(--edge-y));
+}
+#bywr-accessibility,
+#bywr-accessibility-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  z-index: 1001;
+  transform-origin: right;
+}
+/* Only reverse the outer pair. The controls retain their visual and keyboard order. */
+#bywr-accessibility.bottom-0,
+#bywr-accessibility[data-position^="bottom-"] {
+  --edge-y: var(--accessibility-offset-y, 0rem);
+  top: auto;
+  bottom: var(--edge-y);
+  flex-direction: column-reverse;
+}
+#bywr-accessibility[data-position$="-left"] {
+  right: auto;
+  left: var(--accessibility-offset-x, 0rem);
+}
+#bywr-accessibility[data-position$="-left"],
+#bywr-accessibility[data-position$="-left"] #bywr-accessibility-buttons {
+  align-items: start;
+  transform-origin: left;
+}
+#bywr-accessibility-buttons {
+  overflow-y: auto;
+  transition: transform var(--transition-duration, 0.3s) var(--transition-timing, ease-in-out);
+}
+@media (max-width: 36rem) {
+  :root {
+    --accessibility-top: 17.5vh;
+  }
+}
+#bywr-accessibility a {
+  --button-size: calc(var(--accessibility-size) * var(--ui-scale, 1) * var(--accessibility-scale, 1));
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: var(--button-size);
+  width: var(--button-size);
+  padding: 0;
+  background-color: var(--accessibility-bg);
+  color: var(--accessibility-color) !important;
+  border-radius: 0;
+  text-align: center;
+  text-decoration: none;
+  font-size: calc(var(--button-size) / 2);
+}
+#bywr-accessibility a:hover {
+  background-color: var(--accessibility-hover-bg);
+}
+#bywr-accessibility-buttons.hide {
+  transform: scaleX(0);
+  width: 0;
+  height: 0;
+}
+/* Font Awesome overrides these symbols when the host supplies it. */
+:where(#bywr-accessibility i[data-symbol]) {
+  font-style: normal;
+}
+:where(#bywr-accessibility i[data-symbol])::before {
+  content: attr(data-symbol);
+}
+
+/* ===== PAGE PREFERENCES ===== */
+:root.no-motion,
+:root.no-motion *,
+:root.no-motion *::before,
+:root.no-motion *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+.dyslexia {
+  font-family: "Open Dyslexic", Verdana, sans-serif !important;
+}
+.word-spacing {
+  letter-spacing: 0.125rem !important;
+  word-spacing: 0.25rem !important;
+}
+.highlight-links a {
+  border: 0.125rem solid #7777 !important;
+}
+.protanopia {
+  filter: sepia(100%) saturate(70%) hue-rotate(-17deg);
+}
+.deuteranopia {
+  filter: sepia(100%) saturate(70%) hue-rotate(-42deg);
+}
+.tritanopia {
+  filter: sepia(100%) saturate(60%) hue-rotate(180deg);
+}
+.monochropia {
+  filter: grayscale(100%);
+}
+.invertchropia {
+  filter: invert(100%);
+}
+.high-contrast {
+  filter: contrast(200%) brightness(125%) !important;
+  background-color: black !important;
+  color: yellow !important;
+}
+.high-contrast > a,
+.high-contrast > button,
+.high-contrast > input,
+.high-contrast > select {
+  background-color: yellow !important;
+  color: black !important;
+  text-decoration: underline !important;
+  border: 0.125rem solid white !important;
+}

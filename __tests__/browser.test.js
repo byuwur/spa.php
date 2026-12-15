@@ -949,6 +949,67 @@ test("solid backgrounds follow the palette and respect explicit text colors", as
   assert.deepEqual(colors[1], [black, black, black, override, black, black]);
 });
 
+test("standalone accessibility preserves the open toolbar across languages and corners", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
+  t.after(() => page.close());
+  await page.setContent('<html lang="es-CO"><body><aside id="tools"></aside></body></html>');
+  await page.addStyleTag({ path: path.join(__dirname, "../_accessibility.css") });
+  await page.addScriptTag({ path: path.join(__dirname, "../_accessibility.js") });
+  await page.evaluate(() => byAccessibility.init({ target: "#tools" }));
+  const panel = page.locator("#tools #bywr-accessibility");
+  const toggle = panel.locator("#accessibility-toggle");
+  const links = panel.locator("#bywr-accessibility-buttons a");
+  assert.equal(await toggle.getAttribute("aria-label"), "Abrir herramientas de accesibilidad");
+  await toggle.press("Space");
+  assert.equal(await links.count(), 13);
+  const languages = await page.evaluate(() => {
+    const panel = document.getElementById("bywr-accessibility");
+    return ["en", "es", "pt", "fr", "de", "it", "ja", "zh"].map((lang) => {
+      byAccessibility.setLanguage(lang);
+      const controls = [...panel.querySelectorAll("a")];
+      return controls.every((el) => el.title && el.title === byAccessibility.locales[lang][el.dataset.accessibility] && el.title === el.getAttribute("aria-label")) && panel.lang;
+    });
+  });
+  assert.deepEqual(languages, ["en", "es", "pt", "fr", "de", "it", "ja", "zh"]);
+  await page.evaluate(() => (document.documentElement.lang = "pt-BR"));
+  assert.equal(await panel.getAttribute("lang"), "zh");
+  await page.evaluate(() => byAccessibility.setLanguage("auto"));
+  assert.equal(await panel.getAttribute("lang"), "pt");
+  await page.evaluate(() => (document.documentElement.lang = "xx"));
+  await page.waitForSelector('#bywr-accessibility[lang="en"]');
+  await page.evaluate(() => {
+    byAccessibility.locales.nl = { open_panel: "Toegankelijkheid" };
+    byAccessibility.setLanguage("nl");
+  });
+  assert.equal(await toggle.getAttribute("aria-label"), "Toegankelijkheid");
+  assert.equal(await links.first().getAttribute("aria-label"), "Increase text size");
+
+  for (const position of ["top-right", "top-left", "bottom-left", "bottom-right"]) {
+    await page.evaluate((position) => byAccessibility.init({ position, offset: { x: 0.75, y: "1rem" } }), position);
+    const button = await toggle.boundingBox();
+    const first = await links.first().boundingBox();
+    const last = await links.last().boundingBox();
+    assert.equal(button.x, position.endsWith("left") ? 12 : 900 - 12 - button.width);
+    assert.equal(button.y, position.startsWith("top") ? 16 : 620 - 16 - button.height);
+    assert.ok(position.startsWith("top") ? first.y > button.y : first.y < button.y);
+    assert.ok(first.y < last.y);
+  }
+  await links.first().press("Enter");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "18px");
+  await page.evaluate(() => (document.documentElement.style.fontSize = "1.5rem"));
+  await links.nth(2).press("Enter");
+  assert.equal(await page.evaluate(() => byAccessibility.fontSize), 1.375);
+  await links.nth(1).press("Enter");
+  assert.equal(await page.evaluate(() => byAccessibility.fontSize), 1);
+  await links.nth(8).press("Enter");
+  await links.nth(9).press("Enter");
+  assert.equal(await links.nth(8).getAttribute("aria-pressed"), "false");
+  assert.equal(await links.nth(9).getAttribute("aria-pressed"), "true");
+  await links.nth(9).press("Escape");
+  assert.ok(await toggle.evaluate((el) => el === document.activeElement));
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+});
+
 test("accordion arrows follow the label in both states and cards stay flat", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());

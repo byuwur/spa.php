@@ -205,6 +205,42 @@ Requires native `CompressionStream`/`DecompressionStream` support for `deflate-r
 - **Timing.** The default `defer: true` waits for `DOMContentLoaded`. Use `defer: false` for early CSS. Pass a child of `document.head` as `before` to insert assets ahead of it.
 - **Failures.** A required request failure stops the batch and keeps earlier successes. An entry such as `{ path: "./print.css", attributes: { media: "print" }, optional: true }` yields `null` on request failure. Invalid descriptors still reject. A repeated URL shares the first request and its attributes. Failed requests can be retried.
 
+### Accessibility toolbar
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reading tools</title>
+    <link rel="stylesheet" href="./spa.php/_accessibility.css" />
+  </head>
+  <body>
+    <p>Open the toolbar and increase the text size.</p>
+    <script src="./spa.php/_accessibility.js"></script>
+    <script>
+      byAccessibility.init({ position: "bottom-right", offset: { x: 0.75, y: "1rem" } });
+    </script>
+  </body>
+</html>
+```
+
+Focus the toolbar button and press Enter or Space. With focus inside the toolbar, press Escape to close it and return to the button. Change `<html lang="en">` to `<html lang="es">` to try the Spanish labels.
+
+| Option     | Default                                             | How to use it                                                                                                            |
+| ---------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `target`   | Existing parent or `document.body`                  | Pass a parent element or a selector that already matches. `init()` returns the toolbar and reuses `#bywr-accessibility`. |
+| `position` | `"top-right"`                                       | Choose `top-left`, `top-right`, `bottom-left` or `bottom-right`. Bottom corners open upward in the same reading order.   |
+| `offset`   | `x: 0`, `y: 12.5vh` at the top or `0` at the bottom | Pass one length for both axes or an object with `x` and `y`. Numbers use rem. Strings accept CSS lengths.                |
+| `lang`     | `"auto"`                                            | Follow the page or set a [control language](#shared-ui-language) such as `"es"`.                                         |
+
+- **Text size.** `_common.css` sets `html` to `16px`. Override it in your stylesheet with `html { font-size: 20px; }`. `byAccessibility.text("plus")` and `text("minus")` adjust that base in 12.5% steps from 50% to 300%. At `20px`, one increase gives `22.5px`. `text()` restores the original size. Save `byAccessibility.fontSize` as a multiplier (`1` by default).
+- **Motion.** `byAccessibility.motion()` toggles `no-motion` on `<html>`.
+- **Reading aids.** `dyslexia()`, `wordSpacing()`, `highlightLinks()` and `highContrast()` toggle the same settings as the toolbar. The dyslexia setting uses Open Dyslexic when available, then Verdana or the system sans-serif.
+- **Icons and tooltips.** The stylesheet supplies symbols such as `A+` and `A-`. Font Awesome can replace them. Each button has a translated `aria-label` and native `title`. [Shared UI](#shared-ui-without-routing) upgrades the titles when Bootstrap Tooltip and Popper are available. Without that integration the browser handles the title.
+- **Custom markup.** Keep existing `byCommon.accessibilityText()` calls with shared UI. Use `data-i18n-label` on custom controls and `byAccessibility.setLabels(labels, lang)` to supply their labels.
+
 ### Privacy settings
 
 ```html
