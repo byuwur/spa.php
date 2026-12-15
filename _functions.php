@@ -471,7 +471,7 @@ function build_sql_query(string $method, string $columns, string $table, array $
   foreach ($valid as $valid_key => $valid_value) {
     if (!is_array($valid_value) || trim((string) ($valid_value["column"] ?? "")) === "")
       return $fail("Invalid SQL definition for {$valid_key}.");
-    if (!preg_match("/^[idsb]$/", (string) ($valid_value["type"] ?? "")))
+    if (!in_array($valid_value["type"] ?? "", ["i", "d", "s", "b"], true))
       return $fail("Invalid SQL parameter type for {$valid_key}.");
   }
   foreach ($params as $index => $param)
@@ -893,18 +893,13 @@ function execute_sql_query($mysqli, string|stdClass $query, string|array $param_
   if ($built && ($built->error ?? false))
     return $fail(new InvalidArgumentException($built->message ?: "Invalid built query."), "Invalid query.");
   // mysqli accepts one bind letter per argument (integer, double, string or blob). An empty string is valid for a query with no parameters.
-  if (!preg_match("/^[idsb]*$/", $param_types))
+  if (strspn($param_types, "idsb") !== strlen($param_types))
     return $fail(new InvalidArgumentException("Invalid SQL parameter types."), "Invalid query parameters.");
-  if (!preg_match("/^\s*(INSERT|SELECT|UPDATE|DELETE)\b/i", $query, $matches))
+  // Read only the opening SQL keyword, even when the next character is a parenthesis.
+  $methods = ["INSERT" => "C", "SELECT" => "R", "UPDATE" => "U", "DELETE" => "D"];
+  if (!preg_match('/^\s*(\w+)/', $query, $matches) || !isset($methods[strtoupper($matches[1])]))
     return $fail(new InvalidArgumentException("Invalid query method."), "Invalid query method.");
-
-  // Detect the CRUD method without requiring the query to start at byte zero.
-  $return->method = match (strtoupper($matches[1])) {
-    "INSERT" => "C",
-    "SELECT" => "R",
-    "UPDATE" => "U",
-    "DELETE" => "D"
-  };
+  $return->method = $methods[strtoupper($matches[1])];
   $sql = null;
   $phase = "preparation";
 
