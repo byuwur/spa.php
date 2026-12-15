@@ -1393,6 +1393,68 @@ test("field focus rings and the theme switch follow the shared motion setting", 
   assert.equal(result.running, 0);
 });
 
+test("the shared theme restores a choice, honors a URL once and follows new fragments", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await serveCommon(page);
+  await page.route("https://theme.test/jquery.js", (route) => route.fulfill({ path: path.join(__dirname, "../js/jquery.min.js") }));
+  await page.route("https://theme.test/demo/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: /* HTML */ `
+        <body data-theme-surface="DEMO_THEME" data-bs-theme="dark">
+          <button data-theme-toggle>Toggle</button>
+          <button data-theme-choice="dark">Dark</button>
+          <main data-theme-surface></main>
+          <aside data-bs-theme="light"></aside>
+          <script src="/jquery.js"></script>
+          <script src="https://controls.test/framework/_common.js"></script>
+          <script>
+            // The bundled router can replace the URL before the ready callback runs.
+            history.replaceState(null, "", location.pathname + "#/");
+          </script>
+        </body>
+      `
+    })
+  );
+  const open = async (path) => {
+    await page.goto("https://theme.test/demo/" + path);
+    await page.waitForSelector("[data-theme-toggle][aria-pressed]");
+  };
+  const assertTheme = async (theme) => {
+    assert.equal(await page.locator("body").getAttribute("data-bs-theme"), theme);
+    assert.equal(await page.locator("main").getAttribute("data-bs-theme"), theme);
+    assert.equal(await page.locator("[data-theme-toggle]").getAttribute("aria-pressed"), String(theme === "dark"));
+    assert.equal(await page.locator("[data-theme-choice]").getAttribute("aria-pressed"), String(theme === "dark"));
+    assert.equal(await page.locator("aside").getAttribute("data-bs-theme"), "light");
+  };
+
+  await open("kit.html");
+  await assertTheme("dark");
+  await page.locator("[data-theme-toggle]").click();
+  await assertTheme("light");
+  await open("dotview.html");
+  await assertTheme("light");
+  await open("kit.html?theme=dark");
+  await assertTheme("dark");
+  assert.equal(await page.evaluate(() => localStorage.getItem("bySPA:/demo:DEMO_THEME")), "dark");
+
+  await page.locator("[data-theme-toggle]").click();
+  await page.evaluate(() => {
+    $("main").replaceWith("<main data-theme-surface></main>");
+    byCommon.initTheme();
+    byCommon.initTheme();
+  });
+  await assertTheme("light");
+  await page.locator("[data-theme-toggle]").click();
+  await assertTheme("dark");
+  await page.locator("[data-theme-toggle]").click();
+  await page.locator("[data-theme-choice]").click();
+  await assertTheme("dark");
+  await open("dotview.html?theme=invalid");
+  await assertTheme("dark");
+});
+
 test("theme controls use application storage and keep working when persistence is blocked", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());

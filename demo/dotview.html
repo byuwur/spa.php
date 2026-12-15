@@ -6,14 +6,14 @@
     <title>dotview | Vanilla JS</title>
     <meta name="description" content="Try eight file viewers and a Markdown editor with editable source, settings and live previews." />
   </head>
-  <body>
-    <div id="dotview" class="app-container vh-100" lang="en" data-bs-theme="light">
+  <body data-theme-surface="DEMO_THEME" data-bs-theme="light">
+    <div id="dotview" class="app-container vh-100" lang="en" data-theme-surface data-bs-theme="light">
       <div class="desk">
         <header class="gallery-header">
           <div class="masthead">
             <h1>dotview</h1>
             <span class="framework">Vanilla JS</span>
-            <button type="button" class="theme-toggle" title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
+            <button type="button" class="theme-toggle" data-theme-toggle title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
               </svg>
@@ -142,7 +142,7 @@ Edit this entry here or in the Markdown editor.
   "fontSizeControls": true,
   "animations": true,
   "appearAnimation": false,
-  "syntax": "source",
+  "syntax": "clean",
   "dialect": "gfm",
   "showCodeLanguage": true,
   "language": "auto",
@@ -932,24 +932,24 @@ stations:
       </style>
       <script>
         (() => {
+          /** Apply supported appearance options only within this preview. */
           function readSettings(section, text) {
             const settings = JSON.parse(text);
             if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new Error("Enter a JSON object of library options.");
 
             const { fontFamily, lineHeight, controlsFont, backgroundColor, containerBackgroundColor, textColor, customThemeCSS, ...options } = settings;
-            const preview = section.querySelector(".preview");
-            preview.querySelector("style[data-appearance]")?.remove();
+            const preview = section.find(".preview");
+            preview.children("style[data-appearance]").remove();
             if (!fontFamily && !lineHeight && !controlsFont && !backgroundColor && !containerBackgroundColor && !textColor && !customThemeCSS) return options;
 
-            const name = section.id.split(".")[0];
-            const viewer = section.id === "md.edit" ? ".byMDeditor" : ".by" + name.toUpperCase() + "document";
-            const scope = "#" + CSS.escape(section.id) + " .output " + viewer;
-            const style = document.createElement("style");
-            style.dataset.appearance = "";
-            preview.append(style);
+            const id = section.attr("id");
+            const name = id.split(".")[0];
+            const viewer = id === "md.edit" ? ".byMDeditor" : ".by" + name.toUpperCase() + "document";
+            const scope = "#" + $.escapeSelector(id) + " .output " + viewer;
+            const sheet = $("<style>", { "data-appearance": "" }).appendTo(preview).prop("sheet");
             function addRule(selector) {
-              const index = style.sheet.insertRule(selector + " {}");
-              return style.sheet.cssRules[index].style;
+              const index = sheet.insertRule(selector + " {}");
+              return sheet.cssRules[index].style;
             }
             const base = addRule(scope);
             if (fontFamily && CSS.supports("font-family", fontFamily)) {
@@ -964,7 +964,7 @@ stations:
 
             // Only copy color tokens from the playground's exported palette. Never install user selectors.
             function color(target, property, value) {
-              if (typeof value === "string" && CSS.supports("color", value) && !/var\(|\\/i.test(value)) target.setProperty(property, value);
+              if (typeof value === "string" && CSS.supports("color", value) && !value.toLowerCase().includes("var(") && !value.includes("\\")) target.setProperty(property, value);
             }
             if (options.palette === "custom" && customThemeCSS) {
               const palette = new CSSStyleSheet();
@@ -986,139 +986,125 @@ stations:
             return options;
           }
 
-          function mountDemo(section, createInstance, readSource) {
-            const source = section.querySelector('[name="source"]');
-            const before = section.querySelector('[name="before"]');
-            const settings = section.querySelector('[name="settings"]');
-            const status = section.querySelector(".preview .error");
-            let value = readSource(source, before);
-            let options = readSettings(section, settings.value);
-            const view = createInstance(section.querySelector(".output"), value, options, (text) => {
-              value = source.value = text;
+          /** Bind the source and JSON controls to a single viewer instance. */
+          function mountDemo(section, createInstance) {
+            const source = section.find('[name="source"]');
+            const before = section.find('[name="before"]');
+            const settings = section.find('[name="settings"]');
+            const status = section.find(".preview .error");
+
+            function readSource() {
+              const text = source.val();
+              if (before.length) return { oldText: before.val(), newText: text };
+              return section.attr("id") === "json.view" ? JSON.parse(text) : text;
+            }
+
+            let value = readSource();
+            let options = readSettings(section, settings.val());
+            const view = createInstance(section.find(".output")[0], value, options, (text) => {
+              value = text;
+              source.val(text);
             });
 
             let revision = 0;
             async function render(initial = false) {
               const current = ++revision;
-              status.textContent = "";
+              status.empty();
               try {
                 const ready = initial ? view.ready : view.update(value, options);
-                if (!(await ready) && current === revision) status.textContent = "Unable to render the input.";
+                if (!(await ready) && current === revision) status.text("Unable to render the input.");
               } catch (error) {
-                if (current === revision) status.textContent = error.message;
+                if (current === revision) status.text(error.message);
               }
             }
 
-            function update(field) {
-              const error = field.closest(".card").querySelector(".error");
-              try {
-                if (field === settings) {
-                  options = readSettings(section, settings.value);
-                } else {
-                  value = readSource(source, before);
+            // Keep invalid edits out of the preview until the input parses again.
+            source
+              .add(before)
+              .add(settings)
+              .on("input", function () {
+                const field = $(this);
+                const error = field.closest(".card").find(".error");
+                try {
+                  if (field.is(settings)) options = readSettings(section, settings.val());
+                  else value = readSource();
+                } catch (reason) {
+                  field.attr("aria-invalid", "true");
+                  error.text(reason.message);
+                  return;
                 }
-              } catch (reason) {
-                field.setAttribute("aria-invalid", "true");
-                error.textContent = reason.message;
-                return;
-              }
-              field.removeAttribute("aria-invalid");
-              error.textContent = "";
-              render();
-            }
+                field.removeAttr("aria-invalid");
+                error.empty();
+                render();
+              });
 
-            source.oninput = () => update(source);
-            if (before) before.oninput = () => update(before);
-            settings.oninput = () => update(settings);
-            section.querySelector('[name="reset-source"]').onclick = () => {
-              source.value = source.defaultValue;
-              if (before) before.value = before.defaultValue;
-              update(source);
-            };
-            section.querySelector('[name="reset-settings"]').onclick = () => {
-              settings.value = settings.defaultValue;
-              update(settings);
-            };
+            section.find('[name="reset-source"], [name="reset-settings"]').on("click", function () {
+              const fields = $(this).closest(".card").find("textarea");
+              fields.val(function () {
+                return this.defaultValue;
+              });
+              fields.first().trigger("input");
+            });
             render(true);
             return view;
           }
 
-          async function mountGallery(root, host) {
-            const header = root.querySelector(".gallery-header");
-            if (host) {
-              if (window.byCommon) {
-                $("#spa-content > meta, #spa-content > title").remove();
-              } else {
-                root.classList.remove("app-container", "vh-100");
-                await import(`${host}/_load.min.js`);
-                await byLoad(["/css/bootstrap.min.css", "/_common.min.css", "/js/jquery.min.js", "/_common.min.js"], { host });
-              }
-
-              const button = header.querySelector(".theme-toggle");
-              byCommon.toggleTheme(root, { theme: window.byStorage?.getItem("DEMO_THEME") === "dark" ? "dark" : "light", button });
-              button.onclick = () => {
-                const theme = byCommon.toggleTheme(root, { button });
-                window.byStorage?.setItem("DEMO_THEME", theme);
-              };
+          /** Load each example independently and release its viewer on navigation. */
+          async function mountGallery(host) {
+            // Standalone pages load jQuery here. Routed pages reuse the shell's copy.
+            if (window.byCommon?.initialized) {
+              $("#spa-content > meta, #spa-content > title").remove();
+            } else {
+              await import(`${host}/_load.min.js`);
+              await byLoad(["/css/bootstrap.min.css", "/_common.min.css", "/js/jquery.min.js", "/_common.min.js"], { host });
+              await byCommon.ready;
+              $("#dotview").removeClass("app-container vh-100");
+              byCommon.init();
             }
 
-            const template = root.querySelector("template");
-            const sections = root.querySelectorAll("section.library");
-            const highlighter = root.querySelector('[id="code.view"] > script[src]');
+            const root = $("#dotview");
+            const header = root.find(".gallery-header");
+
+            const template = root.find("template").contents().filter(".card");
+            const highlighter = root.find('[id="code.view"] > script[src]').prop("src");
             const views = [];
             let unloaded = false;
 
-            const fitHeader = () => root.style.setProperty("--gallery-header-height", header.offsetHeight + "px");
+            const fitHeader = () => root.css("--gallery-header-height", header.outerHeight() / parseFloat($("html").css("font-size")) + "rem");
             fitHeader();
             const observer = new ResizeObserver(fitHeader);
-            observer.observe(header);
+            observer.observe(header[0]);
 
-            if (root.classList.contains("app-container")) {
-              // A section jump must keep the hash route intact in SPA.js.
-              for (const link of header.querySelectorAll("a")) {
-                link.addEventListener("click", (event) => {
-                  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  event.preventDefault();
-                  document.getElementById(link.hash.slice(1)).scrollIntoView();
-                });
-              }
-              document.addEventListener(
-                "bySPA:before-unload",
-                () => {
-                  unloaded = true;
-                  observer.disconnect();
-                  for (const view of views) view.destroy();
-                },
-                { once: true }
-              );
+            if (root.hasClass("app-container")) {
+              $(document).one("bySPA:before-unload", () => {
+                unloaded = true;
+                observer.disconnect();
+                for (const view of views) view.destroy();
+              });
             }
 
             async function start(section) {
-              const panels = template.content.cloneNode(true);
-              for (const label of section.querySelectorAll("label")) {
-                const field = label.querySelector("textarea");
-                const panel = panels.querySelector(field.name === "settings" ? ".settings" : ".source");
-                panel.querySelector(".fields").append(label);
-                panel.querySelector(".error").id = field.getAttribute("aria-describedby");
-              }
+              const panels = template.clone();
+              section.find("label").each(function () {
+                const field = $(this).find("textarea");
+                const panel = panels.filter(field.attr("name") === "settings" ? ".settings" : ".source");
+                panel.find(".fields").append(this);
+                panel.find(".error").attr("id", field.attr("aria-describedby"));
+              });
               section.append(panels);
               try {
-                if (highlighter && (section.id === "md.view" || section.id === "md.edit")) await import(highlighter.src);
-                const { createInstance } = await import(section.querySelector(":scope > script[src]").src);
-                if (unloaded || !section.isConnected) return;
-                function readSource(source, before) {
-                  if (before) return { oldText: before.value, newText: source.value };
-                  return section.id === "json.view" ? JSON.parse(source.value) : source.value;
-                }
-                views.push(mountDemo(section, createInstance, readSource));
+                if (highlighter && ["md.view", "md.edit"].includes(section.attr("id"))) await import(highlighter);
+                const { createInstance } = await import(section.children("script[src]").prop("src"));
+                if (unloaded || !section[0].isConnected) return;
+                views.push(mountDemo(section, createInstance));
               } catch (error) {
-                section.querySelector(".preview .error").textContent = error.message;
+                section.find(".preview .error").text(error.message);
               }
             }
-            for (const section of sections) start(section);
+            root.find("section.library").each((_, section) => start($(section)));
           }
 
-          mountGallery(document.currentScript.closest("#dotview"), "https://cdn.jsdelivr.net/gh/byuwur/spa.php@v22");
+          mountGallery("https://cdn.jsdelivr.net/gh/byuwur/spa.php@v23");
         })();
       </script>
     </div>
