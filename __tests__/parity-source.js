@@ -2,7 +2,7 @@
  * File: __tests__/parity-source.js
  * Desc: Reads local helpers or the reviewed companion revision for parity tests.
  * Deps: node:child_process, node:fs, node:path.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const { execFileSync } = require("node:child_process");

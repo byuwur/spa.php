@@ -2,7 +2,7 @@
  * File: .github/scripts/release.mjs
  * Desc: Generate release history, validate pushed tags, and publish verified artifacts through a draft.
  * Deps: node:assert/strict, node:child_process, node:crypto, node:fs/promises, node:path, node:url, node:util.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * @file Generate release history, validate pushed tags, and publish verified artifacts through a draft.
  * Configuration lives in ../release.json. This module uses only Node built-ins.

@@ -3,7 +3,7 @@
  * File: _privacy.js
  * Desc: Manages consent choices and the shared privacy settings panel.
  * Deps: Browser DOM and storage APIs. Pair with _privacy.css.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 /** @param {Window} global Browser global. */

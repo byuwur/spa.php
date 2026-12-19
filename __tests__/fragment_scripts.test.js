@@ -2,7 +2,7 @@
  * File: __tests__/fragment_scripts.test.js
  * Desc: Checks ordered execution of fragment scripts for spa.php.
  * Deps: node:test, node:assert/strict, node:fs, node:path, node:vm, bySPA.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const test = require("node:test");

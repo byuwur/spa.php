@@ -2,7 +2,7 @@
  * File: __tests__/browser.test.js
  * Desc: Checks browser interactions for spa.php.
  * Deps: node:test, node:assert/strict, node:fs, node:path, node:child_process, playwright, ./parity-source, jQuery, bySPA, byCommon, Bootstrap, Pickr, Select2, byFont.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const { test, before, after } = require("node:test");
@@ -883,6 +883,7 @@ test("shared labels follow the page language without changing choices, focus or 
             <span></span>
           </button>
           <span data-sidebar="language"></span>
+          <i class="fas fa-heart" role="img" data-sidebar-label="love"></i>
           <div data-sidebar-logo="School" role="img"></div>
           <a data-sidebar-language="es"><img /></a>
           <a href="/custom">School</a>
@@ -909,6 +910,7 @@ test("shared labels follow the page language without changing choices, focus or 
   });
   const menu = page.locator("#bywr-sidebar-toggle span");
   const panel = page.locator("#privacy-controls");
+  assert.equal(await page.getByRole("img", { name: "amor", exact: true }).count(), 1);
   assert.equal(await menu.textContent(), "menú");
   const version = page.locator("[data-sidebar-version]");
   assert.equal(await version.textContent(), "app: v1.2.3 · spa: v9");
@@ -931,6 +933,7 @@ test("shared labels follow the page language without changing choices, focus or 
   assert.equal(await page.locator("[data-sidebar-language]").getAttribute("aria-label"), "Español");
   assert.equal(await page.locator("[data-sidebar-language] img").getAttribute("alt"), "Español");
   assert.equal(await page.locator("[data-sidebar-logo]").getAttribute("aria-label"), "Logo de School");
+  assert.equal(await page.getByRole("img", { name: "amour", exact: true }).count(), 1);
   assert.equal(await page.locator("nav a[href]").textContent(), "School");
   assert.equal(await page.locator("#font option").first().textContent(), "Police par défaut");
   assert.equal(await page.locator("#theme").getAttribute("title"), "Passer au thème sombre");
@@ -943,6 +946,7 @@ test("shared labels follow the page language without changing choices, focus or 
     document.documentElement.lang = "de-DE";
   });
   assert.equal(await menu.textContent(), "メニュー");
+  assert.equal(await page.getByRole("img", { name: "愛", exact: true }).count(), 1);
   assert.equal(await panel.locator("[data-choice=no]").textContent(), "拒绝");
   assert.equal(await page.locator("#font").getAttribute("aria-label"), "Família tipográfica");
   await page.evaluate(() => {
@@ -952,6 +956,7 @@ test("shared labels follow the page language without changing choices, focus or 
     show_modal_front.error("<b>test</b>");
   });
   assert.equal(await menu.textContent(), "Menü");
+  assert.equal(await page.getByRole("img", { name: "Liebe", exact: true }).count(), 1);
   assert.equal(await panel.locator("[data-choice=no]").textContent(), "Ablehnen");
   assert.equal(await page.locator("#modal_front_title").textContent(), "Fehler");
   assert.equal(await page.locator("#modal_front_body code").textContent(), "(<b>test</b>)");

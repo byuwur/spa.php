@@ -3,7 +3,7 @@
  * File: _error.php
  * Desc: Handles server errors. Standalone.
  * Deps: none
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 if (isset($_GET["probe"]) || isset($_POST["probe"])) {
@@ -121,7 +121,7 @@ function e(string $value): string
 <head>
   <meta charset="UTF-8">
   <title>ERROR <?= $err ?></title>
-  <meta property="og:title" content="[Mateus] byUwUr" />
+  <meta property="og:title" content="[Mateus] @byUwUr" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://byuwur.github.io/img/logo.png" />
   <meta property="og:url" content="https://byuwur.co" />
@@ -131,9 +131,9 @@ function e(string $value): string
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Mateus' portfolio." />
-  <meta name="keywords" content="[Mateus] byUwUr, byuwur.dev, producción, productora, producción audiovisual, medios, fotografía, desarrollo, software, apps, webpages, páginas web" />
-  <meta name="author" content="[Mateus] byUwUr" />
-  <meta name="copyright" content="[Mateus] byUwUr" />
+  <meta name="keywords" content="[Mateus] @byUwUr, byuwur.dev, producción, productora, producción audiovisual, medios, fotografía, desarrollo, software, apps, webpages, páginas web" />
+  <meta name="author" content="[Mateus] @byUwUr" />
+  <meta name="copyright" content="@byUwUr" />
   <meta name="theme-color" content="#300" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/png"
@@ -150,7 +150,7 @@ function e(string $value): string
 </head>
 
 <body>
-  <!-- [Mateus] byUwUr --- Easy HTTP Error Page --- 2026 v7. https://github.com/byuwur/easy-http-error -->
+  <!-- [Mateus] @byUwUr --- Easy HTTP Error Page --- 2026 v7. https://github.com/byuwur/easy-http-error -->
   <div id="body">
     <svg id="cubes" viewBox="0 0 837 1045" aria-hidden="true" focusable="false">
       <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -163,8 +163,8 @@ function e(string $value): string
     </svg>
     <div id="message-box">
       <div class="country-flag" role="img" aria-label="Colombia"></div>
-      <div class="brand-logo" role="img" aria-label="[Mateus] byUwUr"></div>
-      <a href="https://byuwur.co">[Mateus] byUwUr</a>
+      <div class="brand-logo" role="img" aria-label="[Mateus] @byUwUr"></div>
+      <a href="https://byuwur.co">[Mateus] @byUwUr</a>
       <span>ERROR</span>
       <h1><?= $err ?></h1>
       <p><?= e($error["es"]) ?></p>

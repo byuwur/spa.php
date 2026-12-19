@@ -4,7 +4,7 @@
   File: README.md
   Desc: Introduces byuwur/spa.php and documents its usage and setup.
   Deps: None.
-  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
 -->
 
 A PHP single-page application framework with server-side routing, jQuery page/component loading, shared UI, and request/session helpers.
@@ -400,7 +400,7 @@ For [shared UI](#shared-ui-without-routing) diagnostics, set `byCommon.INIT_WARN
 The controls follow `<html lang>`, then the browser language. Regional tags such as `es-CO` use their base language. Built-in languages are English (`en`), Spanish (`es`), Portuguese (`pt`), French (`fr`), German (`de`), Italian (`it`), Japanese (`ja`) and Simplified Chinese (`zh`). Missing labels fall back to English.
 
 - Use `bySidebar.init({ lang: "pt" })` or `byPrivacy.init({ lang: "pt" })` to choose a language independently. The sidebar, privacy panel, font picker and accessibility toolbar each expose `setLanguage("fr")` and `setLanguage("auto")`. Extend a control's `locales` object before mounting it.
-- The sidebar handles the menu button and its tooltip. Use `data-sidebar="language"`, `"rights"`, `"made_with"` or `"by"` on text spans, `data-sidebar-logo="Site name"` on the logo, and `data-sidebar-language="es"` on a language link. The app still owns its routes and navigation text.
+- The sidebar handles the menu button and its tooltip. Use `data-sidebar="language"`, `"rights"`, `"made_with"` or `"by"` on text spans, `<i class="fas fa-heart" role="img" data-sidebar-label="love"></i>` for a localized heart, `data-sidebar-logo="Site name"` on the logo, and `data-sidebar-language="es"` on a language link. The app still owns its routes and navigation text.
 - Privacy accepts a plain `message` or a map such as `{ en: "Your message", es: "Tu mensaje" }`. Switching languages preserves the current choice.
 - Load Select2 and Swiper before `_common.js` to localize searches and carousel announcements. Explicit widget options take precedence. For other widgets, use `i18n: byCommon.widgetLabels("pickr")` or spread `...byCommon.widgetLabels("dropzone")` into the widget options. Pass a second argument such as `"it"` to override the page language.
 - `byCommon.initVideo()` sets Video.js labels, caption settings and shortcut tips when the player starts. A player-specific `language` takes precedence. Modal actions, request errors, theme switches and default button messages also follow the page language. Custom `byCommon.randomCTAMessage()` groups can include `locales` keyed by language alongside the fallback `messages` array. Application copy, media tracks and server responses stay with the application.
@@ -572,4 +572,4 @@ Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) and [CONTRIBUTING.md](CONTRIBU
 
 ## License
 
-[MIT](LICENSE.md) · Copyright (c) Andrés Trujillo [Mateus] byUwUr
+[MIT](LICENSE.md) · Copyright (c) Andrés Trujillo [Mateus] @byUwUr

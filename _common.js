@@ -3,7 +3,7 @@
  * File: _common.js
  * Desc: Initializes shared controls and navigation after each page or component load.
  * Deps: jQuery, _functions.js. Imports fonts, transitions, accessibility, privacy and sidebar controls.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 /**
@@ -486,7 +486,7 @@
         consent_type: "express",
         palette: byStorage.getItem("APP_THEME") ?? "light",
         language: byStorage.getItem("APP_LANG") || pageLanguage(),
-        website_name: "[Mateus] byUwUr",
+        website_name: "[Mateus] @byUwUr",
         change_preferences_selector: "#cookiePrefs"
       });
       byCommon.COOKIE_CONSENT_READY = true;

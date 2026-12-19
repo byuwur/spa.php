@@ -3,7 +3,7 @@
  * File: _init.php
  * Desc: Initializes the application-specific SPA environment, paths, storage, and runtime state. (MUST be included in every file)
  * Deps: none
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 // ===== FUNCTIONS =====
@@ -116,7 +116,7 @@ if (isset($setLocalStorage) && $setLocalStorage) { ?>
      * File: _storage.js
      * Desc: Manages the Single Page Application (SPA) storage.
      * Deps: none
-     * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+     * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
      */
 
     /**

@@ -2,7 +2,7 @@
   File: AGENTS.md
   Desc: Orients automated contributors to the repository guidance and task workflow.
   Deps: None.
-  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
 -->
 
 # Agent instructions

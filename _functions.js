@@ -3,7 +3,7 @@
  * File: _functions.js
  * Desc: Standalone data, URL, UI, and request utilities shared by the SPAs.
  * Deps: Native browser APIs; jQuery for UI/HTTP helpers, Bootstrap for modals, byStorage for request/WebSocket helpers.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 // ===== ROUTE METADATA =====

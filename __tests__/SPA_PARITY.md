@@ -4,7 +4,7 @@
   File: __tests__/SPA_PARITY.md
   Desc: Documents Shared SPA contract checks.
   Deps: None.
-  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
 -->
 
 SPA.php owns the shared sources. Keep the files listed in `parity.test.js` and the three parity files in `__tests__` synchronized across both projects.

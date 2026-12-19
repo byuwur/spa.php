@@ -1,7 +1,7 @@
 # File: .htaccess
 # Desc: Protects private files and routes requests to the application.
 # Deps: Apache 2.4, mod_rewrite, mod_headers.
-# Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+# Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
 
 # ===== HTTP SECURITY =====
 Options -MultiViews -Indexes

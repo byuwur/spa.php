@@ -2,7 +2,7 @@
  * File: __tests__/routing.test.js
  * Desc: Checks routing for spa.php.
  * Deps: node:test, node:assert/strict, node:child_process, node:vm, node:path.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const test = require("node:test");

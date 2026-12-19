@@ -2,7 +2,7 @@
  * File: __tests__/parity.test.js
  * Desc: Checks shared sources and behavior across both SPA implementations.
  * Deps: node:test, node:assert/strict, node:vm, node:fs, node:path, node:zlib, ./parity-source.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const test = require("node:test");

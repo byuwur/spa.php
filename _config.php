@@ -3,7 +3,7 @@
  * File: _config.php
  * Desc: Handles connections and exceptions: databases or services. 
  * Deps: /_init.php, "{$TO_HOME}/_functions.php", "{$TO_HOME}/_plugin.php";
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 try {

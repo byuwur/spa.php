@@ -2,7 +2,7 @@
  * File: __tests__/load.browser.test.js
  * Desc: Checks loader behavior in the browser for spa.php.
  * Deps: node:assert/strict, node:fs/promises, node:os, node:path, node:test, node:url, playwright.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const assert = require("node:assert/strict");

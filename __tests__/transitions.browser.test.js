@@ -2,7 +2,7 @@
  * File: __tests__/transitions.browser.test.js
  * Desc: Checks content transitions in the browser for spa.php.
  * Deps: node:assert/strict, node:fs/promises, node:path, node:test, playwright.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const assert = require("node:assert/strict");

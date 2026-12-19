@@ -3,7 +3,7 @@
  * File: _accessibility.js
  * Desc: Generates and localizes the page's accessibility controls.
  * Deps: Browser DOM. Pair with _accessibility.css.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 /** @param {Window} global Browser window. */

@@ -11,6 +11,15 @@ require_once "{$TO_HOME}/_routes.php";
 require_once "{$TO_HOME}/common.example.php";
 // === PHP ===
 //enable_progressive_rendering();
+$creditYear = date("Y");
+$creditUrl = escape_html($MATEUS_LINK);
+$BYUWUR_LINK = /* HTML */ <<<HTML
+&copy; {$creditYear} <a href="{$creditUrl}" target="_blank" rel="noopener noreferrer">@byUwUr</a> ·
+<span class="d-inline-block">
+  <span data-sidebar="made_with"></span><i class="fas fa-heart" role="img" aria-label="love" data-sidebar-label="love"></i><span data-sidebar="by"></span> <a href="{$creditUrl}" target="_blank" rel="noopener noreferrer">BONYUR</a>
+</span><br>
+<span data-sidebar="rights"></span>
+HTML;
 $sidebar_logo = escape_html(json_encode("{$HOME_PATH}/../img/byuwur.png", JSON_UNESCAPED_SLASHES));
 ?>
 <nav id="bywr-sidebar" class="bywr-sidebar accordion bywr-accordion bg-dark-transparent bg-blurred text-white">
@@ -60,9 +69,7 @@ $sidebar_logo = escape_html(json_encode("{$HOME_PATH}/../img/byuwur.png", JSON_U
       <!--a class="bywr-sidebar-option" href="javascript:;"><i class="fas fa-home"></i>Home<i class="fas fa-angle-right ms-auto"></i></a-->
     </div>
     <p class="m-0 p-2 border-top" style="font-size: 0.75rem;">
-      &copy; <?= date("Y") ?> <a href="<?= escape_html($MATEUS_LINK) ?>">[Mateus] byUwUr</a>.
-      <span data-sidebar="rights"></span><br><span data-sidebar="made_with"></span> <i class="fas fa-heart" aria-hidden="true"></i>
-      <span data-sidebar="by"></span> <a href="<?= escape_html($MATEUS_LINK) ?>" target="_blank">[Mateus] byUwUr</a>
+      <?= $BYUWUR_LINK ?>
       <small data-sidebar-version></small>
     </p>
   </div>

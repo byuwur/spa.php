@@ -3,7 +3,7 @@
  * File: _sidebar.js
  * Desc: Pins the sidebar, marks the current page and positions Bootstrap submenus.
  * Deps: jQuery, Bootstrap 5 (CSS and Collapse), _sidebar.css.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 /** @param {Window} global Browser window. */
@@ -36,14 +36,14 @@
   // ===== SIDEBAR LANGUAGES =====
   // The application owns its routes and link text. Mark shared labels with data-sidebar.
   bySidebar.locales = {
-    en: { name: "English", menu: "menu", toggle: "Toggle sidebar menu", language: "Language:", logo: "{name} logo", rights: "All rights reserved.", made_with: "Made with", by: "by" },
-    es: { name: "Español", menu: "menú", toggle: "Alternar menú lateral", language: "Idioma:", logo: "Logo de {name}", rights: "Derechos reservados.", made_with: "Hecho con", by: "por" },
-    pt: { name: "Português", menu: "menu", toggle: "Alternar menu lateral", language: "Idioma:", logo: "Logotipo de {name}", rights: "Todos os direitos reservados.", made_with: "Feito com", by: "por" },
-    fr: { name: "Français", menu: "menu", toggle: "Afficher ou masquer le menu latéral", language: "Langue\u00A0:", logo: "Logo de {name}", rights: "Tous droits réservés.", made_with: "Créé avec", by: "par" },
-    de: { name: "Deutsch", menu: "Menü", toggle: "Seitenmenü ein- oder ausblenden", language: "Sprache:", logo: "Logo von {name}", rights: "Alle Rechte vorbehalten.", made_with: "Erstellt mit", by: "von" },
-    it: { name: "Italiano", menu: "menu", toggle: "Mostra o nascondi il menu laterale", language: "Lingua:", logo: "Logo di {name}", rights: "Tutti i diritti riservati.", made_with: "Creato con", by: "da" },
-    ja: { name: "日本語", menu: "メニュー", toggle: "サイドバーメニューを切り替え", language: "言語：", logo: "{name} のロゴ", rights: "無断転載を禁じます。", made_with: "心を込めて制作", by: "制作：" },
-    zh: { name: "中文", menu: "菜单", toggle: "切换侧边菜单", language: "语言：", logo: "{name} 的标志", rights: "保留所有权利。", made_with: "用心制作", by: "作者：" }
+    en: { name: "English", menu: "menu", toggle: "Toggle sidebar menu", language: "Language:", logo: "{name} logo", rights: "All rights reserved.", made_with: "Made with", love: "love", by: "by" },
+    es: { name: "Español", menu: "menú", toggle: "Alternar menú lateral", language: "Idioma:", logo: "Logo de {name}", rights: "Derechos reservados.", made_with: "Hecho con", love: "amor", by: "por" },
+    pt: { name: "Português", menu: "menu", toggle: "Alternar menu lateral", language: "Idioma:", logo: "Logotipo de {name}", rights: "Todos os direitos reservados.", made_with: "Feito com", love: "amor", by: "por" },
+    fr: { name: "Français", menu: "menu", toggle: "Afficher ou masquer le menu latéral", language: "Langue\u00A0:", logo: "Logo de {name}", rights: "Tous droits réservés.", made_with: "Créé avec", love: "amour", by: "par" },
+    de: { name: "Deutsch", menu: "Menü", toggle: "Seitenmenü ein- oder ausblenden", language: "Sprache:", logo: "Logo von {name}", rights: "Alle Rechte vorbehalten.", made_with: "Erstellt mit", love: "Liebe", by: "von" },
+    it: { name: "Italiano", menu: "menu", toggle: "Mostra o nascondi il menu laterale", language: "Lingua:", logo: "Logo di {name}", rights: "Tutti i diritti riservati.", made_with: "Creato con", love: "amore", by: "da" },
+    ja: { name: "日本語", menu: "メニュー", toggle: "サイドバーメニューを切り替え", language: "言語：", logo: "{name} のロゴ", rights: "無断転載を禁じます。", made_with: "たっぷりの", love: "愛", by: "を込めて制作：" },
+    zh: { name: "中文", menu: "菜单", toggle: "切换侧边菜单", language: "语言：", logo: "{name} 的标志", rights: "保留所有权利。", made_with: "用", love: "爱", by: "制作：" }
   };
 
   /** Update only shared labels. Keep the open submenu, active page and keyboard focus. */
@@ -57,6 +57,10 @@
     menu.find("[data-sidebar]").each(function () {
       const text = words[this.dataset.sidebar];
       if (typeof text === "string") $(this).attr("lang", key).text(text);
+    });
+    menu.find("[data-sidebar-label]").each(function () {
+      const label = words[this.dataset.sidebarLabel];
+      if (typeof label === "string") $(this).attr({ lang: key, "aria-label": label });
     });
     menu.find("[data-sidebar-logo]").attr("aria-label", function () {
       return words.logo.replace("{name}", () => this.dataset.sidebarLogo);

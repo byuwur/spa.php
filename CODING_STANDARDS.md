@@ -2,7 +2,7 @@
   File: CODING_STANDARDS.md
   Desc: Defines the canonical engineering policy for repository contributions.
   Deps: None.
-  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
 -->
 
 # Coding standards

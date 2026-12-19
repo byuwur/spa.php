@@ -4,7 +4,7 @@
  * File: home.php
  * Desc: Entry point for the Single Page Application (SPA). This file initializes configurations, handles routing, and loads the main structure of the SPA, including the header, content container, and footer. The page also includes necessary CSS and JS resources.
  * Deps: ./_init.php, _common.php, _functions.php, _plugins.php, ./_routes.php, _router.php
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 // Sets a flag to enable the inclusion of local storage variables in the HTML output
@@ -50,9 +50,9 @@ require_once "{$TO_HOME}/common.example.php";
     "robots" => "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   ]) ?>
   <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no" />
-  <meta name="author" content="Andrés Trujillo Mateus" />
+  <meta name="author" content="Andrés Trujillo [Mateus] @byUwUr" />
   <meta name="keywords" content="<?= escape_html($LANG["meta.keywords"]) ?>" />
-  <meta name="copyright" content="[Mateus] byUwUr" />
+  <meta name="copyright" content="@byUwUr" />
   <meta name="theme-color" content="#300" />
   <!-- <link rel="alternate" hreflang="es" href="https://byuwur.co/spa.php/demo/es" /> -->
   <link rel="alternate" hreflang="es" href="https://spa.byuwur.co/demo/es" />
@@ -95,7 +95,7 @@ require_once "{$TO_HOME}/common.example.php";
 </head>
 
 <body data-theme-surface="DEMO_THEME" data-bs-theme="<?= escape_html($APP_THEME) ?>">
-  <!-- byuwur/spa.php | Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr -->
+  <!-- byuwur/spa.php | Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr -->
   <noscript>
     <section id="noscript-intro" aria-labelledby="noscript-title">
       <h1 id="noscript-title"><?= escape_html($LANG["title.default"]) ?></h1>
