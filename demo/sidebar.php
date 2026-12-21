@@ -18,7 +18,7 @@ $BYUWUR_LINK = /* HTML */ <<<HTML
 <span class="d-inline-block">
   <span data-sidebar="made_with"></span><i class="fas fa-heart" role="img" aria-label="love" data-sidebar-label="love"></i><span data-sidebar="by"></span> <a href="{$creditUrl}" target="_blank" rel="noopener noreferrer">BONYUR</a>
 </span><br>
-<span data-sidebar="rights"></span>
+<!--span data-sidebar="rights"></span-->
 HTML;
 $sidebar_logo = escape_html(json_encode("{$HOME_PATH}/../img/byuwur.png", JSON_UNESCAPED_SLASHES));
 ?>
