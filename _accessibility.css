@@ -24,6 +24,7 @@
 #bywr-accessibility {
   --edge-y: var(--accessibility-offset-y, var(--accessibility-top));
   position: fixed;
+  z-index: 100002;
   top: var(--edge-y);
   right: var(--accessibility-offset-x, 0rem);
   max-height: calc(100dvh - var(--edge-y));
@@ -35,7 +36,6 @@
   align-items: end;
   flex-wrap: nowrap;
   gap: 0.25rem;
-  z-index: 1001;
   transform-origin: right;
 }
 /* Only reverse the outer pair. The controls retain their visual and keyboard order. */

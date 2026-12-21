@@ -295,6 +295,8 @@ Use this entry point when several controls share a page. Keep the sibling script
 
 The [SPA shell](#application-layout) waits for `byCommon.ready` before the first page and calls `byCommon.init()` after navigation. Call it yourself when you replace content outside the router. [Privacy settings](#privacy-settings) stay opt-in. Use `byPrivacy.init(options)` and set `data-privacy-controls` on `<body>` to skip the separate CookieConsent integration.
 
+Place `#bywr-accessibility` beside `#spa-loader` in the shell to keep the tools available during the first request and across page changes.
+
 The bundled and complete editions already contain the shared modules and the loader. Load jQuery before `spa.bundle.js`. The complete edition includes jQuery.
 
 ### Panel and menu motion

@@ -1514,6 +1514,11 @@
     return gradient ? `linear-gradient(${angle}deg, ${color()}, ${color(15 + Math.floor(Math.random() * 31))})` : color();
   };
 
+  /** Use the host's toolbar when present, including one supplied by a new fragment. */
+  function initAccessibility() {
+    if ($("#bywr-accessibility").length) global.byAccessibility?.init();
+  }
+
   /**
    * Initialize the active fragment and any optional controls in the persistent shell.
    * @param {Object} [options={}] Options that configure this operation.
@@ -1526,7 +1531,7 @@
       console.log("Init _common.js");
       const options = { showWarn };
       initCaptcha(options);
-      if ($("#bywr-accessibility").length) global.byAccessibility?.init();
+      initAccessibility();
       global.bySidebar?.init();
       if (typeof byCommon.initBootstrap === "function") byCommon.initBootstrap(options);
       byCommon.initTheme();
@@ -1542,6 +1547,12 @@
 
   // ===== STARTUP =====
   $(byCommon.initTheme);
+  // The first page can still be loading when the shared controls are ready.
+  $(async () => {
+    if (!$("#spa-loader").length) return;
+    await byCommon.ready;
+    initAccessibility();
+  });
   if (global.MutationObserver) {
     new MutationObserver(() => $("[data-by-theme-toggle]").each(labelThemeToggle)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }

@@ -2204,6 +2204,22 @@ test("standalone sidebar owns its selectors and exposes links when Bootstrap Col
   assert.match(await page.evaluate(() => document.cookie), /SidebarExpand=off/);
 });
 
+test("accessibility tools work over the loader before the first fragment initializes", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent('<div id="spa-loader">Loading</div><div id="bywr-accessibility"></div>');
+  await loadCommonStyles(page);
+  await loadCommon(page, ["jquery", "popper", "bootstrap"]);
+  const toggle = page.locator("#accessibility-toggle");
+  await toggle.click();
+  await page.locator('[data-accessibility="increase_text"]').click();
+  assert.ok(await page.evaluate(() => byAccessibility.fontSize > 1));
+  assert.ok(await page.locator("#spa-loader").isVisible());
+  await page.evaluate(() => byCommon.init());
+  await toggle.press("Escape");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+});
+
 test("shared menu and accessibility controls track visibility and return focus on Escape", async (t) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   t.after(() => page.close());
