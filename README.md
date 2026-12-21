@@ -439,6 +439,8 @@ Load your stylesheet after `_common.css` and override only the settings your app
 
 Marked pages default to dark. Set `data-bs-theme="light"` on the first marked surface for a light default. Unmarked panels still inherit their parent's theme. Glass fields, accordions, sidebar flyouts, `.app-content`, Dropzone previews, scrollbars and `#spa-loader` follow the nearest theme.
 
+Text and links wrap at word boundaries by default. Use Bootstrap's `.text-nowrap` to keep a label on one line or `.text-break` to split a long URL. Set `--page-line-height` on `:root` to adjust the spacing within wrapped text (default `1.25`). Use separate `<p>` elements for a paragraph gap and `<br>` for a line break within a paragraph.
+
 Apply a size class to a component or a wrapper. Try **UI scale** in the kit. The closest preset sets `--ui-scale`, so a nested `.ui-md` restores the base sizes. The root font, body text and sidebar width stay independent.
 
 | Class    | Multiplier | Setting      |

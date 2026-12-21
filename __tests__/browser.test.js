@@ -1839,8 +1839,9 @@ test("buttons wrap long labels and keep their icons aligned with the text", asyn
         <span class="fas fa-download" style="width: 1rem">↓</span>
         Ver nuestra documentación
       </a>
-      <button class="btn btn-primary w-100">UnaPalabraMuyLargaSinEspacios</button>
+      <button class="btn btn-primary w-100 text-break">UnaPalabraMuyLargaSinEspacios</button>
       <a href="#home">Home page</a>
+      <a href="#word">UnaPalabraMuyLargaSinEspacios</a>
       <button class="btn btn-outline-primary text-nowrap">
         <i class="text-danger">+</i>
         Stay together
@@ -1867,8 +1868,71 @@ test("buttons wrap long labels and keep their icons aligned with the text", asyn
   await outline.hover();
   await waitForTransitions(page);
   assert.ok(await matches());
-  const singleLine = page.locator("a:not(.btn), .text-nowrap");
-  assert.deepEqual(await singleLine.evaluateAll((items) => items.map((item) => getComputedStyle(item).whiteSpace)), ["nowrap", "nowrap"]);
+  assert.deepEqual(await page.locator("a:not(.btn)").evaluateAll((links) => links.map((link) => link.getClientRects().length)), [1, 1]);
+  assert.equal(await outline.evaluate((el) => getComputedStyle(el).whiteSpace), "nowrap");
+});
+
+test("sidebar labels grow between their icons when accessibility spacing increases", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav class="bywr-sidebar bywr-sidebar-expanded bywr-accordion">
+      <div class="bywr-sidebar-options">
+        <a class="bywr-sidebar-option" href="#home"><i>+</i><span>Home</span><i class="ms-auto">&gt;</i></a>
+        <a class="bywr-sidebar-option active" href="#video"><i>+</i><span>Subtitled video demo</span><i class="ms-auto">&gt;</i></a>
+      </div>
+    </nav>
+  `);
+  await page.route("https://submenu.test/css/webfonts/open_dyslexic.woff2", (route) =>
+    route.fulfill({ path: path.join(__dirname, "../css/webfonts/open_dyslexic.woff2"), contentType: "font/woff2", headers: { "Access-Control-Allow-Origin": "*" } })
+  );
+  await loadCommonStyles(page);
+  const rows = page.locator(".bywr-sidebar-option");
+  const heights = () => rows.evaluateAll((links) => links.map((link) => link.offsetHeight));
+  const [home, video] = await heights();
+  assert.equal(video, home);
+  await page.evaluate(async () => {
+    document.body.classList.add("dyslexia", "word-spacing");
+    await document.fonts.load('1rem "Open Dyslexic"');
+  });
+  for (const width of [1024, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    const [short, wrapped] = await heights();
+    assert.ok(wrapped > short);
+    assert.ok(
+      await rows.last().evaluate((link) => {
+        const [icon, label, arrow] = Array.from(link.children, (child) => child.getBoundingClientRect());
+        return link.scrollWidth <= link.clientWidth && icon.right <= label.left && label.right <= arrow.left && label.height <= link.clientHeight;
+      })
+    );
+  }
+});
+
+test("text wraps inside narrow controls and paragraphs keep a separate gap", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <main style="width: 9rem">
+      <p><a href="#docs">Read the project documentation</a></p>
+      <p>Next paragraph</p>
+      <a class="dropdown-item" href="#video">Subtitled video demo with translated captions</a>
+      <span class="badge">Unread account notifications</span>
+      <span class="input-group-text">Long description for a field</span>
+      <span class="select2-container select2-container--default w-100">
+        <span class="select2-selection select2-selection--single"><span class="select2-selection__rendered">Long selected option</span></span>
+        <span class="select2-selection select2-selection--multiple"><span class="select2-selection__choice">Long selected option</span></span>
+      </span>
+    </main>
+  `);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/select2.min.css") });
+  await loadCommonStyles(page);
+  const labels = page.locator("p:first-child, .dropdown-item, .badge, .input-group-text, .select2-selection__rendered, .select2-selection__choice");
+  for (const label of await labels.all()) {
+    assert.ok(await label.evaluate((el) => el.scrollWidth <= el.clientWidth && el.clientHeight >= 2 * parseFloat(getComputedStyle(el).lineHeight)), await label.textContent());
+  }
+  const [first, second] = await page.locator("p").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()));
+  assert.ok(second.top > first.bottom);
+  assert.ok(await page.locator("main").evaluate((el) => el.scrollWidth <= el.clientWidth));
 });
 
 test("outline buttons fade one background behind the icon and label on hover and exit", async (t) => {

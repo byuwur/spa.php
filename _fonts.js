@@ -586,7 +586,7 @@
    */
   function fontOption(option) {
     if (option.children || option.id == null) return option.text;
-    return global.jQuery("<span>", { class: "font-option d-block text-truncate", text: option.text }).attr("data-font", option.id).css("font-family", byFont.stack(option.id));
+    return global.jQuery("<span>", { class: "font-option d-block", text: option.text }).attr("data-font", option.id).css("font-family", byFont.stack(option.id));
   }
 
   // ===== FONT LOADING API =====

@@ -21,6 +21,7 @@ body {
 }
 :root {
   --page-font: "Archivo";
+  --page-line-height: 1.25;
   --page-bg: #fff0;
   --page-color: var(--dark-color);
   --heading-weight: 600;
@@ -50,7 +51,7 @@ body {
   --button-scale: 1;
   --button-padding-x: 0.5rem;
   --button-padding-y: 0.25rem;
-  --button-line-height: 1.25;
+  --button-line-height: var(--page-line-height);
   --control-scale: 1;
   --form-control-height: calc(2.25rem + 2 * var(--bs-border-width, 0.0625rem));
   --field-label-scale: 0.75;
@@ -207,11 +208,9 @@ body {
   position: relative;
   font-family: var(--page-font);
   letter-spacing: 0;
-  line-height: 1.5;
+  line-height: var(--page-line-height);
   font-weight: 400;
   color: var(--page-color);
-  text-overflow: ellipsis !important;
-  white-space: normal !important;
 }
 /* ===== GENERAL ELEMENTS ===== */
 ol,
@@ -235,8 +234,12 @@ img {
 hr {
   margin: 0.5rem 0;
 }
+/* Wrapped lines stay together. Separate paragraphs and plain list entries with space. */
 p {
-  margin-bottom: 0.5rem;
+  margin-block: 0 0.5rem;
+}
+:where(ol, ul):not([class]) > li + li {
+  margin-top: 0.375rem;
 }
 code {
   padding: 0;
@@ -283,7 +286,6 @@ i.select-icon {
 a {
   color: var(--bs-link-color);
   text-decoration: none !important;
-  white-space: nowrap;
 }
 a.active[aria-current="location"]:not(.bywr-sidebar-option, .btn, .dropdown-item, .text-decoration-none) {
   text-underline-offset: 0.25em;
@@ -763,14 +765,24 @@ a.text-secondary:any-link,
   outline-offset: 0.25rem;
 }
 /* ===== BUTTONS ===== */
+.btn,
+.navbar-brand,
+.dropdown-toggle,
+.dropdown-item,
+.dropdown-header,
+.badge,
+.input-group-text {
+  white-space: normal;
+}
+.badge {
+  line-height: var(--page-line-height);
+}
 .btn {
   --button-factor: calc(var(--ui-scale) * var(--button-scale));
   --bs-btn-line-height: var(--button-line-height);
   --bs-btn-padding-x: calc(var(--button-padding-x) * var(--button-factor));
   --bs-btn-padding-y: calc(var(--button-padding-y) * var(--button-factor));
   font-size: calc(var(--bs-btn-font-size, 1rem) * var(--button-factor));
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 .btn > :is(i, svg, [class*="fa-"]) {
   flex-shrink: 0;
@@ -1179,12 +1191,7 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   padding-right: 3rem !important;
 }
 .font-picker-dropdown .font-option {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: calc(1.125 * var(--control-unit));
-  line-height: calc(1.75 * var(--control-unit));
 }
 .font-preview {
   min-height: calc(2 * var(--control-unit));
@@ -1202,6 +1209,7 @@ form .btn:not(.btn-sm, .btn-lg),
   min-height: var(--control-height);
 }
 .select2-container {
+  --choice-line-height: calc(var(--page-line-height) * var(--control-unit));
   font-size: var(--control-unit);
 }
 .select2-container--default .select2-selection {
@@ -1212,8 +1220,10 @@ form .btn:not(.btn-sm, .btn-lg),
   height: auto;
 }
 .select2-container .select2-selection--single .select2-selection__rendered {
-  padding: var(--control-padding-y) 2rem var(--control-padding-y) 0.75rem;
-  line-height: 1.5;
+  line-height: var(--choice-line-height);
+  padding: max(0rem, (var(--control-height) - var(--choice-line-height)) / 2 - var(--bs-border-width)) 2rem;
+  padding-inline-start: 0.75rem;
+  white-space: normal;
 }
 .select2-container .select2-selection--single .select2-selection__arrow {
   top: 0;
@@ -1229,7 +1239,10 @@ form .btn:not(.btn-sm, .btn-lg),
 }
 .select2-container .select2-selection--multiple .select2-selection__choice {
   margin: var(--control-padding-y) 0.375rem 0 0;
-  line-height: calc(var(--control-line-height) - 2 * var(--bs-border-width));
+  max-width: calc(100% - 0.375rem);
+  white-space: normal;
+  line-height: var(--choice-line-height);
+  padding-block: max(0rem, (var(--control-line-height) - var(--choice-line-height)) / 2 - var(--bs-border-width));
 }
 .select2-container .select2-search--inline .select2-search__field {
   height: var(--control-line-height);
@@ -1294,10 +1307,11 @@ form .btn:not(.btn-sm, .btn-lg),
   margin-bottom: 0.25rem;
   font-size: 0.75rem;
 }
-.dropzone .dz-preview .dz-details .dz-filename {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap !important;
+.dropzone .dz-preview .dz-details .dz-filename,
+.dropzone .dz-preview .dz-details .dz-filename:not(:hover) {
+  overflow: auto;
+  text-overflow: clip;
+  white-space: normal;
 }
 .dropzone .dz-preview .dz-progress,
 .dropzone .dz-preview .dz-success-mark,
@@ -1428,6 +1442,7 @@ form .btn:not(.btn-sm, .btn-lg),
   border: var(--bs-dropdown-border-width) solid var(--bs-dropdown-border-color);
   box-shadow: none;
   max-height: var(--dropdown-max-height);
+  max-width: calc(100vw - 2rem);
   overflow-x: hidden;
   overflow-y: auto;
 }

@@ -23,6 +23,7 @@
 :where(.bywr-sidebar) {
   top: 0;
   left: 0;
+  line-height: var(--page-line-height, 1.25);
   color: #fff;
   background: var(--secondary-color, #123);
 }
@@ -60,9 +61,9 @@
   font-size: 1.5rem;
   line-height: 1;
   letter-spacing: -0.08rem;
-  white-space: nowrap;
 }
 .bywr-sidebar-header .wordmark span {
+  display: inline-block;
   font-weight: 350;
 }
 small[data-sidebar-version]:not(:empty) {
@@ -81,6 +82,8 @@ small[data-sidebar-version]:not(:empty) {
   --sidebar-padding: calc(var(--sidebar-item-padding) * var(--menu-factor));
   --bs-accordion-btn-icon-width: calc(1.25rem * var(--menu-factor));
   font-size: calc(1rem * var(--menu-factor));
+  min-height: calc(1.5rem * var(--menu-factor) + 2 * var(--sidebar-padding) + 0.0625rem);
+  white-space: normal;
   border-width: 0 0 0.0625rem !important;
 }
 .bywr-sidebar-header,
@@ -171,8 +174,7 @@ small[data-sidebar-version]:not(:empty) {
 }
 .bywr-sidebar-options {
   flex-grow: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: auto;
   border-width: 0 0 0.0625rem 0 !important;
   border-style: solid !important;
   border-color: var(--light-transparent, #fff7) !important;
@@ -214,6 +216,9 @@ small[data-sidebar-version]:not(:empty) {
     border-block-color: var(--sidebar-accent);
     transform: scaleX(1);
   }
+}
+.bywr-sidebar :is(i, svg) {
+  flex-shrink: 0;
 }
 .bywr-sidebar i::before {
   display: inline-block;
