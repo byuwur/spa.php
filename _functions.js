@@ -495,9 +495,7 @@ function remote_file_exists(url) {
     url,
     type: "HEAD"
   })
-    .then(function () {
-      return true;
-    })
+    .then(() => true)
     .catch(async function (xhr) {
       if (![405, 501].includes(xhr?.status)) return false;
       try {
@@ -524,29 +522,16 @@ function remote_file_exists(url) {
  */
 function make_http_request(options) {
   const { $elementId, $url, $type = "POST", $returnType = "json", $_get = {}, $_post = [], ajaxOpts = {}, loudFail = false } = options;
-  // Developer mode?
   const appIsDEV = byStorage.getItem("APP_ENV") === "DEV";
-  // Check if $elementId is a valid ID (#id)
-  const inputId = $elementId.match(/#[a-zA-Z0-9-_]+/);
-  if (!inputId) return console.warn(`Insert a valid element ID.`);
-  // Look up ID existence
-  const elementId = inputId[0];
+  const elementId = $elementId.match(/#[\w-]+/)?.[0];
+  if (!elementId) return console.warn("Insert a valid element ID.");
   if (!$(elementId).length) return console.warn(`Element ID (${elementId}) doesn't exist.`);
-  // Prepare URL for callback
   if ($url.includes("?")) console.warn(`URL (${elementId}) shouldn't have GET in itself since they're ignored. Use $_get Object instead.`);
-  const inputUrl = $url.split("?", 1)[0];
-  const urlGet = `${inputUrl}?${new URLSearchParams($_get).toString()}`;
-  // Start request
-  const formData = [];
-  $_post.forEach((post) => {
-    formData.push({
-      name: post?.name,
-      value: post?.value
-    });
-  });
+  const urlGet = `${$url.split("?", 1)[0]}?${new URLSearchParams($_get)}`;
+  const formData = $_post.map((post) => ({ name: post?.name, value: post?.value }));
   add_csrf_token(formData, $type);
   if (appIsDEV) {
-    console.log(`element_make_http_request():`, options);
+    console.log(`make_http_request():`, options);
     console.log(`HTTP (${elementId}):${$returnType} to ${urlGet} `, formData);
   }
   return $.ajax({
@@ -590,71 +575,58 @@ function make_http_request(options) {
  */
 function element_make_http_request(options) {
   const { $elementId, $trigger = "submit", $url, $type = "POST", $returnType = "json", $_get = {}, $_post = [], beforeFn = () => {}, doneFn = () => {}, failFn = () => {}, alwaysFn = () => {}, ajaxOpts = {}, loudFail = true } = options;
-  // Developer mode?
   const appIsDEV = byStorage.getItem("APP_ENV") === "DEV";
   if (appIsDEV) console.log(`element_make_http_request():`, options);
-  // Check if $elementId is a valid ID (#id)
-  const inputId = $elementId.match(/#[a-zA-Z0-9-_]+/);
-  if (!inputId) return console.warn(`Insert a valid element ID.`);
-  // Look up ID existence
-  const elementId = inputId[0];
-  if (!$(elementId).length) return console.warn(`Element ID (${elementId}) doesn't exist.`);
-  // Look up the submit button inside the form
-  const submitBtn = $(elementId).find("button[type='submit'], input[type='submit'], [type='submit']");
+  const elementId = $elementId.match(/#[\w-]+/)?.[0];
+  if (!elementId) return console.warn("Insert a valid element ID.");
+  const element = $(elementId);
+  if (!element.length) return console.warn(`Element ID (${elementId}) doesn't exist.`);
+  const submitBtn = element.find("[type='submit']");
   if (!submitBtn.length) console.warn(`Submit (${elementId}) not found.`);
-  // Look up the spinner inside the submit button
   const spinner = submitBtn.find(".spinner-border, .spinner-grow");
-  // Prepare URL for callback
   if ($url.includes("?")) console.warn(`URL (${elementId}) shouldn't have GET in itself since they're ignored. Use $_get Object instead.`);
-  const inputUrl = $url.split("?", 1)[0];
-  const urlGet = `${inputUrl}?${new URLSearchParams($_get).toString()}`;
+  const urlGet = `${$url.split("?", 1)[0]}?${new URLSearchParams($_get)}`;
   const events = $trigger
     .trim()
     .split(/\s+/)
     .map((event) => `${event}.byRequest`)
     .join(" ");
   // Rebinding replaces only this helper's listeners for the requested events.
-  $(elementId)
-    .off(events)
-    .on(events, function (event) {
-      event.preventDefault();
-      submitBtn.attr("disabled", true);
-      spinner.fadeIn(111);
-      const formData = $(this).serializeArray();
-      $_post.forEach((post) => {
-        formData.push({
-          name: post?.name,
-          value: post?.value
-        });
-      });
-      add_csrf_token(formData, $type);
-      if (appIsDEV) console.log(`HTTP (${elementId}):${$returnType} to ${urlGet} `, formData);
-      beforeFn(this);
-      return $.ajax({
-        ...ajaxOpts,
-        url: urlGet,
-        type: $type,
-        data: formData,
-        dataType: $returnType
+  element.off(events).on(events, function (event) {
+    event.preventDefault();
+    submitBtn.attr("disabled", true);
+    spinner.fadeIn(111);
+    const formData = $(this).serializeArray();
+    for (const post of $_post) formData.push({ name: post?.name, value: post?.value });
+    add_csrf_token(formData, $type);
+    if (appIsDEV) console.log(`HTTP (${elementId}):${$returnType} to ${urlGet} `, formData);
+    beforeFn(this);
+    return $.ajax({
+      ...ajaxOpts,
+      url: urlGet,
+      type: $type,
+      data: formData,
+      dataType: $returnType
+    })
+      .then(function (response) {
+        if (appIsDEV) console.log(`Response (${elementId}):`, response);
+        if (loudFail && ![200, 201, 202].includes(response?.status)) return show_modal_front.error(response?.message);
+        const data = response?.data ?? response;
+        doneFn(data);
+        return data;
       })
-        .then(function (response) {
-          if (appIsDEV) console.log(`Response (${elementId}):`, response);
-          if (loudFail && ![200, 201, 202].includes(response?.status)) return show_modal_front.error(response?.message);
-          doneFn(response?.data ?? response);
-          return response?.data ?? response;
-        })
-        .catch(function (xhr, status, error) {
-          console.error(`Error (${elementId}): ${xhr?.status} ${status} ${error} "${xhr?.responseJSON?.message ?? xhr?.responseText}"`, appIsDEV ? xhr : "");
-          if (loudFail) show_modal_front.error(xhr?.responseJSON?.message ?? xhr?.responseText);
-          failFn();
-          return null;
-        })
-        .always(function (response) {
-          submitBtn.removeAttr("disabled");
-          spinner.fadeOut(111);
-          alwaysFn(response?.data ?? response);
-        });
-    });
+      .catch(function (xhr, status, error) {
+        console.error(`Error (${elementId}): ${xhr?.status} ${status} ${error} "${xhr?.responseJSON?.message ?? xhr?.responseText}"`, appIsDEV ? xhr : "");
+        if (loudFail) show_modal_front.error(xhr?.responseJSON?.message ?? xhr?.responseText);
+        failFn();
+        return null;
+      })
+      .always(function (response) {
+        submitBtn.removeAttr("disabled");
+        spinner.fadeOut(111);
+        alwaysFn(response?.data ?? response);
+      });
+  });
 }
 
 // ===== WEBSOCKETS =====
@@ -680,7 +652,6 @@ function element_make_http_request(options) {
  */
 function init_websocket(options) {
   const { host, port, path, elementId, autoConnect = true, logging = false, onOpen = () => {}, onClose = () => {}, onError = () => {}, onMessage = () => {}, reconnDelay = 3000, maxRetries = 3 } = options;
-  // Developer mode?
   const appIsDEV = byStorage.getItem("APP_ENV") === "DEV";
   if (appIsDEV) console.log(`init_websocket():`, options);
   // Check if elementId is a valid ID (#id)
