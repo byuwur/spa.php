@@ -48,7 +48,7 @@ class FakeScript {
   }
 
   dispatch(type) {
-    this.listeners.get(type)?.();
+    this.listeners.get(type)?.({ type });
   }
 
   replaceWith(node) {

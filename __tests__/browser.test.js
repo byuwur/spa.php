@@ -628,6 +628,28 @@ test("shared: navigation has one terminal outcome, including stale work and erro
   ]);
 });
 
+test("component selectors create one slot and reuse its ID across updates", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  const result = await page.evaluate(() => {
+    bySPA.reloadComponent("aside#side-panel.featured[data-owner='demo.v1']", "");
+    const slot = document.getElementById("side-panel");
+    slot.textContent = "old";
+    bySPA.reloadComponent("nav#side-panel.other", "");
+    bySPA.reloadComponent("[data-route='#']", "");
+    bySPA.reloadComponent("[data-route='#missing-id']", "");
+    bySPA.reloadComponent("#invalid[", "");
+    return {
+      tag: slot.tagName,
+      className: slot.className,
+      owner: slot.dataset.owner,
+      beforeContent: slot.nextElementSibling === document.getElementById("spa-content"),
+      reused: slot === document.getElementById("side-panel") && slot.textContent === "",
+      extraSlots: document.querySelectorAll("#side-panel, #missing-id, #invalid, [data-route='#']").length
+    };
+  });
+  assert.deepEqual(result, { tag: "ASIDE", className: "featured", owner: "demo.v1", beforeContent: true, reused: true, extraSlots: 1 });
+});
+
 test("a component refresh or clear supersedes older requests on the same route", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
   const page = await application(t);
   const result = await page.evaluate(async () => {
