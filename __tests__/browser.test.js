@@ -1233,7 +1233,7 @@ test("glass fields follow the kit theme and the accordion blurs only its panel",
   const label = page.locator('label[for="glass-username"]');
   const position = () => label.evaluate((el) => el.getBoundingClientRect().top - el.control.getBoundingClientRect().top);
   const fill = () => field.evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.deepEqual(await field.evaluate((el) => [getComputedStyle(el).transitionDuration, byCommon.GLOBAL_TRANSITION_DURATION]), ["0.3s", 300]);
+  assert.deepEqual(await field.evaluate((el) => [getComputedStyle(el).transitionDuration.split(",")[0], byCommon.GLOBAL_TRANSITION_DURATION]), ["0.3s", 300]);
   const themes = () => page.locator("[data-theme-surface]").evaluateAll((items) => items.map((el) => el.dataset.bsTheme));
   assert.deepEqual(await themes(), ["light", "light", "light"]);
   const light = await fill();
@@ -1410,13 +1410,12 @@ test("field focus rings and the theme switch follow the shared motion setting", 
   const result = await page.evaluate(() => {
     document.querySelector("input").focus();
     document.querySelector("button").setAttribute("aria-pressed", "true");
-    const properties = document.getAnimations().map((animation) => animation.transitionProperty);
+    const timings = Object.fromEntries(document.getAnimations().map((animation) => [animation.transitionProperty, animation.effect.getTiming().duration]));
     document.documentElement.classList.add("no-motion");
-    return { properties, running: document.getAnimations().length };
+    return { timings, running: document.getAnimations().length };
   });
-  for (const property of ["border-top-color", "outline-color", "outline-offset", "transform"]) {
-    assert.ok(result.properties.includes(property), property);
-  }
+  for (const property of ["border-top-color", "outline-color"]) assert.equal(result.timings[property], 250, property);
+  for (const property of ["outline-offset", "transform"]) assert.equal(result.timings[property], 300, property);
   assert.equal(result.running, 0);
 });
 
@@ -1786,6 +1785,36 @@ test("buttons wrap long labels and keep their icons aligned with the text", asyn
   assert.deepEqual(await singleLine.evaluateAll((items) => items.map((item) => getComputedStyle(item).whiteSpace)), ["nowrap", "nowrap"]);
 });
 
+test("outline buttons fade one background behind the icon and label on hover and exit", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div class="p-4 text-white">
+      <a class="btn btn-outline-light" href="#docs"><i>+</i> <span>Read the docs</span></a>
+    </div>
+    <div class="p-4 text-dark">
+      <button class="btn btn-outline-dark"><i>+</i> <span>More</span></button>
+    </div>
+  `);
+  await loadCommonStyles(page);
+  for (const control of await page.locator(".btn").all()) {
+    for (const hover of [true, false]) {
+      if (hover) await control.hover();
+      else await page.mouse.move(0, 0);
+      const state = await control.evaluate((button) => {
+        const animations = button.getAnimations({ subtree: true });
+        for (const animation of animations) animation.currentTime = animation.effect.getTiming().duration / 2;
+        const color = getComputedStyle(button).color;
+        const fills = animations.filter((animation) => animation.transitionProperty === "background-color");
+        const matches = [...button.children].every((child) => getComputedStyle(child).color === color);
+        return { fills: fills.map((fill) => fill.effect.getTiming().duration), matches };
+      });
+      assert.deepEqual(state, { fills: [250], matches: true });
+      await waitForTransitions(page);
+    }
+  }
+});
+
 test("solid backgrounds follow the palette and respect explicit text colors", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
@@ -1848,6 +1877,40 @@ test("accessibility scales the configured root size and restores the host's styl
       inline: base === 24 ? "24px" : ""
     });
   }
+});
+
+test("no-motion overrides component styles with either stylesheet alone or both together", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent('<div id="panel"></div>');
+  await page.addScriptTag({ path: path.join(__dirname, "../_accessibility.js") });
+  await page.addStyleTag({
+    content: `
+      @keyframes pulse { to { opacity: 0.5; } }
+      #panel {
+        animation: pulse 0.3s infinite !important;
+        transition: transform 0.3s 0.1s !important;
+        scroll-behavior: smooth !important;
+      }
+    `
+  });
+  const motion = () =>
+    page.locator("#panel").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.animationName, style.animationDuration, style.transitionProperty, style.transitionDuration, style.transitionDelay, style.scrollBehavior];
+    });
+  const accessibility = await page.addStyleTag({ path: path.join(__dirname, "../_accessibility.css") });
+  const enabled = ["pulse", "0.3s", "transform", "0.3s", "0.1s", "smooth"];
+  const disabled = ["none", "0s", "none", "0s", "0s", "auto"];
+  assert.deepEqual(await motion(), enabled);
+  await page.evaluate(() => byAccessibility.motion());
+  assert.deepEqual(await motion(), disabled);
+  await page.addStyleTag({ path: path.join(__dirname, "../_transitions.css") });
+  assert.deepEqual(await motion(), disabled);
+  await accessibility.evaluate((sheet) => sheet.remove());
+  assert.deepEqual(await motion(), disabled);
+  await page.evaluate(() => byAccessibility.motion());
+  assert.deepEqual(await motion(), enabled);
 });
 
 test("standalone accessibility preserves the open toolbar across languages and corners", async (t) => {
@@ -2029,6 +2092,35 @@ test("accessibility labels and Bootstrap tooltips follow the host language", asy
     await page.mouse.move(200, 200);
   }
   assert.equal(await page.getByRole("button", { name: "Reset" }).count(), 1);
+});
+
+test("the modal and its backdrop fade together on open and close", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent('<div class="modal fade" tabindex="-1"><div class="modal-dialog"><div class="modal-content">Help</div></div></div>');
+  await loadCommonStyles(page);
+  await page.addScriptTag({ path: path.join(__dirname, "../js/bootstrap.min.js") });
+  const phases = await page.evaluate(async () => {
+    const element = document.querySelector(".modal");
+    const modal = new bootstrap.Modal(element);
+    const fades = [];
+    document.addEventListener("transitionrun", (event) => {
+      if (event.propertyName === "opacity" && event.target.matches(".modal-backdrop")) {
+        fades.push([element.classList.contains("show"), element.getAnimations().some((motion) => motion.transitionProperty === "opacity")]);
+      }
+    });
+    for (const disabled of [false, true]) {
+      document.documentElement.classList.toggle("no-motion", disabled);
+      const shown = new Promise((resolve) => element.addEventListener("shown.bs.modal", resolve, { once: true }));
+      modal.show();
+      await shown;
+      const hidden = new Promise((resolve) => element.addEventListener("hidden.bs.modal", resolve, { once: true }));
+      modal.hide();
+      await hidden;
+    }
+    return fades;
+  });
+  assert.deepEqual(phases, [[true, true], [false, true]]);
 });
 
 test("kit accordions animate from zero when switching and back to zero on close", async (t) => {

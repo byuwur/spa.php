@@ -362,18 +362,18 @@ small[data-sidebar-version]:not(:empty) {
 .bywr-sidebar,
 .app-container,
 .bywr-sidebar-option {
-  transition-duration: var(--transition-duration, 0.3s);
-  transition-timing-function: var(--transition-timing, ease-in-out);
+  --sidebar-motion: var(--transition-duration, 0.3s) var(--transition-timing, ease-in-out);
+  --sidebar-effects: var(--transition-properties, opacity var(--sidebar-motion), transform var(--sidebar-motion));
 }
 .bywr-sidebar {
-  transition-property: var(--transition-properties, opacity, transform), width !important;
+  transition: var(--sidebar-effects), width var(--sidebar-motion) !important;
 }
 @media (max-width: 36rem) {
   .bywr-sidebar {
-    transition-property: var(--transition-properties, opacity, transform), height !important;
+    transition: var(--sidebar-effects), height var(--sidebar-motion) !important;
   }
 }
 .app-container,
 .bywr-sidebar-option {
-  transition-property: var(--transition-properties, opacity, transform), padding !important;
+  transition: var(--sidebar-effects), padding var(--sidebar-motion) !important;
 }

@@ -97,13 +97,18 @@
 }
 
 /* ===== PAGE PREFERENCES ===== */
-:root.no-motion,
-:root.no-motion *,
-:root.no-motion *::before,
-:root.no-motion *::after {
-  animation: none !important;
-  transition-duration: 0s !important;
-  scroll-behavior: auto !important;
+/* Keep this preference effective even when _transitions.css is absent. */
+@layer bywr-motion {
+  .no-motion,
+  .no-motion *,
+  .no-motion::before,
+  .no-motion::after,
+  .no-motion *::before,
+  .no-motion *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 .dyslexia {
   font-family: "Open Dyslexic", Verdana, sans-serif !important;

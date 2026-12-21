@@ -807,7 +807,7 @@ a.text-secondary:any-link,
   border: 0.0625rem solid var(--secondary-color) !important;
   background: var(--light-color) !important;
 }
-.btn:is(.btn-primary, .btn-secondary, .btn-tertiary, .btn-quarternary) * {
+.btn:is(.btn-primary, .btn-secondary, .btn-tertiary, .btn-quarternary, .btn-outline-light, .btn-outline-dark) * {
   color: inherit !important;
 }
 .btn:is(.btn-primary, .btn-secondary, .btn-tertiary, .btn-quarternary),
@@ -859,14 +859,12 @@ a.text-secondary:any-link,
   border-color: var(--primary-color);
 }
 .btn.btn-outline-light:not(:disabled):not(.disabled):is(:hover, :active, .active),
-.btn.btn-outline-light:not(:disabled):not(.disabled):is(:hover, :active, .active) *,
 .show > .btn.btn-outline-light.dropdown-toggle {
   color: var(--on-light) !important;
   background-color: var(--light-color);
   border-color: var(--light-color);
 }
 .btn.btn-outline-dark:not(:disabled):not(.disabled):is(:hover, :active, .active),
-.btn.btn-outline-dark:not(:disabled):not(.disabled):is(:hover, :active, .active) *,
 .show > .btn.btn-outline-dark.dropdown-toggle {
   color: var(--on-dark) !important;
   background-color: var(--dark-color);

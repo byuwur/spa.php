@@ -7,37 +7,44 @@
 
 /* ===== MOTION SETTINGS ===== */
 :root {
-  --transition-effects: opacity, transform, background, border-width, border-radius, outline-color, outline-offset, box-shadow, filter;
-  --transition-properties: var(--transition-effects), color, border-color;
   --transition-duration: 0.3s;
+  --transition-color-duration: 0.25s;
   --transition-timing: cubic-bezier(0.85, 0, 0.15, 1);
+  --transition-move: var(--transition-duration) var(--transition-timing);
+  --transition-fade: var(--transition-color-duration) ease;
+  --transition-surface: opacity var(--transition-move), transform var(--transition-move), padding var(--transition-move);
+  --transition-motion:
+    opacity var(--transition-move), transform var(--transition-move), border-width var(--transition-move),
+    border-radius var(--transition-move), outline-offset var(--transition-move);
+  --transition-effects:
+    var(--transition-motion), background-position var(--transition-move), background-size var(--transition-move), background-color var(--transition-fade),
+    outline-color var(--transition-fade), box-shadow var(--transition-move), filter var(--transition-move);
+  --transition-properties: var(--transition-effects), color var(--transition-fade), border-color var(--transition-fade);
 }
 
 :root.no-motion {
-  --transition-duration: 0s;
+  --transition-duration: 0s !important;
+  --transition-color-duration: 0s !important;
 }
 
 * {
   min-width: 0;
-  transition-property: var(--transition-properties) !important;
-  transition-duration: var(--transition-duration) !important;
-  transition-timing-function: var(--transition-timing) !important;
+  transition: var(--transition-properties) !important;
 }
 
 /* Animate the controls that change size and let responsive layouts follow the viewport. */
 .progress-bar {
-  transition-property: var(--transition-properties), width !important;
+  transition: var(--transition-properties), width var(--transition-move) !important;
 }
 
-/* Switch the shared palette halfway through the background fade. */
+/* Keep inherited colors in sync with the theme instead of switching them mid-fade. */
 [data-bs-theme] {
   --transition-properties: var(--transition-effects);
-  transition-property: background-color, --bs-body-color, --bs-body-color-rgb, --bs-secondary-color, --bs-border-color, --primary-foreground, opacity, transform, padding !important;
-  transition-behavior: allow-discrete !important;
+  transition: var(--transition-surface), background-color var(--transition-fade) !important;
 }
 .btn,
 :is(.field-material, [data-field="material"], .field-material-glass, [data-field="material-glass"]) > .form-label {
-  transition-property: var(--transition-properties), color !important;
+  transition: var(--transition-properties), color var(--transition-fade) !important;
 }
 /* Inherit the animated button color without starting a second transition. */
 .btn > * {
@@ -46,34 +53,57 @@
 .form-control,
 .form-select,
 .form-check-input {
-  transition-property: var(--transition-properties), border-color !important;
-}
-
-/* Short feedback for checks, radios and switches, using the same easing as their borders. */
-.form-check-input {
-  transition-duration: calc(var(--transition-duration) * 0.5) !important;
+  transition: var(--transition-properties), border-color var(--transition-fade) !important;
 }
 
 /* Fade the menu without animating Popper positioning. */
 .dropdown-menu {
-  transition-property: opacity, display !important;
+  transition: opacity var(--transition-move), display var(--transition-move) !important;
   @starting-style {
     opacity: 0 !important;
   }
 }
 .navbar .dropdown-menu {
-  transition-behavior: allow-discrete;
-}
-.collapsing {
-  transition-property: height !important;
-}
-.collapsing.collapse-horizontal {
-  transition-property: width !important;
+  transition-behavior: allow-discrete !important;
 }
 
-/* ===== REDUCED MOTION ===== */
-.no-motion * {
+/* Bootstrap waits for the backdrop element. Fade its fill alongside the dialog. */
+.modal-backdrop.fade {
+  background-color: transparent;
   transition: none !important;
+}
+.modal-backdrop.fade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--bs-backdrop-bg);
+  opacity: 0;
+  transition: opacity var(--transition-move) !important;
+}
+.modal-open:has(.modal.show) > .modal-backdrop.fade::before {
+  opacity: 1;
+}
+
+.collapsing {
+  transition: height var(--transition-move) !important;
+}
+.collapsing.collapse-horizontal {
+  transition: width var(--transition-move) !important;
+}
+
+/* ===== EXPLICIT NO MOTION ===== */
+/* Layered !important rules take precedence over component transitions. */
+@layer bywr-motion {
+  .no-motion,
+  .no-motion *,
+  .no-motion::before,
+  .no-motion::after,
+  .no-motion *::before,
+  .no-motion *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===== COMPONENT TRANSITIONS ===== */
@@ -104,9 +134,3 @@ details:not([open]) > :not(summary) {
 .font-picker-dropdown * {
   transition: none !important;
 }
-
-/* @media (prefers-reduced-motion: reduce) {
-  :root {
-    --transition-duration: 0s;
-  }
-} */

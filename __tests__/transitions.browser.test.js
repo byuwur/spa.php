@@ -106,16 +106,16 @@ test("shared styles animate surface changes and no-motion finishes them immediat
     panel.getBoundingClientRect();
     panel.style.borderLeftWidth = "12px";
     panel.style.borderRadius = "4px";
+    panel.style.opacity = "0.5";
     panel.style.backgroundColor = "navy";
     panel.style.color = "white";
     panel.style.boxShadow = "0 0 4px black";
-    const properties = panel.getAnimations().map((animation) => animation.transitionProperty);
+    const timings = Object.fromEntries(panel.getAnimations().map((animation) => [animation.transitionProperty, animation.effect.getTiming().duration]));
     document.documentElement.classList.add("no-motion");
-    return { properties, width: getComputedStyle(panel).borderLeftWidth, running: panel.getAnimations().length };
+    return { timings, width: getComputedStyle(panel).borderLeftWidth, running: panel.getAnimations().length };
   });
-  for (const property of ["border-left-width", "border-top-left-radius", "background-color", "color", "box-shadow"]) {
-    assert.ok(result.properties.includes(property), property);
-  }
+  for (const property of ["background-color", "color"]) assert.equal(result.timings[property], 250, property);
+  for (const property of ["opacity", "border-left-width", "border-top-left-radius", "box-shadow"]) assert.equal(result.timings[property], 300, property);
   assert.equal(result.width, "12px");
   assert.equal(result.running, 0);
 });
