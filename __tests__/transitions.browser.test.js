@@ -258,9 +258,12 @@ test("new motion options validate before updates and respect explicit no-motion"
     });
     document.documentElement.classList.add("no-motion");
     const effects = byTransition("#panel", () => updates++, { width: true, translate: true, scale: true, children: true, duration: 300 });
-    return { invalid, updates, count: effects.length };
+    document.documentElement.classList.remove("no-motion");
+    document.body.classList.add("no-motion");
+    const bodyEffects = byTransition("#panel", () => updates++, { duration: 300 });
+    return { invalid, updates, count: effects.length + bodyEffects.length };
   });
-  assert.deepEqual(result, { invalid: [true, true, true], updates: 1, count: 0 });
+  assert.deepEqual(result, { invalid: [true, true, true], updates: 2, count: 0 });
 });
 
 test("watched updates share the first layout and one-off options expire after the batch", async (t) => {

@@ -2269,6 +2269,85 @@ test("accessibility labels and Bootstrap tooltips follow the host language", asy
   assert.equal(await page.getByRole("button", { name: "Reset" }).count(), 1);
 });
 
+test("shared panels slide, reverse and resize their parent without leaving temporary styles", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent('<section id="container"><div id="first" hidden>First</div><div id="second" hidden>Second</div></section>');
+  await loadCommonStyles(page);
+  await loadCommon(page);
+  const result = await page.evaluate(async () => {
+    const parent = document.getElementById("container");
+    const first = document.getElementById("first");
+    const second = document.getElementById("second");
+    const options = { resize: "#container" };
+    const open = byCommon.setVisibility([[first, true], [$(second), true]], options);
+    const motions = first.getAnimations();
+    const resize = parent.getAnimations().map((motion) => motion.transitionProperty);
+    for (const motion of motions) motion.currentTime = 150;
+    const before = Number(getComputedStyle(first).opacity);
+    const close = byCommon.setVisibility([[first, false]], options);
+    const after = Number(getComputedStyle(first).opacity);
+    const exiting = first.inert && !first.hidden;
+    const done = await Promise.all([open, close]);
+    await Promise.allSettled(parent.getAnimations().map((motion) => motion.finished));
+    return {
+      properties: motions.map((motion) => motion.transitionProperty).sort(),
+      resize,
+      before,
+      after,
+      exiting,
+      done,
+      final: [first.hidden, first.inert, second.hidden, second.inert, first.style.blockSize, parent.style.height]
+    };
+  });
+  assert.deepEqual(result.properties, ["opacity", "translate"]);
+  assert.deepEqual(result.resize, ["height"]);
+  assert.ok(Math.abs(result.before - 0.5) < 0.01);
+  assert.ok(Math.abs(result.after - result.before) < 0.01);
+  assert.ok(result.exiting);
+  assert.deepEqual(result.done, [false, true]);
+  assert.deepEqual(result.final, [true, true, false, false, "", ""]);
+});
+
+test("Select2 arrows turn with the optional menu slide and respect explicit no-motion on the body and root", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent('<select id="tools"><option>One</option><option>Two</option></select>');
+  await page.addStyleTag({ path: path.join(__dirname, "../css/select2.min.css") });
+  await loadCommonStyles(page);
+  await loadCommon(page, ["jquery", "select2.full"]);
+  const states = await page.evaluate(async () => {
+    const field = $("#tools").select2();
+    const widget = field.data("select2");
+    const menu = widget.dropdown.$dropdown[0];
+    const arrow = widget.$selection.find(".select2-selection__arrow b")[0];
+    const menus = [];
+    const arrows = [];
+    for (const mode of ["plain", "slide", "body", "accessibility"]) {
+      if (mode === "slide") byCommon.initSelect2Motion(field);
+      document.body.classList.toggle("no-motion", mode === "body");
+      if (mode === "accessibility") byAccessibility.motion();
+      // Let Select2 finish the previous close before reopening under the new settings.
+      await new Promise(requestAnimationFrame);
+      for (const action of ["open", "close"]) {
+        field.select2(action);
+        const motions = menu.getAnimations().filter((motion) => motion.transitionProperty === "opacity" || motion.transitionProperty === "translate");
+        const flips = arrow.getAnimations();
+        menus.push(motions.map((motion) => motion.transitionProperty).sort());
+        arrows.push([widget.$selection.attr("aria-expanded"), ...flips.map((motion) => motion.transitionProperty)]);
+        await Promise.all([...motions, ...flips].map((motion) => motion.finished));
+      }
+    }
+    return { menus, arrows };
+  });
+  const slide = ["opacity", "translate"];
+  const flip = [["true", "transform"], ["false", "transform"]];
+  const still = [["true"], ["false"]];
+  assert.deepEqual(states.menus, [[], [], slide, slide, [], [], [], []]);
+  assert.deepEqual(states.arrows, [...flip, ...flip, ...still, ...still]);
+  await page.locator(".select2-dropdown").waitFor({ state: "detached" });
+});
+
 test("the modal and its backdrop fade together on open and close", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());

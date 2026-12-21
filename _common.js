@@ -707,7 +707,133 @@
   };
 
   // ===== PUBLIC API =====
+  // ===== PANEL MOTION =====
+  /**
+   * Measure changed containers together, interpolate their heights, then restore natural sizing.
+   * Bootstrap retains height ownership during collapse transitions; newer measurements supersede old ones.
+   * @param {Map<HTMLElement, number>} containers Open containers mapped to their heights before content changes.
+   * @returns {void}
+   */
+  byCommon.resizeContainers = function (containers) {
+    const targets = [...containers].map(([element, previousHeight]) => ({ container: $(element), previousHeight })).filter(({ container }) => container.is(":visible") && !container.closest(".collapsing").length);
+    targets.forEach(({ container }) => container.removeData("byHeightEffect").removeClass("motion-resize").css("height", ""));
+    const changed = targets.map((target) => ({ ...target, height: target.container[0].getBoundingClientRect().height })).filter(({ height, previousHeight }) => Math.abs(height - previousHeight) >= 0.5);
+    if (!changed.length) return;
+    changed.forEach(({ container, previousHeight }) => container.css("height", `${previousHeight.toFixed(2)}px`));
+    void changed[0].container[0].offsetHeight;
+    changed.forEach(({ container, height }) => container.addClass("motion-resize").css("height", `${height.toFixed(2)}px`));
+    changed.forEach(({ container }) => {
+      const animations = container[0].getAnimations().filter((item) => item.transitionProperty === "height");
+      const effect = Promise.allSettled(animations.map((item) => item.finished)).then(() => {
+        if (container.data("byHeightEffect") !== effect) return;
+        container.removeData("byHeightEffect").removeClass("motion-resize").css("height", "");
+      });
+      container.data("byHeightEffect", effect);
+    });
+  };
+
+  /**
+   * Slide and fade panels in one layout pass. Exiting panels become inert until they are hidden.
+   * @param {Array<[HTMLElement|jQuery, boolean]>} changes Each pair contains one element and its requested visibility.
+   * @param {Object} [options={}] Visibility options.
+   * @param {string} [options.resize] Resize the closest matching parent of each panel as content changes.
+   * @param {boolean} [options.animate=true] Set false to apply initial visibility immediately.
+   * @returns {Promise<boolean>} Whether every request completed without being superseded.
+   */
+  byCommon.setVisibility = function (changes, { resize, animate = true } = {}) {
+    const targets = [];
+    const pending = [];
+    const containers = new Map();
+    for (const [element, visible] of changes) {
+      const target = $(element);
+      if (!target.length) {
+        pending.push(false);
+        continue;
+      }
+      const effect = target.data("byVisibilityEffect");
+      if (!animate) {
+        if (effect) target.removeData("byVisibilityEffect").removeClass("motion-offset motion-slide").css("block-size", "");
+        target.prop({ hidden: !visible, inert: !visible });
+        continue;
+      }
+      const showing = !target.prop("hidden") && !target.hasClass("motion-offset");
+      if (showing === visible) {
+        if (effect) pending.push(effect);
+        continue;
+      }
+      const container = resize && target.parent().closest(resize)[0];
+      if (visible && container && !containers.has(container)) containers.set(container, container.getBoundingClientRect().height);
+      targets.push({ target, visible, container, height: visible ? 0 : target[0].getBoundingClientRect().height });
+    }
+    if (!targets.length) return Promise.all(pending).then((results) => results.every(Boolean));
+
+    // Only fresh entries need a starting position. An interrupted slide reverses in place.
+    for (const { target, visible, height } of targets) {
+      if (visible && target.prop("hidden")) target.addClass("motion-offset");
+      target.css("block-size", visible ? "" : `${height.toFixed(2)}px`).prop({ hidden: false, inert: !visible });
+    }
+    void targets[0].target[0].offsetWidth;
+    for (const { target, visible } of targets) target.addClass("motion-slide").toggleClass("motion-offset", !visible);
+    byCommon.resizeContainers(containers);
+
+    // Wait for both properties, including when an explicit no-motion setting cancels them.
+    const animations = targets.flatMap(({ target }) => target[0].getAnimations().filter((item) => item.transitionProperty === "opacity" || item.transitionProperty === "translate"));
+    const finished = Promise.allSettled(animations.map((item) => item.finished)).then(() => {
+      const current = targets.filter((item) => item.target.data("byVisibilityEffect") === item.effect);
+      const heights = new Map();
+      for (const { visible, container } of current) {
+        if (!visible && container && !heights.has(container)) heights.set(container, container.getBoundingClientRect().height);
+      }
+      for (const item of current) {
+        item.target.prop("hidden", !item.visible).css("block-size", "").removeClass("motion-offset motion-slide").removeData("byVisibilityEffect");
+        item.finished = true;
+      }
+      byCommon.resizeContainers(heights);
+    });
+    for (const item of targets) {
+      item.effect = finished.then(() => Boolean(item.finished));
+      item.target.data("byVisibilityEffect", item.effect);
+      pending.push(item.effect);
+    }
+    return Promise.all(pending).then((results) => results.every(Boolean));
+  };
+
   // ===== SELECT2 =====
+  /**
+   * Slide an initialized Select2 menu in and out while Select2 owns positioning and selection.
+   * @param {HTMLSelectElement|jQuery} select The underlying select control.
+   * @returns {void}
+   */
+  byCommon.initSelect2Motion = function (select) {
+    const field = $(select);
+    const widget = field.data("select2");
+    if (!widget) return;
+    const dropdown = widget.dropdown.$dropdown.addClass("select2-slide");
+    let finishClosing = false;
+    field
+      .off(".byCommonMotion")
+      .on("select2:open.byCommonMotion", () => {
+        if (field.data("select2") !== widget) return;
+        // Select2 reuses a detached node. Replay entry after it has positioned the menu.
+        dropdown.prop("hidden", true);
+        byCommon.setVisibility([[dropdown, true]]);
+      })
+      .on("select2:closing.byCommonMotion", (event) => {
+        if (finishClosing || event.isDefaultPrevented() || field.data("select2") !== widget) return;
+        event.preventDefault();
+        if (dropdown.prop("inert")) return;
+        // Collapse the accessible control and its arrow as soon as the menu becomes inert.
+        widget.$selection.attr("aria-expanded", "false");
+        byCommon.setVisibility([[dropdown, false]]).then((finished) => {
+          if (!finished || field.data("select2") !== widget) return;
+          finishClosing = true;
+          field.select2("close");
+          finishClosing = false;
+          dropdown.prop({ hidden: false, inert: false });
+        });
+      });
+  };
+
   /** Keep host and per-field translations ahead of the framework defaults. */
   function initSelect2Language() {
     const defaults = $.fn?.select2?.defaults;
@@ -1399,6 +1525,10 @@
     new MutationObserver(() => $("[data-by-theme-toggle]").each(labelThemeToggle)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   $(document)
+    .on("show.bs.collapse.byCommon hide.bs.collapse.byCommon", ".motion-resize", function (event) {
+      // Bootstrap takes over the height until its collapse transition finishes.
+      if (event.target === this) $(this).removeData("byHeightEffect").removeClass("motion-resize");
+    })
     .on("click.byCommon", 'input[type="date"]:enabled:not([readonly])', function (event) {
       if (!this.showPicker || !event.originalEvent?.isTrusted || event.isDefaultPrevented()) return;
       try {

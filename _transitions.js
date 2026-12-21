@@ -205,7 +205,7 @@
    */
   function prepare({ element, start }, end, options) {
     const timing = settings(element, options);
-    if (!timing.duration || document.documentElement.classList.contains("no-motion") || typeof element.animate !== "function") return null;
+    if (!timing.duration || element.closest(".no-motion") || typeof element.animate !== "function") return null;
     if (!element.isConnected || excluded(element, options) || !element.getClientRects().length) return null;
 
     const style = getComputedStyle(element);

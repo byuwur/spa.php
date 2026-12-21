@@ -1173,7 +1173,22 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   color: var(--on-primary);
   background-color: var(--primary-color);
 }
-[data-bs-theme="dark"] .select2-container--default.select2-container--focus .select2-selection {
+/* Opt-in Select2 highlights enter from the left and leave to the right. */
+.select2-dropdown.select2-slide .select2-results__option--selectable {
+  background: linear-gradient(var(--primary-color), var(--primary-color)) right center / 0% 100% no-repeat;
+  transition:
+    background-size var(--transition-move),
+    color var(--transition-fade) !important;
+}
+.select2-dropdown.select2-slide .select2-results__option--selected {
+  background-color: var(--bs-tertiary-bg);
+}
+.select2-dropdown.select2-slide .select2-results__option--highlighted.select2-results__option--selectable {
+  background-color: transparent;
+  background-size: 100% 100%;
+  background-position: left center;
+}
+.select2-container--default:is(.select2-container--focus, .select2-container--open) .select2-selection {
   border-color: var(--primary-foreground);
 }
 /* ===== INPUTS ===== */
@@ -1216,19 +1231,31 @@ form .btn:not(.btn-sm, .btn-lg),
   border-color: var(--bs-border-color);
   border-radius: var(--bs-border-radius);
 }
-.select2-container .select2-selection--single {
+/* Keep the shared control height when Select2's default theme loads after this sheet. */
+.select2-container .select2-selection.select2-selection--single {
   height: auto;
-}
-.select2-container .select2-selection--single .select2-selection__rendered {
-  line-height: var(--choice-line-height);
-  padding: max(0rem, (var(--control-height) - var(--choice-line-height)) / 2 - var(--bs-border-width)) 2rem;
-  padding-inline-start: 0.75rem;
-  white-space: normal;
-}
-.select2-container .select2-selection--single .select2-selection__arrow {
-  top: 0;
-  width: 2rem;
-  height: 100%;
+  .select2-selection__rendered {
+    line-height: var(--choice-line-height);
+    padding: max(0rem, (var(--control-height) - var(--choice-line-height)) / 2 - var(--bs-border-width)) 2rem;
+    padding-inline-start: 0.75rem;
+    white-space: normal;
+  }
+  .select2-selection__arrow {
+    top: 0;
+    width: 2rem;
+    height: 100%;
+    /* Rotate one triangle instead of animating Select2's opposing borders. */
+    b {
+      margin: 0;
+      translate: -50% -50%;
+      border-width: 0.3125rem 0.25rem 0 !important;
+      border-color: currentColor transparent transparent !important;
+      transition: transform var(--transition-move) !important;
+    }
+  }
+  &[aria-expanded="true"] .select2-selection__arrow b {
+    transform: rotate(180deg);
+  }
 }
 .select2-container .select2-selection--multiple {
   padding: 0 0.75rem var(--control-padding-y);

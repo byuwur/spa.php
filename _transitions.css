@@ -90,6 +90,18 @@
 .collapsing.collapse-horizontal {
   transition: width var(--transition-move) !important;
 }
+.accordion-button::after {
+  transition: transform var(--transition-move) !important;
+}
+.collapsing.collapse-fade:not(.collapse-horizontal) {
+  transition: height var(--transition-move), opacity var(--transition-move) !important;
+  @starting-style {
+    opacity: 0;
+  }
+}
+.modal.fade.modal-slide:not(.show) .modal-dialog {
+  transform: translateX(-0.5rem);
+}
 
 /* ===== PAGE THEME ===== */
 @keyframes by-theme-fade {
@@ -165,4 +177,19 @@ details:not([open]) > :not(summary) {
 .font-picker-dropdown,
 .font-picker-dropdown * {
   transition: none !important;
+}
+
+/* ===== VISIBILITY AND RESIZING ===== */
+/* Set the initial position before sliding. Keep font measurements inside the dropdown immediate. */
+.motion-offset {
+  opacity: 0;
+  translate: -0.5rem;
+  transition: none !important;
+}
+.motion-slide {
+  transition: opacity var(--transition-move), translate var(--transition-move) !important;
+}
+.motion-resize {
+  overflow: clip;
+  transition: height var(--transition-move) !important;
 }

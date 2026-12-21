@@ -297,6 +297,15 @@ The [SPA shell](#application-layout) waits for `byCommon.ready` before the first
 
 The bundled and complete editions already contain the shared modules and the loader. Load jQuery before `spa.bundle.js`. The complete edition includes jQuery.
 
+### Panel and menu motion
+
+Use `byCommon.setVisibility([[panel, true], [other, false]], { resize: ".panel-group" })` to slide and fade elements together. Each pair takes one element or jQuery object and its desired visibility. Exiting content becomes inert before it is hidden. The promise resolves to `false` if a newer request supersedes an element or a target is missing.
+
+- Omit `resize` for fixed layouts. Otherwise the nearest matching parent resizes once per batch. For a separate content change, pass `byCommon.resizeContainers()` a Map of parent elements to their pre-change heights from `getBoundingClientRect().height`.
+- Pass `{ animate: false }` for initial state. The shared `no-motion` class on the root or body disables these effects.
+- Call `byCommon.initSelect2Motion(select)` after initializing Select2 to slide its dropdown and sweep the highlighted option. Before destroying an open control, use `$(select).off(".byCommonMotion").select2("close").select2("destroy")`.
+- Add `modal-slide` to a Bootstrap `.modal.fade` for a horizontal entrance and exit, or `collapse-fade` to a vertical `.collapse` for a fade while expanding.
+
 ## Application layout
 
 Keep the application shell, initializer, routes, pages, components, dictionaries and assets outside the framework submodule.
