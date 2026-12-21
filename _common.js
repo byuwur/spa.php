@@ -483,7 +483,7 @@
       cookieconsent.run({
         notice_banner_type: "simple",
         consent_type: "express",
-        palette: byStorage.getItem("APP_THEME") ?? "light",
+        palette: pageTheme ?? byStorage.getItem("APP_THEME") ?? "dark",
         language: byStorage.getItem("APP_LANG") || pageLanguage(),
         website_name: "[Mateus] @byUwUr",
         change_preferences_selector: "#cookiePrefs"
@@ -568,6 +568,33 @@
   // SPA.js can replace the document query with a hash route before DOM ready.
   const initialSearch = global.location?.search;
   let pageTheme;
+  let pendingTheme;
+
+  /** Keep theme changes synchronous without the matching CSS, browser support or motion. */
+  function canFadeTheme() {
+    if (!document.startViewTransition || !CSS.supports("selector(:active-view-transition-type(by-theme))")) return false;
+    return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--transition-color-duration")) > 0;
+  }
+
+  /** Capture the old palette once and leave the live page available for input during the fade. */
+  function fadeTheme(theme, apply) {
+    const queued = pendingTheme;
+    pendingTheme = { theme, apply };
+    if (queued) return;
+
+    const transition = document.startViewTransition({
+      types: ["by-theme"],
+      update() {
+        transition.types.add("by-theme-live");
+        const selection = pendingTheme;
+        pendingTheme = null;
+        selection?.apply();
+      }
+    });
+    transition.ready.catch(() => {
+      // A skipped snapshot still runs the update.
+    });
+  }
 
   /** Restore the shared page theme and bind any newly mounted controls. */
   byCommon.initTheme = function () {
@@ -582,8 +609,9 @@
     const storageKey = global.byStorage ? key : `bySPA:${directory}:${key}`;
     const buttons = $("[data-theme-toggle]");
 
-    function apply(theme, remember) {
-      pageTheme = byCommon.toggleTheme("[data-theme-surface]", { theme, button: buttons });
+    /** Update all mounted surfaces, saving only explicit choices. */
+    function apply(theme, { remember, animate } = {}) {
+      pageTheme = byCommon.toggleTheme("[data-theme-surface]", { theme, button: buttons, animate });
       if (!remember) return;
       try {
         (global.byStorage || global.localStorage).setItem(storageKey, pageTheme);
@@ -598,19 +626,19 @@
       .add("[data-theme-choice]")
       .off("click.byTheme")
       .on("click.byTheme", function () {
-        apply(this.dataset.themeChoice, true);
+        apply(this.dataset.themeChoice, { remember: true, animate: true });
       });
 
     if (pageTheme) return apply(pageTheme);
     const requested = global.bySPA?._GET?.theme ?? new URLSearchParams(initialSearch).get("theme");
-    if (requested === "light" || requested === "dark") return apply(requested, true);
+    if (requested === "light" || requested === "dark") return apply(requested, { remember: true });
     let saved;
     try {
       saved = (global.byStorage || global.localStorage).getItem(storageKey);
     } catch {
       // Standalone pages can run without browser storage.
     }
-    const fallback = surfaces.attr("data-bs-theme") === "dark" ? "dark" : "light";
+    const fallback = surfaces.attr("data-bs-theme") === "light" ? "light" : "dark";
     apply(saved === "light" || saved === "dark" ? saved : fallback);
   };
 
@@ -619,15 +647,16 @@
    * @param {string|Element} target Selector (all matches) or element.
    * @param {Object} [options={}] Theme, control, property, and stylesheet options.
    * @param {"light"|"dark"} [options.theme] Explicit theme.
+   * @param {boolean} [options.animate] Defaults to true for page toggles and false for explicit assignments.
    * @param {string|Element|jQuery} [options.button] Toggle button selector, element or jQuery collection.
    * @param {object} [options.properties] CSS property maps keyed by light/dark.
    * @param {string|HTMLLinkElement} [options.stylesheet] Existing stylesheet link.
    * @param {{light:string,dark:string}} [options.stylesheets] Full or relative theme URLs; omitted URLs are inferred from .light.css/.dark.css.
-   * @returns {"light"|"dark"|null} Applied theme, or null if no target matches.
+   * @returns {"light"|"dark"|null} Selected theme, or null if no target matches. A fade applies it in the browser's next view update.
    * Use initTheme() for shared controls and persistence. Isolated panels keep their own state.
    * @throws {TypeError}
    */
-  byCommon.toggleTheme = function (target, { theme, button, properties, stylesheet, stylesheets } = {}) {
+  byCommon.toggleTheme = function (target, { theme, button, properties, stylesheet, stylesheets, animate = theme === undefined } = {}) {
     const elements = $(target);
     if (!elements.length) return null;
     const link = $(stylesheet).first();
@@ -648,16 +677,29 @@
           return new URL(stylesheets[name], document.baseURI).href === link.prop("href");
         })
       : null;
-    const next = theme ?? ((current || elements.attr("data-bs-theme")) === "dark" ? "light" : "dark");
+    const page = elements.is("html, [data-theme-surface]");
+    const previous = current || (page && pendingTheme?.theme) || elements.attr("data-bs-theme");
+    const next = theme ?? (previous === "dark" ? "light" : "dark");
     if (next !== "light" && next !== "dark") throw new TypeError("Theme must be light or dark.");
     const keys = new Set([...Object.keys(properties?.light || {}), ...Object.keys(properties?.dark || {})]);
-    elements.attr("data-bs-theme", next);
-    for (const key of keys) elements.css(key, properties?.[next]?.[key] ?? "");
-    if (elements.is("html, [data-theme-surface]")) syncThemeChoices(next);
-    if (link.length) link.attr("href", stylesheets[next]);
-    $(button)
-      .attr({ "data-by-theme-toggle": "", "aria-pressed": String(next === "dark") })
-      .each(labelThemeToggle);
+
+    /** Apply the palette and its control state in the same frame. */
+    function apply() {
+      elements.attr("data-bs-theme", next);
+      for (const key of keys) elements.css(key, properties?.[next]?.[key] ?? "");
+      if (page) syncThemeChoices(next);
+      if (link.length) link.attr("href", stylesheets[next]);
+      $(button)
+        .attr({ "data-by-theme-toggle": "", "aria-pressed": String(next === "dark") })
+        .each(labelThemeToggle);
+    }
+
+    if (page && animate && !link.length && (pendingTheme || previous !== next) && canFadeTheme()) {
+      fadeTheme(next, apply);
+    } else {
+      if (page) pendingTheme = null;
+      apply();
+    }
     return next;
   };
 

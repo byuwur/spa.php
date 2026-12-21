@@ -272,7 +272,7 @@ Use this entry point when several controls share a page. Keep the sibling script
 <link rel="stylesheet" href="./spa.php/css/bootstrap.min.css" />
 <link rel="stylesheet" href="./spa.php/_common.css" />
 <div id="bywr-accessibility"></div>
-<main class="bg-body text-body p-3" data-theme-surface data-bs-theme="light">
+<main class="bg-body text-body p-3" data-theme-surface data-bs-theme="dark">
   <button type="button" class="theme-toggle" data-theme-toggle></button>
   <p>Try the theme switch and the reading tools.</p>
 </main>
@@ -411,16 +411,18 @@ The controls follow `<html lang>`, then the browser language. Regional tags such
 Mark the page and any surfaces that should change with it. `byCommon` restores the preference on startup and updates new controls after navigation.
 
 ```html
-<body data-theme-surface data-bs-theme="light">
+<body data-theme-surface data-bs-theme="dark">
   <button type="button" class="theme-toggle" data-theme-toggle></button>
 </body>
 ```
 
-A valid `?theme=dark` or `?theme=light` sets the initial preference. Otherwise the saved choice wins over the page default. A later click takes effect immediately, even when the URL still contains the original query. Use `data-theme-choice="light"` and `data-theme-choice="dark"` for separate buttons. Their `aria-pressed` values track the selection.
+A valid `?theme=dark` or `?theme=light` sets the initial preference. Otherwise the saved choice wins over the page default. A later click overrides the original query. Use `data-theme-choice="light"` and `data-theme-choice="dark"` for separate buttons. Their `aria-pressed` values track the selection.
 
 The first marked surface selects the storage key. The default is `APP_THEME`. With `set_cookie` from `_functions.js`, changes to that preference also update the `theme` cookie read by SPA.php. Give the surface a value such as `data-theme-surface="DEMO_THEME"` for a separate preference. Standalone pages in the same directory share the app's storage namespace. With storage blocked, the choice lasts for the current document.
 
 Call `byCommon.initTheme()` after manually inserting controls. Leave independent previews unmarked and use `byCommon.toggleTheme(target, options)` to style them separately.
+
+Page toggles fade the palette once over `0.25s` (`--transition-color-duration`) in browsers with typed view transitions. The switch moves on the shared curve. `byCommon.toggleTheme()` returns the selected theme immediately and applies it during the next view update. Explicit assignments, isolated previews and browsers without support apply synchronously. Pass `{ animate: false }` when a caller needs the updated attributes before returning.
 
 ### Theme overrides
 
@@ -435,7 +437,7 @@ Load your stylesheet after `_common.css` and override only the settings your app
 }
 ```
 
-Set `data-bs-theme="dark"` on the page or an individual panel to switch from the light default. Glass fields, accordions, sidebar flyouts, `.app-content`, Dropzone previews, scrollbars and `#spa-loader` follow the nearest theme.
+Marked pages default to dark. Set `data-bs-theme="light"` on the first marked surface for a light default. Unmarked panels still inherit their parent's theme. Glass fields, accordions, sidebar flyouts, `.app-content`, Dropzone previews, scrollbars and `#spa-loader` follow the nearest theme.
 
 Apply a size class to a component or a wrapper. Try **UI scale** in the kit. The closest preset sets `--ui-scale`, so a nested `.ui-md` restores the base sizes. The root font, body text and sidebar width stay independent.
 

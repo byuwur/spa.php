@@ -91,6 +91,38 @@
   transition: width var(--transition-move) !important;
 }
 
+/* ===== PAGE THEME ===== */
+@keyframes by-theme-fade {
+  to {
+    opacity: 0;
+  }
+}
+:root:active-view-transition-type(by-theme) {
+  --transition-effects: var(--transition-motion);
+  --transition-properties: var(--transition-effects);
+
+  &,
+  & [data-bs-theme] {
+    transition: var(--transition-surface) !important;
+  }
+  & :is(.btn, .form-label, .form-control, .form-select, .form-check-input) {
+    transition: var(--transition-effects) !important;
+  }
+  /* Keep input on the live document and fade only the old snapshot. */
+  &:active-view-transition-type(by-theme-live) {
+    view-transition-name: none;
+  }
+  &::view-transition {
+    pointer-events: none;
+  }
+  &::view-transition-group(root) {
+    animation: none !important;
+  }
+  &::view-transition-old(root) {
+    animation: by-theme-fade var(--transition-fade) both !important;
+  }
+}
+
 /* ===== EXPLICIT NO MOTION ===== */
 /* Layered !important rules take precedence over component transitions. */
 @layer bywr-motion {

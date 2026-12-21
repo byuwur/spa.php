@@ -799,7 +799,7 @@ test("navigation waits for external and inline fragment scripts before announcin
 });
 
 async function waitForTransitions(page) {
-  await page.waitForFunction(() => !document.getAnimations().some((animation) => animation instanceof CSSTransition));
+  await page.waitForFunction(() => !document.activeViewTransition && !document.getAnimations().some((animation) => animation instanceof CSSTransition));
 }
 
 // External script URLs exercise relative imports even on blank pages and nested routes.
@@ -1235,8 +1235,8 @@ test("glass fields follow the kit theme and the accordion blurs only its panel",
   const fill = () => field.evaluate((el) => getComputedStyle(el).backgroundColor);
   assert.deepEqual(await field.evaluate((el) => [getComputedStyle(el).transitionDuration.split(",")[0], byCommon.GLOBAL_TRANSITION_DURATION]), ["0.3s", 300]);
   const themes = () => page.locator("[data-theme-surface]").evaluateAll((items) => items.map((el) => el.dataset.bsTheme));
-  assert.deepEqual(await themes(), ["light", "light", "light"]);
-  const light = await fill();
+  assert.deepEqual(await themes(), ["dark", "dark", "dark"]);
+  const dark = await fill();
   const resting = await position();
   await label.click();
   await waitForTransitions(page);
@@ -1247,8 +1247,8 @@ test("glass fields follow the kit theme and the accordion blurs only its panel",
   assert.ok((await position()) < resting);
   await page.locator("[data-theme-toggle]").click();
   await waitForTransitions(page);
-  assert.deepEqual(await themes(), ["dark", "dark", "dark"]);
-  assert.notEqual(await fill(), light);
+  assert.deepEqual(await themes(), ["light", "light", "light"]);
+  assert.notEqual(await fill(), dark);
 
   await page.addStyleTag({ content: ":root { --backdrop-blur: 0.25rem; }" });
   const surfaces = page.locator("#glass-username, #glass-email, #kit-accordion, #kit-accordion .accordion-item");
@@ -1259,7 +1259,7 @@ test("glass fields follow the kit theme and the accordion blurs only its panel",
 test("kit theme reaches the loader, viewport, stacked panels and Dropzone previews", async (t) => {
   const page = await loadKit(t);
   await page.evaluate(() => {
-    Object.assign(document.body.dataset, { themeSurface: "", bsTheme: "light" });
+    Object.assign(document.body.dataset, { themeSurface: "", bsTheme: "dark" });
     document.body.insertAdjacentHTML("beforeend", '<div id="spa-loader" hidden></div>');
     Dropzone.forElement("#demo-dropzone").addFile(new File(["test"], "notes.txt"));
   });
@@ -1282,10 +1282,10 @@ test("kit theme reaches the loader, viewport, stacked panels and Dropzone previe
         error: style(".dz-error-message").backgroundColor
       };
     });
-  const light = await palette();
+  const dark = await palette();
   await page.locator("[data-theme-toggle]").click();
   await waitForTransitions(page);
-  const dark = await palette();
+  const light = await palette();
   for (const key of Object.keys(dark)) assert.notEqual(light[key], dark[key], key);
 });
 
@@ -1428,7 +1428,7 @@ test("the shared theme restores a choice, honors a URL once and follows new frag
     route.fulfill({
       contentType: "text/html",
       body: /* HTML */ `
-        <body data-theme-surface="DEMO_THEME" data-bs-theme="dark">
+        <body data-theme-surface="DEMO_THEME">
           <button data-theme-toggle>Toggle</button>
           <button data-theme-choice="dark">Dark</button>
           <main data-theme-surface></main>
@@ -1498,6 +1498,53 @@ test("theme controls use application storage and keep working when persistence i
   await page.locator("[data-theme-toggle]").click();
   await page.evaluate(() => byCommon.initTheme());
   assert.equal(await page.locator("body").getAttribute("data-bs-theme"), "light");
+});
+
+test("page themes fade once while the switch keeps moving until motion is explicitly disabled", async (t) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <body data-theme-surface data-bs-theme="light" class="bg-body text-body">
+      <button class="theme-toggle" data-theme-toggle></button>
+      <button data-theme-choice="light">Light</button>
+      <input class="form-control" />
+      <span class="text-body-secondary">Detail</span>
+    </body>
+  `);
+  await loadCommonStyles(page);
+  await loadCommon(page);
+  await page.waitForSelector('[data-theme-toggle][aria-pressed="false"]');
+  const result = await page.evaluate(async () => {
+    const toggle = document.querySelector("[data-theme-toggle]");
+    toggle.click();
+    const fade = document.activeViewTransition;
+    await fade?.ready;
+    const rect = toggle.getBoundingClientRect();
+    const clickable = toggle.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    const animations = document.getAnimations().map((animation) => [animation.animationName || animation.transitionProperty, animation.effect.getTiming().duration]);
+    await fade?.finished;
+    return { animations, clickable, theme: document.body.dataset.bsTheme };
+  });
+  assert.equal(result.theme, "dark");
+  assert.equal(result.clickable, true);
+  assert.deepEqual(result.animations.sort(), [["by-theme-fade", 250], ["transform", 300]]);
+  await waitForTransitions(page);
+  await page.evaluate(() => {
+    const toggle = document.querySelector("[data-theme-toggle]");
+    toggle.click();
+    toggle.click();
+  });
+  await waitForTransitions(page);
+  assert.equal(await page.locator("body").getAttribute("data-bs-theme"), "dark");
+  await page.locator('[data-theme-choice="light"]').click();
+  await waitForTransitions(page);
+  assert.equal(await page.locator("body").getAttribute("data-bs-theme"), "light");
+  const immediate = await page.evaluate(() => {
+    document.documentElement.classList.add("no-motion");
+    document.querySelector("[data-theme-toggle]").click();
+    return [document.body.dataset.bsTheme, Boolean(document.activeViewTransition), document.getAnimations().length];
+  });
+  assert.deepEqual(immediate, ["dark", false, 0]);
 });
 
 test("theme changes share text colors while backgrounds and the switch move", async (t) => {
