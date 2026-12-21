@@ -159,6 +159,160 @@ test("explicit content changes preserve nodes, use host timing, and restore over
   });
 });
 
+test("same-size updates and child fades leave layout and overflow alone", async (t) => {
+  const page = await pageFor(t);
+  const fades = await page.evaluate(() => {
+    const animations = byTransition("#panel", (panel) => (panel.firstElementChild.textContent = "New line"), { children: true });
+    return animations.map((animation) => animation.effect.getKeyframes().every((frame) => "opacity" in frame && !("height" in frame || "overflow" in frame || "overflowY" in frame)));
+  });
+  assert.deepEqual(fades, [true, true, true]);
+});
+
+test("width, translation and scale are independent opt-ins and resume from the visible state", async (t) => {
+  const page = await pageFor(t);
+  const result = await page.evaluate(() => {
+    const panel = document.getElementById("panel");
+    panel.style.setProperty("transition", "none", "important");
+    panel.style.transform = "scale(0.75)";
+    const move = (size, left) => (element) => {
+      element.style.width = size;
+      element.style.marginLeft = left;
+    };
+    const [fade] = byTransition(panel, move("18rem", "2rem"));
+    const plain = fade.effect.getKeyframes()[0];
+    fade.finish();
+    const [resize] = byTransition(panel, move("20rem", "4rem"), { width: true });
+    const width = resize.effect.getKeyframes()[0];
+    const clipped = getComputedStyle(panel).overflow === "hidden";
+    resize.finish();
+
+    const options = { width: true, translate: true, scale: true, easing: "linear", duration: 300 };
+    const rect = () => {
+      const { left, width } = panel.getBoundingClientRect();
+      return [left, width, Number(getComputedStyle(panel).opacity)];
+    };
+    const initial = rect();
+    const [first] = byTransition(panel, move("24rem", "8rem"), options);
+    first.pause();
+    first.currentTime = 0;
+    const start = rect();
+    first.currentTime = 150;
+    const midway = rect();
+    const [second] = byTransition(panel, move("28rem", "6rem"), options);
+    second.pause();
+    second.currentTime = 0;
+    const resumed = rect();
+    second.finish();
+    return {
+      plain: !("width" in plain || "transform" in plain || "overflow" in plain || "overflowX" in plain),
+      widthOnly: "width" in width && !("transform" in width || "height" in width),
+      clipped,
+      ratio: start[1] / initial[1],
+      centered: Math.abs(start[0] + start[1] / 2 - initial[0] - initial[1] / 2) < 0.1,
+      continuous: midway.every((value, index) => Math.abs(value - resumed[index]) < 0.1),
+      restored: getComputedStyle(panel).overflow === "auto" && Math.abs(rect()[1] / initial[1] - 1.4) < 0.001
+    };
+  });
+  assert.ok(Math.abs(result.ratio - 0.96) < 0.001);
+  for (const property of ["plain", "widthOnly", "clipped", "centered", "continuous", "restored"]) assert.ok(result[property], property);
+});
+
+test("translation follows reordered children in explicit and watched updates", async (t) => {
+  const page = await pageFor(t);
+  for (const watch of [false, true]) {
+    const result = await page.evaluate(async (watch) => {
+      const panel = document.getElementById("panel");
+      panel.innerHTML = "<p>A</p><p>B</p>";
+      const item = panel.lastElementChild;
+      const top = () => item.getBoundingClientRect().top;
+      const before = top();
+      const options = { children: true, translate: true };
+      const watcher = watch && byTransition.watch(panel, options);
+      if (watch) {
+        panel.prepend(item);
+        await new Promise(queueMicrotask);
+      } else byTransition(panel, () => panel.prepend(item), options);
+      const [animation] = item.getAnimations();
+      animation.pause();
+      animation.currentTime = 0;
+      const start = top();
+      for (const effect of panel.getAnimations({ subtree: true })) effect.finish();
+      if (watch) watcher.disconnect();
+      return { before, start, end: top() };
+    }, watch);
+    assert.equal(result.start, result.before);
+    assert.ok(result.end < result.before);
+  }
+});
+
+test("new motion options validate before updates and respect explicit no-motion", async (t) => {
+  const page = await pageFor(t);
+  const result = await page.evaluate(() => {
+    let updates = 0;
+    const invalid = ["width", "translate", "scale"].map((key) => {
+      try {
+        byTransition("#panel", () => updates++, { [key]: "yes" });
+      } catch (error) {
+        return error instanceof TypeError;
+      }
+    });
+    document.documentElement.classList.add("no-motion");
+    const effects = byTransition("#panel", () => updates++, { width: true, translate: true, scale: true, children: true, duration: 300 });
+    return { invalid, updates, count: effects.length };
+  });
+  assert.deepEqual(result, { invalid: [true, true, true], updates: 1, count: 0 });
+});
+
+test("watched updates share the first layout and one-off options expire after the batch", async (t) => {
+  const page = await pageFor(t);
+  const result = await page.evaluate(async () => {
+    const panel = document.getElementById("panel");
+    panel.style.marginInline = "auto";
+    const watcher = byTransition.watch(panel);
+    const options = { width: true, translate: true, scale: true };
+    const center = () => panel.getBoundingClientRect().left + panel.getBoundingClientRect().width / 2;
+    const initialCenter = center();
+    const initial = panel.offsetWidth;
+    byTransition(panel, (element) => (element.style.width = "18rem"), options);
+    byTransition(panel, (element) => (element.style.width = "20rem"), options);
+    await new Promise(queueMicrotask);
+    const effects = panel.getAnimations();
+    const [first] = effects;
+    first.pause();
+    first.currentTime = 0;
+    const start = panel.offsetWidth;
+    const centered = Math.abs(center() - initialCenter) < 0.1;
+    const scales = panel.getBoundingClientRect().width < start;
+    first.finish();
+    panel.style.width = "22rem";
+    panel.append("Text");
+    await new Promise(queueMicrotask);
+    const frame = panel.getAnimations()[0].effect.getKeyframes()[0];
+    watcher.disconnect();
+    return { count: effects.length, initial, start, centered, scales, plain: !("width" in frame || "transform" in frame), active: panel.getAnimations().length };
+  });
+  assert.equal(result.start, result.initial);
+  assert.equal(result.count, 1);
+  assert.ok(result.centered);
+  assert.ok(result.scales && result.plain);
+  assert.equal(result.active, 0);
+});
+
+test("disconnect leaves a child animation started independently of the watcher running", async (t) => {
+  const page = await pageFor(t);
+  const states = await page.evaluate(async () => {
+    const panel = document.getElementById("panel");
+    const watcher = byTransition.watch(panel, { children: true });
+    panel.append("Updated");
+    await new Promise(queueMicrotask);
+    const [original] = panel.getAnimations();
+    const [replacement] = byTransition("#keep", (button) => (button.textContent = "New label"));
+    watcher.disconnect();
+    return [original.playState, replacement.playState];
+  });
+  assert.deepEqual(states, ["idle", "running"]);
+});
+
 test("watchers coalesce changes, share explicit updates, and disconnect without touching replacements", { timeout: 30000 }, async (t) => {
   const page = await pageFor(t);
   await page.evaluate(() => {
