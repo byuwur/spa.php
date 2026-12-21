@@ -42,11 +42,10 @@
   })();
 
   // ===== DEFAULTS =====
-  // These properties can be previously initialized to be overriden
   byCommon.GLOBAL_TRANSITION_DURATION ??= 300; // ms
-  byCommon.COOKIE_CONSENT_READY = byCommon.COOKIE_CONSENT_READY || false;
-  byCommon.SECTION_TOP_OVERHEAD = byCommon.SECTION_TOP_OVERHEAD || 0;
-  byCommon.INIT_WARNINGS = byCommon.INIT_WARNINGS ?? false;
+  byCommon.COOKIE_CONSENT_READY ??= false;
+  byCommon.SECTION_TOP_OVERHEAD ??= 0;
+  byCommon.INIT_WARNINGS ??= false;
   byCommon.VIDEO_COMMON_OPTIONS = {
     controls: true,
     autoplay: true,
@@ -732,12 +731,10 @@
           if (tooltip && typeof tooltip.dispose === "function") tooltip.dispose();
           if (title !== undefined) $(tooltipEl).attr("title", title);
         }
-        const tooltip = bootstrap.Tooltip.getInstance(tooltipEl) ?? new bootstrap.Tooltip(tooltipEl, { animation: false });
+        const tooltip = bootstrap.Tooltip.getOrCreateInstance(tooltipEl, { animation: false });
         $(tooltipEl)
           .off("pointerdown.tooltipDismiss pointerleave.tooltipDismiss")
-          .on("pointerdown.tooltipDismiss pointerleave.tooltipDismiss", function () {
-            tooltip.hide();
-          });
+          .on("pointerdown.tooltipDismiss pointerleave.tooltipDismiss", () => tooltip.hide());
       });
       if (tooltipsOnly) return;
 
@@ -775,35 +772,23 @@
         });
       });
 
-      // Initialize Alert components
-      $(".alert").each((_, alertEl) => bootstrap.Alert.getInstance(alertEl) ?? new bootstrap.Alert(alertEl));
-      // Initialize Carousel components
-      $(".carousel").each((_, carouselEl) => bootstrap.Carousel.getInstance(carouselEl) ?? new bootstrap.Carousel(carouselEl));
-      // Initialize Collapse components
-      $(".collapse").each((_, collapseEl) => bootstrap.Collapse.getInstance(collapseEl) ?? new bootstrap.Collapse(collapseEl, { toggle: false }));
-      // Initialize Dropdown components
-      $(".dropdown-toggle").each((_, dropdownEl) => bootstrap.Dropdown.getInstance(dropdownEl) ?? new bootstrap.Dropdown(dropdownEl));
-      // Initialize Modal components
-      $(".modal").each((_, modalEl) => bootstrap.Modal.getInstance(modalEl) ?? new bootstrap.Modal(modalEl));
-      // Initialize Offcanvas components
-      $(".offcanvas").each((_, offcanvasEl) => bootstrap.Offcanvas.getInstance(offcanvasEl) ?? new bootstrap.Offcanvas(offcanvasEl));
-      // Initialize Popover components
-      $("[data-bs-toggle='popover']").each((_, popoverEl) => bootstrap.Popover.getInstance(popoverEl) ?? new bootstrap.Popover(popoverEl, { animation: false }));
-      // Initialize ScrollSpy components
-      $(".scrollspy").each((_, scrollspyEl) => bootstrap.ScrollSpy.getInstance(scrollspyEl) ?? new bootstrap.ScrollSpy(scrollspyEl));
-      // Initialize Tab components
-      $(".nav-tabs .nav-link").each((_, tabEl) => bootstrap.Tab.getInstance(tabEl) ?? new bootstrap.Tab(tabEl));
-      // Initialize Toast components
-      $(".toast").each((_, toastEl) => bootstrap.Toast.getInstance(toastEl) ?? new bootstrap.Toast(toastEl));
-      // Keep aria-pressed synchronized without creating a Button instance on tooltip elements
-      $(".btn").each((_, buttonEl) => {
-        $(buttonEl)
-          .off("click.byCommonBootstrap")
-          .on("click.byCommonBootstrap", function () {
-            $(buttonEl).attr("aria-pressed", $(buttonEl).hasClass("active"));
-          });
-      });
-      // Add more as needed, in case BS drops another class
+      $(".alert").each((_, el) => bootstrap.Alert.getOrCreateInstance(el));
+      $(".carousel").each((_, el) => bootstrap.Carousel.getOrCreateInstance(el));
+      $(".collapse").each((_, el) => bootstrap.Collapse.getOrCreateInstance(el, { toggle: false }));
+      $(".dropdown-toggle").each((_, el) => bootstrap.Dropdown.getOrCreateInstance(el));
+      $(".modal").each((_, el) => bootstrap.Modal.getOrCreateInstance(el));
+      $(".offcanvas").each((_, el) => bootstrap.Offcanvas.getOrCreateInstance(el));
+      $("[data-bs-toggle='popover']").each((_, el) => bootstrap.Popover.getOrCreateInstance(el, { animation: false }));
+      $(".scrollspy").each((_, el) => bootstrap.ScrollSpy.getOrCreateInstance(el));
+      $(".nav-tabs .nav-link").each((_, el) => bootstrap.Tab.getOrCreateInstance(el));
+      $(".toast").each((_, el) => bootstrap.Toast.getOrCreateInstance(el));
+
+      // Keep aria-pressed synchronized without creating a Button instance on tooltip elements.
+      $(".btn")
+        .off("click.byCommonBootstrap")
+        .on("click.byCommonBootstrap", function () {
+          $(this).attr("aria-pressed", $(this).hasClass("active"));
+        });
       console.log("Init bootstrap");
     } catch (e) {
       if (showWarn) console.warn("initBootstrap():", e);
@@ -1215,40 +1200,50 @@
       if (code !== "en") options.languages = { ...options.languages, [code]: { ...byCommon.widgetLabels("video", code), ...options.languages?.[code] } };
       byVideoPlayer = videojs(elementId, { ...options, language });
       console.log(`Init Video.JS("#${elementId}")`);
-      // Bind keyboard shortcuts
       $(document)
         .off("keydown.byCommonVideo")
         .on("keydown.byCommonVideo", function (e) {
-          if (!VIDEO_CONTAINER.is(":focus")) return; // Ignore if player is not focused
-          if ($(":focus").is("input, textarea")) return; // Ignore if input is focused
-          // Params
-          const ACTIONS = {
-              0: () => byVideoPlayer.currentTime(0), // Go to Start
-              " ": () => (byVideoPlayer.paused() ? byVideoPlayer.play() : byVideoPlayer.pause()), // Spacebar
-              k: () => (byVideoPlayer.paused() ? byVideoPlayer.play() : byVideoPlayer.pause()),
-              arrowup: () => byVideoPlayer.volume(Math.min(1, volume + 0.1)), // Volume Up
-              arrowdown: () => byVideoPlayer.volume(Math.max(0, volume - 0.1)), // Volume Down
-              arrowleft: () => byVideoPlayer.currentTime(time - 5), // Seek -5s
-              arrowright: () => byVideoPlayer.currentTime(time + 5), // Seek +5s
-              j: () => byVideoPlayer.currentTime(time - 10), // Seek -10s
-              l: () => byVideoPlayer.currentTime(time + 10), // Seek +10s
-              m: () => byVideoPlayer.muted(!byVideoPlayer.muted()), // Mute
-              f: () => (byVideoPlayer.isFullscreen() ? byVideoPlayer.exitFullscreen() : byVideoPlayer.requestFullscreen()) // Fullscreen
-            },
-            key = e.key.toLowerCase(),
-            time = byVideoPlayer.currentTime(),
-            duration = byVideoPlayer.duration(),
-            volume = byVideoPlayer.volume();
-          // Number (1-9) jump to its percentage
-          if (!isNaN(key) && key > 0) {
-            e.preventDefault();
-            byVideoPlayer.currentTime(((key * 10) / 100) * duration);
+          if (!VIDEO_CONTAINER.is(":focus") || VIDEO_CONTAINER.is("input, textarea")) return;
+          const key = e.key.toLowerCase();
+          switch (key) {
+            case " ":
+            case "k":
+              if (byVideoPlayer.paused()) byVideoPlayer.play();
+              else byVideoPlayer.pause();
+              break;
+            case "arrowup":
+              byVideoPlayer.volume(Math.min(1, byVideoPlayer.volume() + 0.1));
+              break;
+            case "arrowdown":
+              byVideoPlayer.volume(Math.max(0, byVideoPlayer.volume() - 0.1));
+              break;
+            case "arrowleft":
+              byVideoPlayer.currentTime(byVideoPlayer.currentTime() - 5);
+              break;
+            case "arrowright":
+              byVideoPlayer.currentTime(byVideoPlayer.currentTime() + 5);
+              break;
+            case "j":
+              byVideoPlayer.currentTime(byVideoPlayer.currentTime() - 10);
+              break;
+            case "l":
+              byVideoPlayer.currentTime(byVideoPlayer.currentTime() + 10);
+              break;
+            case "m":
+              byVideoPlayer.muted(!byVideoPlayer.muted());
+              break;
+            case "f":
+              if (byVideoPlayer.isFullscreen()) byVideoPlayer.exitFullscreen();
+              else byVideoPlayer.requestFullscreen();
+              break;
+            case "0":
+              byVideoPlayer.currentTime(0);
+              break;
+            default:
+              if (!/^[1-9]$/.test(key)) return;
+              byVideoPlayer.currentTime((Number(key) / 10) * byVideoPlayer.duration());
           }
-          // Execute action
-          if (ACTIONS[key]) {
-            e.preventDefault();
-            ACTIONS[key]();
-          }
+          e.preventDefault();
         });
       // Video owns its shortcut labels; Bootstrap owns the tooltip instances.
       const controls = byVideoPlayer.el();
