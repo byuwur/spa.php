@@ -265,12 +265,15 @@
     const menu = $(bySidebar.SIDEBAR_ID);
     $(document).off(".bySidebar");
     $(global).off(".bySidebar");
-    if (!menu.length) return;
+    if (!menu.length) {
+      $("body").removeAttr("data-sidebar-position data-sidebar-expanded");
+      return;
+    }
 
     // The page can live outside the navigation and be replaced independently.
     if (position) menu.attr("data-position", position);
     const content = $(bySidebar.APP_CONTAINER_SELECTOR);
-    content.attr("data-sidebar-position", menu.attr("data-position") || "top-left");
+    content.add("body").attr("data-sidebar-position", menu.attr("data-position") || "top-left");
 
     if (!languageObserver) {
       languageObserver = new MutationObserver(() => {
@@ -292,14 +295,14 @@
     if (!global.bySPA?.linkURL) $(global).on("hashchange.bySidebar popstate.bySidebar", bySidebar.updatePage);
 
     const toggle = $(bySidebar.SIDEBAR_TOGGLE_ID);
+    document.body.toggleAttribute("data-sidebar-expanded", menu.hasClass(EXPANDED_CLASS));
     if (!toggle.length) return;
     const hidden = $(bySidebar.SIDEBAR_HIDDEN_ID);
-    const overlay = menu.find(".overlay");
 
     /** A hover preview changes visibility without shifting the page. */
     function show(expanded) {
-      overlay.css("height", "");
       menu.toggleClass(EXPANDED_CLASS, expanded);
+      document.body.toggleAttribute("data-sidebar-expanded", expanded);
       toggle.attr("aria-expanded", String(expanded));
       menu.find(".bywr-sidebar-content").prop("inert", !expanded);
     }
@@ -311,19 +314,14 @@
     }
 
     // Replace handlers only on the persistent shell. Fragment controls may be new.
-    menu
-      .off(".bySidebar")
-      .on("scroll.bySidebar", function () {
-        if (overlay.length) overlay.css("height", this.scrollHeight / parseFloat($("html").css("font-size")) + "rem");
-      })
-      .on("mouseleave.bySidebar", () => {
-        if (!toggle.hasClass(EXPANDED_CLASS)) show(false);
-      });
+    menu.off(".bySidebar").on("mouseleave.bySidebar", () => {
+      if (!toggle.hasClass(EXPANDED_CLASS)) show(false);
+    });
     toggle.off(".bySidebar").on("click.bySidebar", (event) => {
       event.preventDefault();
       const expanded = !toggle.hasClass(EXPANDED_CLASS);
-      pin(expanded);
       if (!expanded) menu.scrollTop(0);
+      pin(expanded);
       try {
         document.cookie = "SidebarExpand=" + (expanded ? "on" : "off") + ";max-age=31536000;path=/";
       } catch {

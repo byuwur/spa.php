@@ -1630,6 +1630,45 @@ test("sidebar corners keep the menu, title and page space on the same edge", asy
   );
 });
 
+test("sidebar scrolling keeps the tint in place and floating controls follow the menu", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 480 } });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <div id="bywr-accessibility"></div>
+    <nav id="bywr-sidebar" class="bywr-sidebar accordion" data-position="top-right">
+      <div class="overlay"></div>
+      <button id="bywr-sidebar-toggle" class="bywr-sidebar-toggle">Menu</button>
+      <div class="bywr-sidebar-content" style="min-height: 60rem">Links</div>
+    </nav>
+  `);
+  await loadCommonStyles(page);
+  await loadCommon(page);
+  await page.evaluate(() => {
+    document.documentElement.classList.add("no-motion");
+    bySidebar.init();
+    const nav = document.querySelector("nav");
+    nav.scrollTop = nav.scrollHeight;
+  });
+  await page.waitForFunction(() => document.querySelector("nav").scrollTop > 0);
+  const menu = await page.locator("nav").boundingBox();
+  const innerWidth = await page.locator("nav").evaluate((el) => el.clientWidth);
+  assert.deepEqual(await page.locator(".overlay").boundingBox(), { ...menu, width: innerWidth });
+  assert.equal(await page.locator(".overlay").evaluate((el) => el.style.height), "");
+  const offset = () => page.locator("#bywr-accessibility").evaluate((el) => parseFloat(getComputedStyle(el).right));
+  const blur = () => page.locator("nav").evaluate((el) => getComputedStyle(el).backdropFilter);
+  const expandedBlur = await blur();
+  assert.match(expandedBlur, /^blur\(/);
+  assert.equal(await offset(), menu.width);
+  await page.locator("#bywr-sidebar-toggle").evaluate((el) => el.click());
+  assert.equal(await blur(), expandedBlur);
+  assert.equal(await offset(), (await page.locator("nav").boundingBox()).width);
+  await page.evaluate(() => {
+    document.querySelector("nav").remove();
+    bySidebar.init();
+  });
+  assert.equal(await offset(), 0);
+});
+
 test("responsive widths follow the viewport while the sidebar and its content move together", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());

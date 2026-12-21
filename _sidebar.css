@@ -9,6 +9,7 @@
   --sidebar-width: 5rem;
   --sidebar-height: 4.5rem;
   --sidebar-expanded-width: 20rem;
+  --sidebar-header-border-width: 0.125rem;
   --sidebar-item-padding: 0.75rem;
   --sidebar-item-bg: var(--dark-clear, #0003);
   --sidebar-open-bg: var(--light-clear, #fff3);
@@ -45,8 +46,12 @@
 .bywr-accordion .accordion-button:not(.collapsed) {
   background: var(--sidebar-open-bg);
 }
-.bywr-sidebar-header {
+.bywr-sidebar-header,
+.bywr-sidebar-toggle {
   height: var(--sidebar-height);
+  border-width: 0 0 var(--sidebar-header-border-width) !important;
+}
+.bywr-sidebar-header {
   flex-shrink: 0;
   margin-right: var(--sidebar-width);
   overflow: hidden;
@@ -76,6 +81,7 @@ small[data-sidebar-version]:not(:empty) {
   --sidebar-padding: calc(var(--sidebar-item-padding) * var(--menu-factor));
   --bs-accordion-btn-icon-width: calc(1.25rem * var(--menu-factor));
   font-size: calc(1rem * var(--menu-factor));
+  border-width: 0 0 0.0625rem !important;
 }
 .bywr-sidebar-header,
 .bywr-accordion .bywr-sidebar-option {
@@ -87,10 +93,10 @@ small[data-sidebar-version]:not(:empty) {
   flex-grow: 1;
 }
 .bywr-sidebar-header,
+.bywr-sidebar-toggle,
 .bywr-accordion .accordion-button,
 .bywr-accordion .bywr-sidebar-option {
   background: var(--sidebar-item-bg);
-  border-width: 0 0 0.0625rem 0 !important;
   border-style: solid !important;
   border-color: var(--sidebar-divider, var(--light-transparent, #fff7)) !important;
 }
@@ -171,6 +177,14 @@ small[data-sidebar-version]:not(:empty) {
   border-style: solid !important;
   border-color: var(--light-transparent, #fff7) !important;
 }
+/* Keep the tint pinned to the menu viewport without taking space from the links. */
+.bywr-sidebar > .overlay {
+  position: sticky;
+  top: 0;
+  flex: 0 0 100dvh;
+  margin-bottom: -100dvh;
+  pointer-events: none;
+}
 /* Hover leaves the label in place. Only the active link makes room for the marker. */
 .bywr-sidebar :is(a.bywr-sidebar-option, button.bywr-sidebar-option, .accordion-button) {
   --marker-width: calc(var(--sidebar-active-border-width) * var(--menu-factor, 1));
@@ -211,7 +225,7 @@ small[data-sidebar-version]:not(:empty) {
 /* Keep the outgoing content visible until its opacity reaches zero. */
 .bywr-sidebar-content,
 .bywr-sidebar-hidden {
-  transition-property: opacity, visibility !important;
+  transition: opacity var(--sidebar-motion), visibility var(--sidebar-motion) !important;
 }
 .bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-content {
   opacity: 0;
@@ -221,18 +235,26 @@ small[data-sidebar-version]:not(:empty) {
   color: #fff;
   cursor: pointer;
   position: absolute;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: var(--sidebar-height);
   width: var(--sidebar-width);
-  background: var(--sidebar-toggle-bg);
   top: 0;
   right: 0;
   padding: 0.5rem;
-  border: 0.0625rem solid var(--light-clear, #fff3);
-  outline: 0.0625rem solid var(--light-clear, #fff3);
+
+  /* Keep the toggle fill and frame inside the shared glass divider. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sidebar-toggle-bg);
+    border: var(--sidebar-header-border-width) solid var(--light-clear, #fff3);
+    border-bottom-width: 0;
+  }
 }
 .bywr-sidebar-hidden {
   position: absolute;
@@ -279,8 +301,9 @@ small[data-sidebar-version]:not(:empty) {
   bottom: 0;
   flex-direction: column-reverse;
 
-  .bywr-sidebar-header {
-    border-width: 0.0625rem 0 0 !important;
+  .bywr-sidebar-header,
+  .bywr-sidebar-toggle {
+    border-width: var(--sidebar-header-border-width) 0 0 !important;
   }
   .bywr-sidebar-options {
     order: 1;
@@ -289,6 +312,9 @@ small[data-sidebar-version]:not(:empty) {
     top: auto;
     bottom: 0;
   }
+  .bywr-sidebar-toggle::before {
+    border-block-width: 0 var(--sidebar-header-border-width);
+  }
   .bywr-sidebar-hidden {
     top: 0;
     bottom: var(--sidebar-height);
@@ -296,6 +322,11 @@ small[data-sidebar-version]:not(:empty) {
 }
 
 /* ===== PAGE LAYOUT ===== */
+/* Changing the reserved width should only restyle the container. */
+@property --sidebar-space {
+  syntax: "*";
+  inherits: false;
+}
 .app-container {
   --sidebar-space: var(--sidebar-width);
   position: relative;

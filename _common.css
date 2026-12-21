@@ -2014,21 +2014,21 @@ form .btn:not(.btn-sm, .btn-lg),
 }
 /* Keep floating controls clear of the sidebar. Explicit toolbar offsets still win. */
 @media (width > 36rem) {
-  body:has(.bywr-sidebar[data-position$="-right"]) #bywr-accessibility:not([data-position$="-left"]) {
+  body[data-sidebar-position$="-right"] #bywr-accessibility:not([data-position$="-left"]) {
     right: var(--accessibility-offset-x, var(--sidebar-width));
   }
 }
 @media (width > 48rem) {
-  body:has(.bywr-sidebar-expanded.bywr-sidebar[data-position$="-right"]) #bywr-accessibility:not([data-position$="-left"]) {
+  body[data-sidebar-position$="-right"][data-sidebar-expanded] #bywr-accessibility:not([data-position$="-left"]) {
     right: var(--accessibility-offset-x, var(--sidebar-expanded-width));
   }
 }
 @media (width <= 36rem) {
-  body:has(.bywr-sidebar[data-position^="bottom-"]) #bywr-accessibility[data-position^="bottom-"] {
+  body[data-sidebar-position^="bottom-"] #bywr-accessibility[data-position^="bottom-"] {
     bottom: var(--accessibility-offset-y, var(--sidebar-height));
   }
 }
-body:has(.bywr-sidebar[data-position^="bottom-"]) > .by-privacy-panel {
+body[data-sidebar-position^="bottom-"] > .by-privacy-panel {
   bottom: var(--sidebar-height);
   max-height: calc(100dvh - var(--sidebar-height));
 }
