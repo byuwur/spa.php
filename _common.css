@@ -377,6 +377,9 @@ th {
   border-radius: 0;
 }
 /* ===== SURFACES AND FOCUS ===== */
+.tooltip {
+  --bs-tooltip-max-width: none;
+}
 /* Shards also applies shadows to active buttons and validation states. */
 .card,
 .page-item,

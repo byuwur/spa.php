@@ -68,7 +68,9 @@
     // Keep each language name in its own language.
     menu.find("[data-sidebar-language]").each(function () {
       const name = locales[this.dataset.sidebarLanguage]?.name;
-      if (name) $(this).attr({ title: name, "aria-label": name }).find("img").attr("alt", name);
+      if (!name) return;
+      $(this).attr("aria-label", name).find("img").attr("alt", name);
+      if (!global.bootstrap?.Tooltip?.getInstance(this)) this.title = name;
     });
 
     const toggle = $(bySidebar.SIDEBAR_TOGGLE_ID);

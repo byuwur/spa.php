@@ -2247,6 +2247,65 @@ test("shared menu and accessibility controls track visibility and return focus o
   }
 });
 
+test("sidebar and accessibility tooltips stay beside the controls when they change corners", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav id="bywr-sidebar" class="bywr-sidebar">
+      <div class="bywr-sidebar-header">Title</div>
+      <a href="#home" class="bywr-sidebar-option" title="Open home">Home</a>
+      <button id="bywr-sidebar-toggle" class="bywr-sidebar-toggle" data-bs-toggle="tooltip">Menu</button>
+    </nav>
+  `);
+  await loadCommonStyles(page);
+  await loadCommon(page, ["jquery", "popper", "bootstrap"]);
+  await page.evaluate(() => {
+    document.documentElement.classList.add("no-motion");
+    bySidebar.init();
+    byCommon.initBootstrap({ tooltipsOnly: true });
+    // Leave enough space above the buttons for Bootstrap's default placement to fit.
+    byAccessibility.init({ lang: "es", offset: 8 });
+    byAccessibility.toggle();
+  });
+  const tip = page.locator(".tooltip.show");
+  for (const position of ["top-right", "top-left", "bottom-right", "bottom-left"]) {
+    await page.evaluate((position) => {
+      bySidebar.init({ position });
+      byAccessibility.init({ position });
+    }, position);
+    for (const selector of ["#accessibility-toggle", '[data-accessibility="toggle_motion"]', "#bywr-sidebar-toggle", ".bywr-sidebar-option"]) {
+      const button = page.locator(selector);
+      await button.focus();
+      const control = await button.boundingBox();
+      const bubble = await tip.boundingBox();
+      if (selector === "#accessibility-toggle") assert.ok(bubble.width > 200, "Spanish label can grow past Bootstrap's default width");
+      assert.ok(position.endsWith("-left") ? bubble.x > control.x + control.width : bubble.x + bubble.width < control.x, position);
+      assert.ok(bubble.y < control.y + control.height && bubble.y + bubble.height > control.y, position);
+      await button.blur();
+      await tip.waitFor({ state: "detached" });
+    }
+  }
+  // A full-width left sidebar has its toggle on the right.
+  await page.setViewportSize({ width: 375, height: 620 });
+  await page.locator("#bywr-sidebar-toggle").focus();
+  assert.equal(await tip.getAttribute("data-popper-placement"), "left");
+  await page.locator("#bywr-sidebar-toggle").blur();
+  await tip.waitFor({ state: "detached" });
+  await page.locator(".bywr-sidebar-option").focus();
+  const rowTip = await tip.boundingBox();
+  // Popper rounds the position to the nearest display pixel, while the text width can be fractional.
+  assert.ok(rowTip.x >= 0 && Math.round(rowTip.x + rowTip.width) <= 375);
+  await page.locator(".bywr-sidebar-option").blur();
+  await tip.waitFor({ state: "detached" });
+
+  // On a phone the same Spanish label must wrap between the button and the viewport edge.
+  const toggle = page.locator("#accessibility-toggle");
+  await toggle.focus();
+  const button = await toggle.boundingBox();
+  const label = await tip.boundingBox();
+  assert.ok(label.x > button.x + button.width && Math.round(label.x + label.width) <= 375);
+});
+
 test("accessibility labels and Bootstrap tooltips follow the host language", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());

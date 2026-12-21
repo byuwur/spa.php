@@ -892,7 +892,7 @@
     }
     try {
       // Keep native titles when a host loads Bootstrap without Popper.
-      const TOOLTIP_SELECTOR = "[data-bs-toggle='tooltip']";
+      const TOOLTIP_SELECTOR = "[data-bs-toggle='tooltip'], .bywr-sidebar a[title], .bywr-sidebar button[title]";
       const tooltips = bootstrap.Tooltip && global.Popper?.createPopper ? $(root).find(TOOLTIP_SELECTOR).addBack(TOOLTIP_SELECTOR) : $();
       tooltips.each((_, tooltipEl) => {
         if (refreshTooltips) {
@@ -902,7 +902,28 @@
           if (tooltip && typeof tooltip.dispose === "function") tooltip.dispose();
           if (title !== undefined) $(tooltipEl).attr("title", title);
         }
-        const tooltip = bootstrap.Tooltip.getOrCreateInstance(tooltipEl, { animation: false });
+        const options = { animation: false };
+        const panel = tooltipEl.closest("#bywr-accessibility, .bywr-sidebar, #bywr-sidebar");
+        if (panel) {
+          const corner = panel.id === "bywr-accessibility" ? "top-right" : "top-left";
+          if (panel.id === "bywr-accessibility") options.container = panel;
+          // A full-width sidebar puts its toggle on the other edge. Only flip horizontally.
+          options.fallbackPlacements = ["left", "right"];
+          options.placement = (tip) => {
+            // Leave room for the control and arrow when a translated label needs to wrap.
+            const { left, right } = tooltipEl.getBoundingClientRect();
+            const viewport = document.documentElement.clientWidth;
+            const inset = Math.min(right, viewport - left);
+            if (inset < viewport) tip.style.maxWidth = `calc(100% - ${inset}px - var(--bs-tooltip-arrow-height))`;
+            return (panel.dataset.position || corner).endsWith("-left") ? "right" : "left";
+          };
+          options.popperConfig = (config) => ({
+            strategy: "fixed",
+            // Keep a full-width menu row's tooltip inside the viewport.
+            modifiers: [...config.modifiers, { name: "preventOverflow", options: { altAxis: true } }]
+          });
+        }
+        const tooltip = bootstrap.Tooltip.getOrCreateInstance(tooltipEl, options);
         $(tooltipEl)
           .off("pointerdown.tooltipDismiss pointerleave.tooltipDismiss")
           .on("pointerdown.tooltipDismiss pointerleave.tooltipDismiss", () => tooltip.hide());
