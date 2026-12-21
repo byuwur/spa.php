@@ -345,8 +345,7 @@ h6,
 .h5,
 .h6 {
   --heading-unit: calc(1rem * var(--ui-scale) * var(--heading-scale));
-  margin-bottom: 0;
-  margin-top: 0;
+  margin-block: 0 0.25rem;
   font-weight: var(--heading-weight);
 }
 h1,
