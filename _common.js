@@ -507,10 +507,13 @@
       return;
     }
     const PARTICLES_CONTAINER_ID = "particles";
-    if (!$(`#${PARTICLES_CONTAINER_ID}`).length) {
+    const container = $(`#${PARTICLES_CONTAINER_ID}`);
+    if (!container.length) {
       if (showWarn) console.warn(`Can't find Particles.JS container (#${PARTICLES_CONTAINER_ID})`);
       return;
     }
+    // The persistent shell keeps its canvas across route changes.
+    if (container.children(".particles-js-canvas-el").length || container.css("visibility") === "hidden") return;
     try {
       particlesJS(PARTICLES_CONTAINER_ID, {
         particles: {

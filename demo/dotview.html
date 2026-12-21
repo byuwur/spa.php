@@ -644,6 +644,11 @@ stations:
       </template>
 
       <style>
+        /* This stylesheet leaves with the gallery, revealing the shell background again. */
+        body > .video-container,
+        body > #particles {
+          visibility: hidden;
+        }
         @scope (#dotview) {
           /*
  * File: shared/style.css
@@ -660,6 +665,10 @@ stations:
             color: var(--bs-body-color, #111);
             background: var(--bs-tertiary-bg, #eee);
             font-family: var(--bs-body-font-family, system-ui, sans-serif);
+          }
+          /* Keep live previews laid out before a jump across multiple examples. */
+          :scope.app-container .library > :is(.source, .settings) {
+            content-visibility: auto;
           }
           .desk {
             max-width: 90rem;
@@ -1057,8 +1066,12 @@ stations:
             observer.observe(header[0]);
 
             if (root.hasClass("app-container")) {
+              const video = document.querySelector("body > video.video-container[autoplay]");
+              const resumeVideo = video && (!video.paused || !video.currentTime);
+              if (resumeVideo) video.pause();
               $(document).one("bySPA:before-unload", () => {
                 unloaded = true;
+                if (resumeVideo) video.play().catch(() => {});
                 observer.disconnect();
                 for (const view of views) view.destroy();
               });
