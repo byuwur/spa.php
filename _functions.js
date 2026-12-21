@@ -435,17 +435,17 @@ function show_modal_front($modalId, $state = "success", $title, $message, $hideC
           <div id="${$modalId}_title" class="modal-header m-0 fs-5 alert alert-${$state}">${$title}</div>
           <div id="${$modalId}_body" class="modal-body text-dark">${$message}</div>
           <div class="modal-footer">
-            <a id="${$modalId}_back" class="btn btn-dark" href="javascript:destroy_modal_front('${$modalId}');" onclick="javascript:destroy_modal_front('${$modalId}');">${escape_html(words.cancel)}</a>
+            <button type="button" id="${$modalId}_back" class="btn btn-dark">${escape_html(words.cancel)}</button>
             <a id="${$modalId}_ok" class="btn btn-success" href="${$redirect}">${escape_html(words.ok)}</a>
           </div>
         </div>
       </div>
     </div>
   `;
-  // Append it to the <body>
   $("body").append(modal_front);
-  $hideCancelBtn ? $(`#${$modalId}_back`).addClass("d-none") : $(`#${$modalId}_back`).removeClass("d-none");
-  // Center if window size merits and show
+  $(`#${$modalId}_back`)
+    .toggleClass("d-none", Boolean($hideCancelBtn))
+    .on("click", () => destroy_modal_front($modalId));
   $(`#${$modalId}_container`).toggleClass("modal-dialog-centered", window.matchMedia("(width < 62rem)").matches);
   $(`#${$modalId}`).modal("show");
 }
