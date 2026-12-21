@@ -1362,6 +1362,31 @@ test("UI kit pickers match an input, open from the color value and search above 
   assert.equal(await tools.evaluate((field) => field.offsetHeight), height);
 });
 
+test("Select2 highlights the active row and keeps the saved font readable in both themes", async (t) => {
+  const page = await loadKit(t);
+  await page.evaluate(() => {
+    document.documentElement.classList.add("no-motion");
+    $("#libraries-demo").append('<span id="neutral" class="bg-body-secondary text-body"></span>');
+  });
+  const colors = (row) =>
+    row.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.backgroundColor, style.color];
+    });
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate((theme) => byCommon.toggleTheme("[data-theme-surface]", { theme }), theme);
+    await page.locator("#demo-font + .select2-container .select2-selection").click();
+    const saved = page.locator(".font-picker-dropdown .select2-results__option--selected");
+    const other = page.getByRole("option", { name: "Arial Black", exact: true });
+    const primary = await colors(page.locator("#kit-buttons .btn-primary").first());
+    assert.deepEqual(await colors(saved), primary, theme);
+    await other.hover();
+    assert.deepEqual(await colors(other), primary, theme);
+    assert.deepEqual(await colors(saved), await colors(page.locator("#neutral")), theme);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("field variants keep optional, prefilled and invalid values clear of their labels", async (t) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());

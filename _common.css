@@ -1144,13 +1144,14 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
   background-color: var(--bs-body-bg);
   border-color: var(--bs-border-color);
 }
-[data-bs-theme="dark"] .select2-container--default .select2-selection__rendered,
+[data-bs-theme="dark"] .select2-container--default .select2-selection .select2-selection__rendered,
 [data-bs-theme="dark"] .select2-container--default .select2-search__field::placeholder,
 [data-bs-theme="dark"] .select2-container--default .select2-selection__placeholder {
   color: var(--bs-body-color);
 }
-[data-bs-theme="dark"] .select2-container--default .select2-selection__choice,
-[data-bs-theme="dark"] .select2-container--default .select2-results__option[aria-selected="true"] {
+/* Select2 moves aria-selected with the highlight. Its selected class tracks the saved value. */
+.select2-container--default .select2-selection--multiple .select2-selection__choice,
+.select2-container--default .select2-dropdown .select2-results__option--selected {
   color: var(--bs-body-color);
   background-color: var(--bs-secondary-bg);
   border-color: var(--bs-border-color);
@@ -1168,7 +1169,7 @@ label:has(input[type="checkbox"]:disabled, input[role="switch"]:disabled) {
 .select2-container .select2-results__options--nested > .select2-results__option {
   padding-inline-start: 2rem;
 }
-.select2-container--default .select2-results__option--highlighted[aria-selected] {
+.select2-container--default .select2-dropdown .select2-results__option--highlighted.select2-results__option--selectable {
   color: var(--on-primary);
   background-color: var(--primary-color);
 }
