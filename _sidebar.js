@@ -24,14 +24,15 @@
 
   // ===== CONSTANTS =====
   const POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"];
-  const MOBILE = "(max-width: 48rem)";
+  const mobile = global.matchMedia?.("(max-width: 48rem)");
   const EXPANDED_CLASS = "bywr-sidebar-expanded";
   const FLYOUT_BUTTON = 'button[data-by-submenu="flyout"][aria-controls]';
 
   // ===== STATE =====
   let language = "auto";
   let languageObserver;
-  let flyoutViewport;
+  let sidebarObserver;
+  let submenusBound = false;
 
   // ===== SIDEBAR LANGUAGES =====
   // The application owns its routes and link text. Mark shared labels with data-sidebar.
@@ -93,6 +94,11 @@
 
   // ===== RESPONSIVE SUBMENUS =====
 
+  /** A host can also expand its sidebar across the viewport above the mobile breakpoint. */
+  function isFullWidth(sidebar) {
+    return mobile.matches || sidebar?.offsetWidth >= document.documentElement.clientWidth;
+  }
+
   /** Open a flyout toward the page and return with the opposite arrow. */
   function openArrow(button) {
     return button.closest('.bywr-sidebar[data-position$="-right"]').length ? "ArrowLeft" : "ArrowRight";
@@ -111,6 +117,7 @@
 
   /** Position existing Bootstrap accordions beside their triggers on wide screens. */
   bySidebar.initSubmenus = function () {
+    sidebarObserver?.disconnect();
     // Keep the links reachable while Collapse is unavailable. Only undo our own changes on a later init.
     const menu = $(bySidebar.SIDEBAR_ID);
     if (typeof $.fn?.collapse !== "function") {
@@ -129,9 +136,9 @@
 
     const buttons = $(FLYOUT_BUTTON);
     if (!buttons.length || !("showPopover" in HTMLElement.prototype) || !CSS.supports("position-area: right span-bottom")) return;
-    if (!flyoutViewport) {
-      flyoutViewport = global.matchMedia("(min-width: 48rem)");
-      $(flyoutViewport).on("change", bySidebar.initSubmenus);
+    if (!submenusBound) {
+      submenusBound = true;
+      $(mobile).on("change", bySidebar.initSubmenus);
       $(document)
         .on("click keydown bySPA:before-unload", (event) => {
           const keyboard = event.type === "keydown";
@@ -158,20 +165,33 @@
             .each((_, panel) => dismissSubmenu(panel));
         });
     }
+    // A host can change the sidebar width without crossing the viewport breakpoint.
+    const fullWidth = isFullWidth(menu[0]);
+    if (menu.length && global.ResizeObserver) {
+      sidebarObserver = new ResizeObserver(() => {
+        if (isFullWidth(menu[0]) !== fullWidth) bySidebar.initSubmenus();
+      });
+      sidebarObserver.observe(menu[0]);
+      sidebarObserver.observe(document.documentElement);
+    }
+    buttons.toggleClass("bywr-flyout-trigger", !fullWidth);
     buttons.each(function () {
       const button = $(this);
       const panel = submenuPanel(this);
       if (!panel.length) return;
       /** Anchor the same panel beside its button or restore the inline layout. */
       function position() {
-        if (flyoutViewport.matches) {
+        if (!button.hasClass("bywr-flyout-trigger")) panel.removeAttr("popover");
+        else {
           panel.attr("popover", "manual");
           panel[0].showPopover({ source: button[0] });
-        } else panel.removeAttr("popover");
+        }
       }
-      if (panel.is(".show, .collapsing") && button.is(":visible")) position();
+      if (panel.is(".show, .collapsing") && button.is(":visible")) {
+        if (!fullWidth && button.closest("[inert]").length) dismissSubmenu(panel);
+        else position();
+      }
       if (panel.hasClass("bywr-flyout")) return;
-      button.addClass("bywr-flyout-trigger");
       panel
         .addClass("bywr-flyout")
         .on("show.bs.collapse", (event) => {
@@ -187,7 +207,7 @@
           }
         });
       button.on("keydown", (event) => {
-        if (event.key !== openArrow(button) || !flyoutViewport.matches) return;
+        if (event.key !== openArrow(button) || !button.hasClass("bywr-flyout-trigger")) return;
         event.preventDefault();
         if (button.attr("aria-expanded") !== "true") button.trigger("click");
         panel.find("a[href], button:enabled")[0]?.focus({ preventScroll: true });
@@ -237,7 +257,7 @@
   // ===== PINNING AND KEYBOARD CONTROLS =====
   /** Release the menu after following an in-page link on a narrow screen. */
   bySidebar.closeMobile = function () {
-    if (global.matchMedia(MOBILE).matches)
+    if (isFullWidth($(bySidebar.SIDEBAR_ID)[0]))
       $(bySidebar.SIDEBAR_TOGGLE_ID)
         .filter("." + EXPANDED_CLASS)
         .trigger("click");
@@ -303,6 +323,7 @@
 
     /** A hover preview changes visibility without shifting the page. */
     function show(expanded) {
+      if (!expanded) menu.find(".bywr-flyout[popover]").each((_, panel) => dismissSubmenu(panel));
       menu.toggleClass(EXPANDED_CLASS, expanded);
       document.body.toggleAttribute("data-sidebar-expanded", expanded);
       toggle.attr("aria-expanded", String(expanded));
@@ -324,24 +345,42 @@
       const expanded = !toggle.hasClass(EXPANDED_CLASS);
       if (!expanded) menu.scrollTop(0);
       pin(expanded);
+      // On desktop the toggle often follows the links, so a keyboard user would Tab straight to the page.
+      if (expanded && event.originalEvent?.detail === 0 && !isFullWidth(menu[0])) {
+        menu.find(".bywr-sidebar-content").find("a[href], button:enabled").filter(":visible").first().trigger("focus");
+      }
       try {
         document.cookie = "SidebarExpand=" + (expanded ? "on" : "off") + ";max-age=31536000;path=/";
       } catch {
         // Pinning still works in a sandbox that blocks cookies.
       }
     });
-    hidden
-      .off(".bySidebar")
-      .on("mouseenter.bySidebar", () => show(true))
-      .on("mouseleave.bySidebar", () => {
-        if (!toggle.hasClass(EXPANDED_CLASS) && !menu.is(":hover")) show(false);
-      });
+    hidden.off(".bySidebar").on("mouseenter.bySidebar", () => show(true));
     $(document).on("keydown.bySidebar", (event) => {
-      if (event.key !== "Escape" || event.isDefaultPrevented() || $(".bywr-flyout[popover], .modal.show, .offcanvas.show").length) return;
-      if (toggle.hasClass(EXPANDED_CLASS) && (event.target === document.body || $(event.target).closest(menu).length)) toggle.trigger("click").trigger("focus");
+      if (!["Escape", "Tab"].includes(event.key) || event.isDefaultPrevented() || !menu.hasClass(EXPANDED_CLASS)) return;
+      if ($(".bywr-flyout[popover], .modal.show, .offcanvas.show").length) return;
+      if ($(event.target).closest('dialog[open], [aria-modal="true"], .by-privacy-panel').length) return;
+      const fullWidth = isFullWidth(menu[0]);
+      if (event.key === "Escape") {
+        if (!fullWidth && event.target !== document.body && !$(event.target).closest(menu).length) return;
+        if (toggle.hasClass(EXPANDED_CLASS)) toggle.trigger("click");
+        else show(false);
+        toggle.trigger("focus");
+        return;
+      }
+      if (!fullWidth) return;
+
+      // Keep Tab on the visible menu and accessibility tools, even when the toggle comes last in the markup.
+      const selector = "a[href], :input, summary, [tabindex], [contenteditable=true]";
+      const controls = [toggle[0], ...menu.find(selector).not(toggle), ...$("#bywr-accessibility").find(selector)];
+      const stops = controls.filter((el) => el.tabIndex >= 0 && !el.closest("[inert]") && $(el).is(":visible:not(:disabled)"));
+      const index = stops.indexOf(event.target);
+      event.preventDefault();
+      const next = index + (event.shiftKey ? -1 : 1);
+      (stops[next] || (event.shiftKey ? stops.at(-1) : stops[0]))?.focus();
     });
 
-    let expanded = !global.matchMedia(MOBILE).matches;
+    let expanded = !mobile.matches;
     try {
       if (document.cookie.split(";").some((cookie) => cookie.trim() === "SidebarExpand=off")) expanded = false;
     } catch {

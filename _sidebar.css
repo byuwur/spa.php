@@ -152,13 +152,11 @@ small[data-sidebar-version]:not(:empty) {
   height: calc(var(--inline-logo-height, 1.13rem) * var(--ui-scale, 1));
   flex-shrink: 0;
 }
-@media (min-width: 48rem) {
-  .accordion-button.bywr-flyout-trigger::after {
-    transform: rotate(-90deg);
-  }
-  .bywr-sidebar[data-position$="-right"] .accordion-button.bywr-flyout-trigger::after {
-    transform: rotate(90deg);
-  }
+.accordion-button.bywr-flyout-trigger::after {
+  transform: rotate(-90deg);
+}
+.bywr-sidebar[data-position$="-right"] .accordion-button.bywr-flyout-trigger::after {
+  transform: rotate(90deg);
 }
 
 .bywr-sidebar {
@@ -227,8 +225,11 @@ small[data-sidebar-version]:not(:empty) {
   width: var(--sidebar-expanded-width);
   overflow-y: auto;
 }
-/* Keep the outgoing content visible until its opacity reaches zero. */
-.bywr-sidebar-content,
+/* Allow immediate keyboard focus on open. Only delay visibility when the links fade out. */
+.bywr-sidebar-content {
+  transition: opacity var(--sidebar-motion) !important;
+}
+.bywr-sidebar:not(.bywr-sidebar-expanded) .bywr-sidebar-content,
 .bywr-sidebar-hidden {
   transition: opacity var(--sidebar-motion), visibility var(--sidebar-motion) !important;
 }

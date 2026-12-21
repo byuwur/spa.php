@@ -2225,12 +2225,14 @@ test("shared menu and accessibility controls track visibility and return focus o
   t.after(() => page.close());
   await page.setContent(/* HTML */ `
     <nav id="bywr-sidebar">
-      <button id="bywr-sidebar-toggle" aria-controls="links">Menu</button>
       <div class="bywr-sidebar-content" id="links">
         <a href="#">Home</a>
+        <button disabled>Unavailable</button>
         <button data-theme-choice="dark">Dark</button>
       </div>
+      <button id="bywr-sidebar-toggle" aria-controls="links">Menu</button>
     </nav>
+    <a href="#outside">Behind the menu</a>
     <div id="bywr-accessibility"></div>
   `);
   await loadCommon(page, ["jquery", "bootstrap"]);
@@ -2249,6 +2251,21 @@ test("shared menu and accessibility controls track visibility and return focus o
   assert.equal(await dark.getAttribute("aria-pressed"), "false");
   await page.evaluate(() => byCommon.toggleTheme(document.documentElement, { theme: "dark" }));
   assert.equal(await dark.getAttribute("aria-pressed"), "true");
+  const menu = page.locator("#bywr-sidebar-toggle");
+  await menu.press("Enter");
+  for (const stop of ["#links a", "[data-theme-choice]", "#accessibility-toggle", "#bywr-sidebar-toggle"]) {
+    await page.keyboard.press("Tab");
+    assert.ok(await page.locator(stop).evaluate((el) => el === document.activeElement), stop);
+  }
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(await tools.evaluate((el) => el === document.activeElement));
+  // A resize can leave focus on the page that the menu now covers.
+  await page.locator('a[href="#outside"]').focus();
+  await page.keyboard.press("Tab");
+  assert.ok(await menu.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Escape");
+  assert.ok(await menu.evaluate((el) => el === document.activeElement));
   for (const id of ["bywr-sidebar-toggle", "accessibility-toggle"]) {
     const toggle = page.locator("#" + id);
     const controls = page.locator("#" + (await toggle.getAttribute("aria-controls")));
@@ -2570,6 +2587,59 @@ test("sidebar borders identify the current page and hover keeps link and icon co
   assert.deepEqual(await icon.boundingBox(), box);
 });
 
+test("sidebar preview closes a pending flyout on exit and keeps submenus inline at full width", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav id="bywr-sidebar" class="bywr-sidebar">
+      <div class="bywr-sidebar-header">Site</div>
+      <button id="bywr-sidebar-toggle" class="bywr-sidebar-toggle">Menu</button>
+      <div class="bywr-sidebar-content bywr-sidebar-options">
+        <button id="more" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#links" aria-controls="links">More</button>
+        <div id="links" class="collapse"><a href="#page">Page</a></div>
+      </div>
+      <div class="bywr-sidebar-hidden" id="bywr-sidebar-hidden"></div>
+    </nav>
+  `);
+  await loadCommonStyles(page);
+  await loadCommon(page, ["jquery", "bootstrap"]);
+  await page.evaluate(() => bySidebar.init());
+  await page.locator("#bywr-sidebar-toggle").click();
+  await page.mouse.move(800, 300);
+  await waitForTransitions(page);
+  await page.locator("#bywr-sidebar-hidden").hover();
+  await waitForTransitions(page);
+  await page.locator("#more").click();
+  await page.locator("#links:popover-open").waitFor({ state: "attached" });
+  await page.mouse.move(800, 300);
+  await page.locator("#links:not([popover]):not(.collapsing)").waitFor({ state: "attached" });
+  await waitForTransitions(page);
+  await page.locator("#bywr-sidebar-hidden").hover();
+  await waitForTransitions(page);
+  assert.equal(await page.locator("#more").getAttribute("aria-expanded"), "false");
+  assert.equal(await page.locator("#links").isVisible(), false);
+
+  const menu = page.locator("#bywr-sidebar");
+  const toggle = page.locator("#bywr-sidebar-toggle");
+  await toggle.press("Enter");
+  await page.locator("#more").click();
+  await page.locator("#links.show:popover-open").waitFor();
+  await menu.evaluate((el) => el.style.setProperty("--sidebar-expanded-width", "100vw"));
+  await page.locator("#links.show:not([popover])").waitFor();
+  await menu.evaluate((el) => el.style.removeProperty("--sidebar-expanded-width"));
+  await page.locator("#links.show:popover-open").waitFor();
+
+  // Closing the inline menu before returning to desktop must not resurrect a flyout.
+  await page.setViewportSize({ width: 768, height: 720 });
+  await page.locator("#links.show:not([popover])").waitFor();
+  await toggle.press("Space");
+  await page.setViewportSize({ width: 1100, height: 720 });
+  await page.mouse.move(800, 300);
+  await page.locator("#links.collapse:not(.show):not([popover])").waitFor({ state: "attached" });
+  await toggle.press("Enter");
+  assert.ok(await page.locator("#more").evaluate((el) => el === document.activeElement));
+});
+
 test("nested sidebar flyouts keep their trigger, flip at the edge and use the same accordion on a phone", async (t) => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 650 }, reducedMotion: "reduce" });
   t.after(() => page.close());
@@ -2614,6 +2684,7 @@ test("nested sidebar flyouts keep their trigger, flip at the edge and use the sa
   // A right-hand sidebar opens toward the page and returns focus with the opposite key.
   await page.locator("nav").evaluate((nav) => {
     nav.classList.add("bywr-sidebar", "bywr-sidebar-expanded");
+    nav.style.top = "0";
     nav.dataset.position = "top-right";
   });
   await first.press("ArrowLeft");
@@ -2623,13 +2694,17 @@ test("nested sidebar flyouts keep their trigger, flip at the edge and use the sa
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(() => !document.querySelector(":popover-open"));
   assert.equal(await first.evaluate((el) => el === document.activeElement), true);
-  await page.setViewportSize({ width: 375, height: 650 });
+  await page.setViewportSize({ width: 768, height: 650 });
   assert.equal(await first.getAttribute("data-bs-toggle"), "collapse");
   await first.click();
   await page.locator("#one.show").waitFor();
   await second.click();
   await page.locator("#two.show").waitFor();
   assert.equal(await page.locator(":popover-open").count(), 0);
+  await page.setViewportSize({ width: 769, height: 650 });
+  await page.waitForFunction(() => document.querySelectorAll(".collapse.show:popover-open").length === 2);
+  await page.setViewportSize({ width: 375, height: 650 });
+  await page.waitForFunction(() => document.querySelectorAll(".collapse.show:not([popover])").length === 2);
   await page.setViewportSize({ width: 1100, height: 650 });
   await page.waitForFunction(() => document.querySelectorAll(".collapse.show:popover-open").length === 2);
   await page.evaluate(() => bootstrap.Collapse.getOrCreateInstance("#three", { toggle: false }).show());
