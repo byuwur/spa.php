@@ -1144,6 +1144,42 @@ async function loadKit(t) {
   return page;
 }
 
+test("UI kit and dotview keep sticky navigation clear of the mobile sidebar in both scroll modes", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
+  t.after(() => page.close());
+  await page.setContent('<!doctype html><html class="no-motion"><body></body></html>');
+  await loadCommonStyles(page);
+
+  for (const [file, id] of [["kit.html", "kit-layout"], ["dotview.html", "code.view"]]) {
+    const html = fs.readFileSync(path.join(__dirname, "../demo", file), "utf8");
+    const results = await page.evaluate(({ html, id }) => {
+      // Exercise the demo layouts without loading the gallery's external libraries.
+      const demo = new DOMParser().parseFromString(html, "text/html");
+      demo.querySelectorAll("script, link, img, iframe").forEach((node) => node.remove());
+      document.body.replaceChildren(...demo.body.childNodes);
+      const app = document.querySelector(".app-container");
+      const bar = app.querySelector(".sticky-top");
+      const section = document.getElementById(id);
+      const inset = parseFloat(getComputedStyle(app).paddingTop);
+      if (app.id === "dotview") app.style.setProperty("--gallery-header-height", bar.getBoundingClientRect().height + "px");
+
+      function jump() {
+        section.scrollIntoView({ behavior: "instant" });
+        const { top, bottom } = bar.getBoundingClientRect();
+        return { page: scrollY > 0, panel: app.scrollTop > 0, pinned: top === inset, aligned: Math.abs(section.getBoundingClientRect().top - bottom) <= 1 };
+      }
+      const initial = jump();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      app.classList.replace("scroll-page", "vh-100");
+      return [initial, jump()];
+    }, { html, id });
+    assert.deepEqual(results, [
+      { page: true, panel: false, pinned: true, aligned: true },
+      { page: false, panel: true, pinned: true, aligned: true }
+    ], file);
+  }
+});
+
 test("UI kit label sizes keep the field gap and update only the labels in the example", async (t) => {
   const page = await loadKit(t);
   const code = page.locator("#kit-fields + details textarea");

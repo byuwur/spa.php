@@ -343,6 +343,13 @@ small[data-sidebar-version]:not(:empty) {
   overflow-y: auto;
   z-index: 9;
 }
+.app-container.scroll-page {
+  --app-sticky-top: var(--sidebar-top, 0rem);
+  overflow: clip visible;
+}
+.app-container.scroll-page .sticky-top {
+  top: var(--app-sticky-top);
+}
 .app-container.bywr-sidebar-expanded {
   --sidebar-space: var(--sidebar-expanded-width);
 }

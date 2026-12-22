@@ -7,9 +7,9 @@
     <meta name="description" content="Try eight file viewers and a Markdown editor with editable source, settings and live previews." />
   </head>
   <body data-theme-surface="DEMO_THEME" data-bs-theme="dark">
-    <div id="dotview" class="app-container vh-100" lang="en" data-theme-surface data-bs-theme="dark">
+    <div id="dotview" class="app-container scroll-page" lang="en" data-theme-surface data-bs-theme="dark">
       <div class="desk">
-        <header class="gallery-header">
+        <header class="gallery-header sticky-top">
           <div class="masthead">
             <h1>dotview</h1>
             <span class="framework">Vanilla JS</span>
@@ -676,8 +676,6 @@ stations:
             padding: 0 clamp(1rem, 3.2vw, 3rem) 2rem;
           }
           .gallery-header {
-            position: sticky;
-            top: 0;
             z-index: 1;
             background: var(--bs-tertiary-bg, #eee);
             border-top: 0.25rem solid var(--primary-color, #600);
@@ -748,7 +746,7 @@ stations:
             --panel-accent: var(--primary-foreground, #600);
             box-sizing: border-box;
             isolation: isolate;
-            scroll-margin-top: var(--gallery-header-height, 0rem);
+            scroll-margin-top: calc(var(--app-sticky-top, 0rem) + var(--gallery-header-height, 0rem));
             min-height: calc(100dvh - var(--gallery-header-height, 0rem));
             display: grid;
             grid-template-columns: minmax(17rem, 4fr) minmax(0, 7fr);
@@ -1048,7 +1046,7 @@ stations:
               await import(`${host}/_load.min.js`);
               await byLoad(["/css/bootstrap.min.css", "/_common.min.css", "/js/jquery.min.js", "/_common.min.js"], { host });
               await byCommon.ready;
-              $("#dotview").removeClass("app-container vh-100");
+              $("#dotview").removeClass("app-container scroll-page");
               byCommon.init();
             }
 
