@@ -1622,6 +1622,8 @@ test("sidebar corners keep the menu, title and page space on the same edge", asy
   assert.equal(await page.locator("main").getAttribute("data-sidebar-position"), "bottom-right");
   for (const width of [1024, 375]) {
     await page.setViewportSize({ width, height: 720 });
+    // WebKit can apply the new CSS before updating the sidebar's media query.
+    await page.evaluate(() => new Promise(requestAnimationFrame));
     for (const position of ["top-left", "top-right", "bottom-left", "bottom-right"]) {
       const [vertical, horizontal] = position.split("-");
       const result = await page.evaluate((position) => {
