@@ -650,6 +650,119 @@ test("component selectors create one slot and reuse its ID across updates", { ti
   assert.deepEqual(result, { tag: "ASIDE", className: "featured", owner: "demo.v1", beforeContent: true, reused: true, extraSlots: 1 });
 });
 
+test("the router provides both shell containers without fetching a sidebar", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await loadCommonStyles(page);
+  const result = await page.evaluate(async () => {
+    const initial = document.querySelector("nav#spa-nav:empty");
+    const beforeMain = initial?.nextElementSibling === document.getElementById("spa-content");
+    const hidden = initial && getComputedStyle(initial).display === "none";
+    $("#spa-nav, #spa-content").remove();
+    requests.length = 0;
+    await bySPA.load("/known");
+    const nav = document.getElementById("spa-nav");
+    const created = nav?.tagName === "NAV" && nav.nextElementSibling?.matches("main#spa-content");
+    nav?.setAttribute("aria-label", "Workspace");
+    await bySPA.load("/known");
+    const kept = nav === document.getElementById("spa-nav") && nav?.getAttribute("aria-label") === "Workspace";
+    const pageRequests = requests.length;
+
+    $("#spa-nav").remove();
+    bySPA.ROUTES["/declared"] = { URI: "/page", COMPONENT: { "#spa-nav.custom[data-spa-persist='above-loader']": "" } };
+    await bySPA.load("/declared");
+    const declared = document.querySelectorAll("#spa-nav").length === 1 && document.getElementById("spa-nav").matches("nav.custom[data-spa-persist='above-loader']");
+    return { initial: beforeMain, hidden, created, kept, pageRequests, declared };
+  });
+  assert.deepEqual(result, { initial: true, hidden: true, created: true, kept: true, pageRequests: 2, declared: true });
+});
+
+test("persistent navigation keeps the sidebar through the loader fade and honors refresh and clear", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await loadCommonStyles(page);
+  const result = await page.evaluate(async () => {
+    $("#spa-nav").attr("data-spa-persist", "above-loader").before('<div id="bywr-accessibility"></div>');
+    const nav = document.getElementById("spa-nav");
+    const layer = (id) => Number(getComputedStyle(document.getElementById(id)).zIndex);
+    const slot = "nav#spa-nav";
+    const menu = { [slot]: "/menu" };
+    bySPA.ROUTES["/one"] = { URI: "/page", COMPONENT: menu };
+    bySPA.ROUTES["/two"] = { URI: "/other", COMPONENT: menu };
+    bySPA.ROUTES["/public"] = { URI: "/page", COMPONENT: { [slot]: "" } };
+    let requests = 0;
+    $.ajax = ({ url }) => {
+      const reply = $.Deferred();
+      if (url.includes("/menu")) {
+        requests++;
+        reply.resolve(/* HTML */ `
+          <nav id="bywr-sidebar" class="bywr-sidebar" data-position="top-right">
+            <div id="links" class="bywr-sidebar-content">Before</div>
+            <button id="bywr-sidebar-toggle"></button>
+          </nav>
+        `);
+      } else reply.resolve('<div class="app-container"></div>');
+      return reply.promise();
+    };
+    await bySPA.load("/one");
+    bySidebar.init();
+    const sidebar = nav.firstElementChild;
+    const toggle = sidebar.lastElementChild;
+    const links = sidebar.firstElementChild;
+    const refreshed = bySidebar.refresh('<div id="links" class="bywr-sidebar-content">After</div>');
+    const rejected = !bySidebar.refresh('<div id="links" class="bywr-sidebar-content">Wrong</div><div id="spa-content" class="bywr-sidebar-content"></div>');
+    byCommon.GLOBAL_TRANSITION_DURATION = 500;
+    const next = bySPA.load("/two?filter=42");
+    const above = layer("spa-loader") < layer("spa-nav") && layer("spa-nav") < layer("bywr-accessibility");
+    await next;
+    const fading = layer("spa-nav") > layer("spa-loader");
+    const panel = document.querySelector(".app-container");
+    const placed = panel.dataset.sidebarPosition === "top-right" && panel.classList.contains("bywr-sidebar-expanded");
+    const kept = getComputedStyle(nav).display !== "none" && sidebar === nav.firstElementChild && toggle === sidebar.lastElementChild && links === sidebar.firstElementChild;
+    const count = requests;
+    $("html").addClass("no-motion");
+    await bySPA.load("/one");
+    const restored = layer("spa-nav") < layer("spa-loader");
+    await bySPA.reloadComponent(slot, "/menu");
+    const forced = sidebar !== nav.firstElementChild && requests === 2;
+    await bySPA.load("/two?lang=ja");
+    const translated = requests === 3;
+    await bySPA.load("/public");
+    const cleared = nav.isConnected && !nav.firstChild && getComputedStyle(nav).display === "none";
+    return { refreshed, rejected, label: links.textContent, above, fading, placed, kept, count, restored, forced, translated, cleared };
+  });
+  assert.deepEqual(result, { refreshed: true, rejected: true, label: "After", above: true, fading: true, placed: true, kept: true, count: 1, restored: true, forced: true, translated: true, cleared: true });
+});
+
+test("persistent components retry failed loads and discard changed sources", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  const result = await page.evaluate(async () => {
+    const slot = $('<aside id="slot" data-spa-persist></aside>').appendTo("body");
+    const route = { URI: "/view", COMPONENT: { "#slot": "/menu" } };
+    bySPA.ROUTES["/test"] = route;
+    let attempts = 0;
+    $.ajax = ({ url }) => {
+      const reply = $.Deferred();
+      if (url.includes("/view")) return reply.resolve("page").promise();
+      attempts++;
+      if (attempts === 1) return reply.reject({ status: 503 }).promise();
+      return reply.resolve("<b>" + attempts + "</b>").promise();
+    };
+    const values = [];
+    const visit = async () => {
+      await bySPA.load("/test");
+      values.push(slot.text());
+    };
+    await visit();
+    await visit();
+    await visit();
+    route.COMPONENT["#slot"] = "/other";
+    await visit();
+    slot.removeAttr("data-spa-persist");
+    await visit();
+    return values;
+  });
+  assert.deepEqual(result, ["", "2", "2", "3", "4"]);
+});
+
 test("a component refresh or clear supersedes older requests on the same route", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
   const page = await application(t);
   const result = await page.evaluate(async () => {

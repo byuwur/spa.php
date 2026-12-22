@@ -1855,6 +1855,12 @@ form .btn:not(.btn-sm, .btn-lg),
 #spa-nav {
   top: 0;
 }
+#spa-nav:empty {
+  display: none;
+}
+#spa-nav.spa-over-loader {
+  z-index: 10011;
+}
 #spa-foot {
   bottom: 0;
 }

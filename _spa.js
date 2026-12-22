@@ -66,6 +66,7 @@
       const template = document.createElement("template");
       template.innerHTML = html;
       root = template.content;
+      if (target.id === "spa-content" && retainedNav) global.bySidebar?.preparePage?.(root);
     }
     const scripts = [...root.querySelectorAll("script")].map(function (script) {
       const placeholder = document.createComment("bySPA script");
@@ -102,16 +103,34 @@
     return isCurrent() ? html : null;
   }
 
+  /** Keep a navigation container even on pages without a sidebar. */
+  function ensureNavigation() {
+    if ($("#spa-nav").length) return;
+    console.warn("Navigation component (nav#spa-nav) missing. Creating it before #spa-content...");
+    $("<nav>", { id: "spa-nav" }).insertBefore("#spa-content");
+  }
+
   let loaderFade;
+  let retainedNav;
+
+  /** Restore normal stacking before another navigation or a modal can cover the page. */
+  function releaseNav() {
+    retainedNav?.classList.remove("spa-over-loader");
+    retainedNav = null;
+  }
 
   /** Use the CSS curve and hide the loader only after the browser finishes fading it. */
   function hideLoader() {
     const loader = $("#spa-loader");
+    const finish = () => {
+      loader.hide();
+      releaseNav();
+    };
     const duration = byCommon.GLOBAL_TRANSITION_DURATION;
-    if (!duration || $("html").hasClass("no-motion") || typeof loader[0]?.animate !== "function") return loader.hide();
+    if (!duration || $("html").hasClass("no-motion") || typeof loader[0]?.animate !== "function") return finish();
     const easing = loader.css("--transition-timing") || "ease-in-out";
     loaderFade = loader[0].animate({ opacity: [1, 0] }, { duration, easing });
-    loaderFade.onfinish = () => loader.hide();
+    loaderFade.onfinish = finish;
   }
 
   /**
@@ -384,9 +403,10 @@
    * @param {object} get The GET parameters to pass.
    * @param {object} post The POST parameters to pass.
    * @param {number} navigationId Navigation generation that owns the component request.
+   * @param {boolean} [reuse=false] Allow route navigation to retain a successfully mounted component.
    * @return {jQuery.Promise<string|null>|jQuery|undefined} Component request or immediate clear/validation result.
    */
-  bySPA.reloadComponent = function (component, file, get, post, navigationId = bySPA.NAVIGATION_ID) {
+  bySPA.reloadComponent = function (component, file, get, post, navigationId = bySPA.NAVIGATION_ID, reuse = false) {
     if (navigationId !== bySPA.NAVIGATION_ID) return;
     // A component keeps its identity by ID even when its classes or attributes change.
     // Attribute values can contain dots and hashes of their own.
@@ -403,7 +423,7 @@
     if (!slot.length) {
       console.warn(`Component ${bySPA.APP_ENV === "DEV" ? `(${component})` : " "} missing. Creating and appending to the body...`);
       // Missing slots support a tag, classes and single-quoted attributes.
-      const tag = selector.match(/^[a-z]+/i)?.[0] ?? "div";
+      const tag = selector.match(/^[a-z]+/i)?.[0] ?? (id === "spa-nav" ? "nav" : "div");
       slot = $(`<${tag}>`).attr("id", id);
       for (const [, name] of selector.matchAll(/\.([\w-]+)/g)) slot.addClass(name);
       for (const [, name, value] of component.matchAll(/\[([\w-]+)='([^']*)'\]/g)) slot.attr(name, value);
@@ -411,7 +431,20 @@
       else $("body").append(slot);
     }
     const target = slot[0];
-    const request = (componentRequests.get(target) || 0) + 1;
+    const previous = componentRequests.get(target);
+    const lang = get?.lang || document.documentElement.lang;
+    // Only route loads may reuse a live slot. A direct reload always replaces its request.
+    const persistent = reuse && target.hasAttribute("data-spa-persist");
+    if (persistent && file && previous?.file === file && previous.lang === lang && target.firstChild) {
+      if (id === "spa-nav") {
+        retainedNav = target;
+        if (target.dataset.spaPersist === "above-loader" && $("#spa-loader").length) slot.addClass("spa-over-loader");
+        global.bySidebar?.closeMobile?.();
+      }
+      return;
+    }
+    if (target === retainedNav) releaseNav();
+    const request = { lang };
     componentRequests.set(target, request);
     const isCurrent = () => navigationId === bySPA.NAVIGATION_ID && componentRequests.get(target) === request && target.isConnected;
     if (!file || file === "null") return slot.empty();
@@ -422,9 +455,11 @@
       dataType: "text",
       timeout: bySPA.REQUEST_TIMEOUT
     })
-      .then(function (data) {
+      .then(async function (data) {
         if (!isCurrent()) return null;
-        return setHTML(target, data, navigationId, false, isCurrent);
+        const inserted = await setHTML(target, data, navigationId, false, isCurrent);
+        if (inserted !== null && isCurrent()) request.file = file;
+        return inserted;
       })
       .catch(function (xhr, status, error) {
         if (!isCurrent()) return null;
@@ -451,6 +486,7 @@
     // Log debug information if in development mode
     if (bySPA.APP_ENV === "DEV") console.log(`loadSPA("${url}", ${parse_json(mode)})`);
     loaderFade?.cancel();
+    releaseNav();
     $("#spa-loader").show();
     const routing = routeURL(`${url}`);
     apply_route_metadata();
@@ -483,9 +519,11 @@
       console.warn("Main Component (main#spa-content) missing. Creating and appending to the body...");
       $("<main>", { id: "spa-content" }).appendTo("body");
     }
-    // Reload each component associated with the route
+    // Only automatic route loads may reuse a component.
     const componentLoads = [];
-    for (const key in component || {}) componentLoads.push(bySPA.reloadComponent(key, component[key], get, post, navigationId));
+    for (const key in component || {}) componentLoads.push(bySPA.reloadComponent(key, component[key], get, post, navigationId, true));
+    // A route may have created #spa-nav with its own classes and attributes.
+    ensureNavigation();
     // Observe failures immediately while the page request and scripts continue independently.
     const componentsReady = Promise.allSettled(componentLoads);
     // Retrieve the page data

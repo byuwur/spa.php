@@ -181,7 +181,8 @@
       if (!panel.length) return;
       /** Anchor the same panel beside its button or restore the inline layout. */
       function position() {
-        if (!button.hasClass("bywr-flyout-trigger")) panel.removeAttr("popover");
+        // A native popover would sit above the accessibility toolbar during loading.
+        if (!button.hasClass("bywr-flyout-trigger") || menu.closest(".spa-over-loader").length) panel.removeAttr("popover");
         else {
           panel.attr("popover", "manual");
           panel[0].showPopover({ source: button[0] });
@@ -270,6 +271,41 @@
   }
 
   // ===== PUBLIC API =====
+  /**
+   * Apply the retained pin and corner before the incoming page can animate from its default padding.
+   * @param {DocumentFragment} root Incoming page before insertion.
+   */
+  bySidebar.preparePage = function (root) {
+    const menu = $(bySidebar.SIDEBAR_ID);
+    if (!menu.length) return;
+    $(root)
+      .find(bySidebar.APP_CONTAINER_SELECTOR)
+      .attr("data-sidebar-position", menu.attr("data-position") || "top-left")
+      .toggleClass(EXPANDED_CLASS, $(bySidebar.SIDEBAR_TOGGLE_ID).hasClass(EXPANDED_CLASS));
+  };
+
+  /**
+   * Refresh matching sidebar sections without replacing the frame or its controls.
+   * @param {string} html Trusted application markup with top-level .bywr-sidebar-content sections keyed by ID.
+   * @returns {boolean} False if any section has no matching destination.
+   */
+  bySidebar.refresh = function (html) {
+    if (typeof html !== "string") return false;
+    const current = $(bySidebar.SIDEBAR_ID).children(".bywr-sidebar-content[id]").get();
+    const sections = $($.parseHTML(html)).filter(".bywr-sidebar-content").get();
+    const targets = sections.map((section) => current.find((target) => target.id === section.id));
+    // Validate the whole update before changing any live section.
+    if (!sections.length || targets.includes(undefined) || new Set(targets).size !== sections.length) return false;
+
+    sections.forEach((section, index) => {
+      const update = (target) => $(target).empty().append($(section).contents());
+      if (global.byTransition) global.byTransition(targets[index], update);
+      else update(targets[index]);
+    });
+    bySidebar.init();
+    return true;
+  };
+
   /**
    * Bind the sidebar on DOM ready or after replacing its navigation.
    * @param {Object} [options]

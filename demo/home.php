@@ -118,7 +118,7 @@ require_once "{$TO_HOME}/common.example.php";
     <source src="<?= "{$HOME_PATH}/img/bg.mp4" ?>" type="video/mp4" />
   </video>
   <div id="particles"></div>
-  <nav id="spa-nav"></nav>
+  <nav id="spa-nav" data-spa-persist="above-loader"></nav>
   <main id="spa-content"></main>
   <footer id="spa-foot"></footer>
 </body>
