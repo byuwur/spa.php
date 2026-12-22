@@ -1,8 +1,8 @@
 "use strict";
 /*
  * File: _transitions.js
- * Desc: Opt-in content transitions for selected page containers, without jQuery.
- * Deps: Web Animations API.
+ * Desc: Opt-in layout transitions and named CSS effects, without jQuery.
+ * Deps: Web Animations API. Named effects use loaded CSS keyframes.
  * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
@@ -18,13 +18,21 @@
  */
 
 /**
+ * @typedef {Object} ByTransitionEffectOptions
+ * @property {number} [duration] Non-negative milliseconds. In and out use the target's transition duration. Loops default to 2000.
+ * @property {number} [delay=0] Non-negative milliseconds before playback, after any pending entrance.
+ * @property {string} [easing] CSS timing function. Loops default to ease-in-out, other effects to the target's transition timing.
+ * @property {string} [exclude] CSS selector excluding matching elements and their descendants.
+ */
+
+/**
  * @typedef {Object} ByTransitionWatcher
  * @property {function(): void} disconnect Stop observers, invalidate queued work, and cancel owned effects; safe to repeat.
  */
 
 /**
  * Install the optional native-animation helper once per window.
- * Re-importing preserves active effects and watchers; nothing is observed until watch() is called.
+ * Re-importing preserves active effects and watchers. Installation alone starts no observers.
  * @param {Window|Object} global Browser global receiving byTransition.
  * @returns {void}
  */
@@ -36,17 +44,22 @@
   if (byTransition.initialized) return;
 
   // ===== STATE =====
-  // One running effect per element, including children animated by a watcher.
+  // One layout effect per element, including children animated by a watcher.
   const active = new WeakMap();
   // Keep each watcher's natural layout separate from its running effects.
   const watched = new WeakMap();
+  // Named effects have their own lifetime, independent of content updates.
+  const named = new Map();
+  const disabled = ".no-motion, [hidden]";
+  let probe;
+  let motionObserver;
 
   // ===== ANIMATION TARGETS =====
   /**
    * Check whether an element or its parent is excluded.
    * @private
    * @param {Element} element HTML element to check.
-   * @param {ByTransitionOptions} options Transition options.
+   * @param {ByTransitionOptions|ByTransitionEffectOptions} options Transition options.
    * @returns {boolean} Whether the element is excluded.
    * @throws {DOMException} The exclusion selector is invalid CSS.
    */
@@ -108,7 +121,7 @@
    * Read and validate transition options.
    * @private
    * @param {Element} element HTML element providing --transition-duration.
-   * @param {ByTransitionOptions} options Options overriding the CSS duration and default easing.
+   * @param {ByTransitionOptions|ByTransitionEffectOptions} options Options overriding the CSS duration and default easing.
    * @returns {{duration: number, easing: string}} Duration in milliseconds and CSS easing.
    * @throws {RangeError} The effective duration is negative, non-numeric, or non-finite.
    * @throws {TypeError} A flag, exclusion, or easing has an unsupported type/value.
@@ -257,7 +270,191 @@
     return animation;
   }
 
+  // ===== NAMED EFFECTS =====
+  /**
+   * Read the browser's resolved keyframes, including those from cross-origin stylesheets.
+   * @private
+   * @param {string} name CSS animation name, without an Animate.css class prefix.
+   * @returns {Keyframe[]} Frames to compose with the target, or an empty list if unavailable.
+   */
+  function keyframes(name) {
+    if (!probe) {
+      probe = document.createElement("span");
+      probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;animation:1s linear paused";
+    }
+    probe.style.animationName = name;
+    document.documentElement.append(probe);
+    try {
+      const animation = probe.getAnimations().find((item) => item.animationName === name);
+      const frames = animation?.effect.getKeyframes() ?? [];
+      for (const frame of frames) {
+        // Keep host transforms and visibility. Additive opacity would brighten a partially transparent target.
+        delete frame.composite;
+        delete frame.visibility;
+        if (frame.opacity !== undefined) {
+          frame.filter = `opacity(${frame.opacity}) ${frame.filter ?? ""}`.trim();
+          delete frame.opacity;
+        }
+      }
+      return frames;
+    } finally {
+      probe.remove();
+    }
+  }
+
+  /**
+   * Cancel only the named effects on one element, including a waiting loop.
+   * @private
+   * @param {Element} element Animation target.
+   * @returns {void}
+   */
+  function stop(element) {
+    const effects = named.get(element);
+    if (!effects) return;
+    for (const animation of Object.values(effects)) animation.cancel();
+    named.delete(element);
+    if (!named.size) motionObserver.disconnect();
+  }
+
+  /**
+   * Check active targets only after a removal or a new motion opt-out.
+   * @private
+   * @param {MutationRecord[]} changes Document mutations during named playback.
+   * @returns {void}
+   */
+  function stopDisabled(changes) {
+    const affected = changes.some((change) =>
+      change.type === "attributes" ? change.target.matches(disabled) : change.removedNodes.length && change.removedNodes[0] !== probe
+    );
+    if (!affected) return;
+    for (const target of named.keys()) {
+      if (!target.isConnected || target.closest(disabled)) stop(target);
+    }
+  }
+
+  /**
+   * Track playback until completion, cancellation, removal or an explicit motion opt-out.
+   * @private
+   * @param {Element} element Animation target.
+   * @param {"in"|"loop"|"out"} phase Requested effect.
+   * @param {Animation|null} animation Replacement, or null for zero duration.
+   * @returns {void}
+   */
+  function track(element, phase, animation) {
+    const current = named.get(element);
+    const waiting = phase === "loop" && current?.in && current.in.playState !== "idle";
+    if (waiting) current.loop?.cancel();
+    else stop(element);
+    if (!animation) return;
+
+    if (!named.size) {
+      motionObserver ??= new MutationObserver(stopDisabled);
+      motionObserver.observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ["class", "hidden"] });
+    }
+    const effects = waiting ? current : {};
+    if (waiting) {
+      // A paused animation can still apply its first frame over the entrance.
+      animation.pause();
+      animation.effect.target = null;
+    }
+    effects[phase] = animation;
+    named.set(element, effects);
+
+    /** Release only this playback and start a queued loop after a successful entrance. @returns {void} */
+    const release = () => {
+      if (named.get(element) !== effects || effects[phase] !== animation) return;
+      delete effects[phase];
+      if (phase === "in" && effects.loop && effects.loop.playState !== "idle") {
+        if (animation.playState === "finished") {
+          effects.loop.effect.target = element;
+          effects.loop.play();
+        } else effects.loop.cancel();
+      }
+      if (!Object.keys(effects).length) stop(element);
+    };
+    animation.finished.then(release, release);
+  }
+
+  /**
+   * Resolve one CSS animation for the current matches. Validate before replacing any playback.
+   * @private
+   * @param {"in"|"loop"|"out"} phase Playback and replacement policy.
+   * @param {string|Element} target Selector or element.
+   * @param {string} name CSS keyframe name.
+   * @param {ByTransitionEffectOptions} [options={}] Timing and exclusions.
+   * @returns {Animation[]} New effects, including loops waiting for an entrance.
+   * @throws {TypeError|RangeError|DOMException} Invalid target, name, timing or selector.
+   */
+  function play(phase, target, name, options = {}) {
+    if (typeof name !== "string" || !/^[a-z_][\w-]*$/i.test(name)) throw new TypeError("Expected a CSS keyframe name.");
+    const { delay = 0 } = options;
+    if (!Number.isFinite(delay) || delay < 0) throw new RangeError("Transition delay must be non-negative milliseconds.");
+    const loop = phase === "loop";
+    if (loop) options = { ...options, duration: options.duration ?? 2000, easing: options.easing ?? "ease-in-out" };
+    const targets = [];
+    for (const element of elements(target)) {
+      const timing = settings(element, options);
+      if (!element.isConnected || excluded(element, options) || element.closest(disabled)) continue;
+      if (typeof element.animate !== "function" || typeof element.getAnimations !== "function" || !element.getClientRects().length) continue;
+      targets.push({ element, timing });
+    }
+    if (!targets.length) return [];
+    const frames = keyframes(name);
+    if (!frames.length) return [];
+    const animations = [];
+    for (const { element, timing } of targets) {
+      const playback = {
+        ...timing,
+        delay,
+        composite: "add",
+        iterations: loop ? Infinity : 1,
+        fill: phase === "in" ? "backwards" : "none"
+      };
+      // Let the browser validate the replacement before interrupting a working effect.
+      const animation = timing.duration ? element.animate(frames, playback) : null;
+      track(element, phase, animation);
+      if (animation) animations.push(animation);
+    }
+    return animations;
+  }
+
   // ===== PUBLIC API =====
+  /**
+   * Replace named playback with a single entrance. The caller controls visibility.
+   * @param {string|Element} target Selector or element.
+   * @param {string} name Loaded CSS keyframes, e.g. "fadeIn".
+   * @param {ByTransitionEffectOptions} [options] Timing and exclusions.
+   * @returns {Animation[]} Entrance animations, empty if unavailable or disabled.
+   */
+  byTransition.in = (target, name, options) => play("in", target, name, options);
+
+  /**
+   * Repeat a named effect after any active entrance, replacing the previous loop.
+   * @param {string|Element} target Selector or element.
+   * @param {string} name Loaded CSS keyframes, e.g. "pulse".
+   * @param {ByTransitionEffectOptions} [options] Timing and exclusions.
+   * @returns {Animation[]} Repeating animations, paused while waiting for an entrance.
+   */
+  byTransition.loop = (target, name, options) => play("loop", target, name, options);
+
+  /**
+   * Replace named playback with a single exit. Hide or remove the element after it finishes.
+   * @param {string|Element} target Selector or element.
+   * @param {string} name Loaded CSS keyframes, e.g. "fadeOut".
+   * @param {ByTransitionEffectOptions} [options] Timing and exclusions.
+   * @returns {Animation[]} Exit animations, empty if unavailable or disabled.
+   */
+  byTransition.out = (target, name, options) => play("out", target, name, options);
+
+  /**
+   * Cancel named playback without affecting layout transitions, watchers or other animations.
+   * @param {string|Element} target Selector or element.
+   * @returns {void}
+   */
+  byTransition.stop = function (target) {
+    for (const element of elements(target)) stop(element);
+  };
+
   /**
    * Run a synchronous update once per matched container, then animate the content change.
    * Updates still run with motion disabled or excluded. This helper neither clones nodes nor awaits promises.
@@ -344,6 +541,8 @@
     };
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
+        // Looking up keyframes must not trigger a content transition on the document root.
+        if (probe && (mutation.addedNodes[0] === probe || mutation.removedNodes[0] === probe)) continue;
         const node = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
         if (!node || excluded(node, options)) continue;
         for (const element of targets) if (element.contains(node)) request(element);

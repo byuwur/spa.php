@@ -176,6 +176,31 @@ Each click adds one item and animates the list's height and opacity. Fetch data 
 - If another script owns the update, use `const watcher = byTransition.watch("#results", { children: true, exclude: ".preview" })`. The watcher batches changes to the current matches. `children: true` observes descendants and animates direct children. `exclude` skips matching subtrees. Call `watcher.disconnect()` before discarding or rewatching a container.
 - Add [`_transitions.css`](_transitions.css) for the shared `0.3s` motion curve. Text, background, border and outline colors use the same `0.25s` fade as the page theme. Set `--transition-color-duration` on `:root` to adjust both. Motion stays on until the developer or accessibility tools set `no-motion` on `<html>`. With shared UI, `byCommon.GLOBAL_TRANSITION_DURATION` sets loader fades and section scrolling in milliseconds (default `300`).
 
+#### Entrances, loops and exits
+
+Use a loaded `@keyframes` name such as `fadeIn`, `pulse` or `shakeX`. The demos already load Animate.css. On a standalone page, load it once or supply your own keyframes.
+
+```html
+<link rel="stylesheet" href="./spa.php/css/animate.min.css" />
+<button type="button" id="badge">Dismiss</button>
+<script src="./spa.php/_transitions.js"></script>
+<script>
+  const badge = document.querySelector("#badge");
+  byTransition.in(badge, "fadeIn");
+  byTransition.loop(badge, "pulse", { duration: 2000 });
+
+  badge.addEventListener("click", async () => {
+    const exits = byTransition.out(badge, "fadeOut");
+    await Promise.allSettled(exits.map((animation) => animation.finished));
+    badge.hidden = true;
+  }, { once: true });
+</script>
+```
+
+- `.in()`, `.loop()` and `.out()` accept an element or selector and return an array of native `Animation` objects. Missing keyframes, hidden targets, zero duration and disabled motion produce no animation. Your code controls visibility and removal.
+- `.loop()` waits for the entrance, then repeats until replaced or stopped. A new `.in()` or `.out()` replaces any pending or playing named effect. `byTransition.stop(badge)` cancels only named effects. Removing the target, setting `hidden` or enabling `no-motion` also stops them. A canceled animation's `finished` promise rejects with `AbortError`.
+- Set `duration` and `delay` in milliseconds, `easing` to a CSS timing function and `exclude` to a selector. Entrances and exits use the page transition timing by default. Loops default to `2000` ms and `ease-in-out`. Delay starts after any entrance.
+
 ### Optional Google Fonts
 
 ```html

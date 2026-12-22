@@ -97,6 +97,127 @@ async function pageFor(t, common = false) {
   return page;
 }
 
+// ===== NAMED EFFECTS =====
+test("Animate.css entrances, loops and exits compose with the target's own styles", async (t) => {
+  const page = await pageFor(t);
+  assert.equal(await page.evaluate(() => byTransition.in("#plain", "fadeIn").length), 0);
+  await page.addStyleTag({ url: "https://motion.test/css/animate.min.css" });
+  await page.addStyleTag({ content: "#plain { --transition-properties: none; opacity: 0.4; transform: translateX(1rem); }" });
+  const result = await page.evaluate(async () => {
+    const node = document.querySelector("#plain");
+    const [entrance] = byTransition.in(node, "fadeIn", { easing: "linear", delay: 50 });
+    const [loop] = byTransition.loop("#plain", "pulse");
+    entrance.pause();
+    entrance.currentTime = 200;
+    const midway = [loop.playState, getComputedStyle(node).filter, getComputedStyle(node).opacity];
+    entrance.finish();
+    await entrance.finished;
+    await loop.ready;
+    const playing = [loop.playState, loop.effect.getTiming().iterations === Infinity];
+    loop.pause();
+    loop.currentTime = 1000;
+    const matrix = new DOMMatrix(getComputedStyle(node).transform);
+    const [exit] = byTransition.out(node, "fadeOut", { duration: 600 });
+    const leaving = [loop.playState, exit.effect.getTiming().duration];
+    exit.finish();
+    await exit.finished;
+    return { midway, playing, scale: matrix.a, offset: matrix.e, leaving, active: node.getAnimations().length, hidden: node.hidden };
+  });
+  assert.deepEqual(result.midway, ["paused", "opacity(0.5)", "0.4"]);
+  assert.deepEqual(result.playing, ["running", true]);
+  assert.ok(Math.abs(result.scale - 1.05) < 0.001);
+  assert.equal(result.offset, 16);
+  assert.deepEqual(result.leaving, ["idle", 600]);
+  assert.equal(result.active, 0);
+  assert.equal(result.hidden, false);
+});
+
+test("replacing and stopping named effects cannot revive a stale loop or cancel other animations", async (t) => {
+  const page = await pageFor(t);
+  await page.addStyleTag({ url: "https://motion.test/css/animate.min.css" });
+  const result = await page.evaluate(async () => {
+    const node = document.querySelector("#plain");
+    const watcher = byTransition.watch("html", { duration: 10000 });
+    const other = node.animate({ color: ["red", "blue"] }, 10000);
+    const [layout] = byTransition(node, (box) => box.append("!"), { duration: 10000 });
+    const [entrance] = byTransition.in(node, "fadeIn");
+    const [first] = byTransition.loop(node, "pulse");
+    const [second] = byTransition.loop(node, "shakeX");
+    const replaced = [first.playState, second.playState];
+    const [exit] = byTransition.out(node, "fadeOut");
+    const [again] = byTransition.in(node, "fadeIn");
+    const [pending] = byTransition.loop(node, "pulse");
+    again.finish();
+    byTransition.stop("#plain");
+    byTransition.stop(node);
+    await new Promise(requestAnimationFrame);
+    const stopped = [entrance, second, exit, again, pending].map((effect) => effect.playState);
+    const [manual] = byTransition.in(node, "fadeIn");
+    const [waiting] = byTransition.loop(node, "pulse");
+    manual.cancel();
+    await new Promise(requestAnimationFrame);
+    const rootEffects = document.documentElement.getAnimations().length;
+    watcher.disconnect();
+    return { replaced, stopped, waiting: waiting.playState, other: other.playState, layout: layout.playState, rootEffects };
+  });
+  assert.deepEqual(result.replaced, ["idle", "paused"]);
+  assert.deepEqual(result.stopped, Array(5).fill("idle"));
+  assert.equal(result.waiting, "idle");
+  assert.equal(result.other, "running");
+  assert.equal(result.layout, "running");
+  assert.equal(result.rootEffects, 0);
+});
+
+test("a rejected or canceled replacement leaves the latest requested playback in control", async (t) => {
+  const page = await pageFor(t);
+  await page.addStyleTag({ url: "https://motion.test/css/animate.min.css" });
+  const result = await page.evaluate(async () => {
+    const node = document.querySelector("#plain");
+    const [entrance] = byTransition.in(node, "fadeIn");
+    entrance.cancel();
+    const [loop] = byTransition.loop(node, "pulse");
+    await new Promise(requestAnimationFrame);
+    const started = loop.playState;
+    let rejected = false;
+    try {
+      byTransition.out(node, "fadeOut", { easing: "linear, ease" });
+    } catch (error) {
+      rejected = error instanceof TypeError;
+    }
+    const preserved = loop.playState;
+    const exits = byTransition.out(node, "fadeOut", { duration: 0 });
+    return { started, rejected, preserved, exits: exits.length, stopped: loop.playState };
+  });
+  assert.deepEqual(result, { started: "running", rejected: true, preserved: "running", exits: 0, stopped: "idle" });
+});
+
+test("named effects honor exclusions, missing keyframes, removal and explicit motion changes", async (t) => {
+  const page = await pageFor(t);
+  await page.addStyleTag({ content: "@keyframes bob { 50% { transform: translateY(-0.5rem); } }" });
+  const result = await page.evaluate(async () => {
+    const node = document.querySelector("#plain");
+    const targets = "#panel, #plain, #embedded";
+    const effects = byTransition.loop(targets, "bob", { duration: 500, exclude: ".byCODEdocument" });
+    const names = effects.map((effect) => effect.effect.target.id);
+    const unavailable = byTransition.in(targets, "unavailable").length;
+    node.remove();
+    await Promise.resolve();
+    const detached = effects.map((effect) => effect.playState);
+    document.documentElement.classList.add("no-motion");
+    await Promise.resolve();
+    const off = byTransition.in("#panel", "bob", { duration: 500 }).length;
+    const stopped = effects[0].playState;
+    document.documentElement.classList.remove("no-motion");
+    const [restart] = byTransition.loop("#panel", "bob");
+    document.querySelector("#panel").hidden = true;
+    await Promise.resolve();
+    return { names, unavailable, detached, off, stopped, hidden: restart.playState };
+  });
+  assert.deepEqual(result, { names: ["panel", "plain"], unavailable: 0, detached: ["running", "idle"], off: 0, stopped: "idle", hidden: "idle" });
+  await assert.rejects(page.evaluate(() => byTransition.loop("#plain", "pulse, shakeX")), /keyframe name/);
+  await assert.rejects(page.evaluate(() => byTransition.out("#panel", "bob", { delay: -1 })), /delay/);
+});
+
 // ===== TRANSITIONS TESTS =====
 test("shared styles animate surface changes and no-motion finishes them immediately", async (t) => {
   const page = await pageFor(t, true);
