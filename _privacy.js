@@ -263,7 +263,7 @@
       if (opener?.isConnected && !panel.contains(opener)) opener.focus();
     }
     // ===== CONSENT DISPLAY =====
-    // Relabel the existing panel without changing consent, visibility or keyboard focus.
+    /** Relabel the panel without changing consent, visibility or keyboard focus. */
     translate = () => {
       const tag = language === "auto" ? document.documentElement.lang || navigator.language || "en" : language;
       const code = tag.trim().toLowerCase().replace("_", "-").split("-")[0];
@@ -275,7 +275,10 @@
       panel.querySelector("strong").textContent = words.title;
       panel.querySelector("[data-message]").textContent = custom || words.message;
       settings.textContent = words.settings;
-      status.textContent = savedChoice === "yes" ? words.accepted : savedChoice === "no" ? words.rejected : "";
+      let choiceLabel = "";
+      if (savedChoice === "yes") choiceLabel = words.accepted;
+      if (savedChoice === "no") choiceLabel = words.rejected;
+      status.textContent = choiceLabel;
       link.textContent = words.privacy;
       cookies.textContent = words.cookies;
       accept.textContent = words.accept;
