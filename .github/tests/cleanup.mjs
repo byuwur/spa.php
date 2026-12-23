@@ -95,7 +95,11 @@ test("failed builds clean their private stage and preserve existing output", { t
     });
     assert.notEqual(result.status, 0, "The deliberately invalid fixture must fail");
     const diagnostic = `${result.stdout}${result.stderr}`;
-    assert.match(diagnostic, kind === "spa" ? /buildEditions/ : stream ? /resources|fixture/i : /finishBuild/);
+    // Confirm the fixture reached the expected build step before it failed.
+    let expectedFailure = /finishBuild/;
+    if (kind === "spa") expectedFailure = /buildEditions/;
+    if (stream) expectedFailure = /resources|fixture/i;
+    assert.match(diagnostic, expectedFailure);
     assert.deepEqual(
       (await fs.readdir(path.join(temporary, "dist"))).filter((file) => file.startsWith(".release-")),
       [],

@@ -38,14 +38,15 @@ for (const variant of ["bundled", "complete"])
         await fs.mkdir(path.dirname(target), { recursive: true });
         await fs.writeFile(target, entries[file.file]);
       }
+      let script = "../spa.bundle.js";
       if (variant === "complete") {
         const framework = php ? "spa.complete.php" : "spa.complete.js";
+        script = php ? "../spa.complete.php?asset=spa.complete.js" : "../spa.complete.js";
         assert.deepEqual(
           Object.keys(entries).filter((file) => !file.startsWith("demo/") && !["README.md", "LICENSE.md"].includes(file)),
           [framework]
         );
       }
-      const script = variant === "complete" ? (php ? "../spa.complete.php?asset=spa.complete.js" : "../spa.complete.js") : "../spa.bundle.js";
       const routes = '{ "/": { URI: "/release-page.EXT" }, "/next": { URI: "/release-next.EXT" } }'.replaceAll("EXT", php ? "php" : "html");
       let bootstrap;
       if (php) {
