@@ -50,7 +50,11 @@ function public_scheme(): string
     if (in_array($forwarded, ["http", "https"], true))
       return $forwarded;
   }
-  return ((!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") || ($_SERVER["SERVER_PORT"] ?? "") === "443") ? "https" : "http";
+  if (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off")
+    return "https";
+  if (($_SERVER["SERVER_PORT"] ?? "") === "443")
+    return "https";
+  return "http";
 }
 
 /**
@@ -66,9 +70,10 @@ function is_public_https(): bool
 $NOTENV_APP_ENV = preg_match("/^(localhost|127\.0\.0\.1|\[::1\]|::1)(:\d+)?$/", $_SERVER["HTTP_HOST"] ?? "") ? "DEV" : "PROD";
 // Initializes the output buffer and sets up paths and environment variables.
 ob_start();
-$INVOKER__FILE__ = isset($INVOKER__FILE__) ? std_dir_separator($INVOKER__FILE__) : std_dir_separator(realpath($_SERVER["SCRIPT_FILENAME"] ?? "") ?: ($_SERVER["SCRIPT_FILENAME"] ?? ""));
-if ($INVOKER__FILE__ && realpath($INVOKER__FILE__))
-  $INVOKER__FILE__ = std_dir_separator(realpath($INVOKER__FILE__));
+$invokerPath = std_dir_separator($INVOKER__FILE__ ?? $_SERVER["SCRIPT_FILENAME"] ?? "");
+if (!isset($INVOKER__FILE__) || $invokerPath)
+  $invokerPath = realpath($invokerPath) ?: $invokerPath;
+$INVOKER__FILE__ = std_dir_separator($invokerPath);
 $INVOKER__DIR__ = isset($INVOKER__DIR__) ? std_dir_separator($INVOKER__DIR__) : dirname($INVOKER__FILE__);
 $THIS__FILE__ = std_dir_separator(__FILE__);
 $SERVER_SCRIPT_FILENAME = std_dir_separator($_SERVER["SCRIPT_FILENAME"] ?? $INVOKER__FILE__);
