@@ -42,8 +42,14 @@ function apply_route_metadata(metadata) {
     // Only Open Graph and Twitter metadata may use a colon-separated property name.
     const socialField = /^(og|twitter):[a-z0-9_:-]+$/.test(key);
     if (typeof value !== "string" || !(pageField || socialField)) continue;
-    const tag = key === "title" ? "title" : key === "canonical" ? "link" : "meta";
-    const attribute = tag === "link" ? "rel" : key.startsWith("og:") ? "property" : "name";
+    let tag = "meta";
+    let attribute = "name";
+    if (key === "title") tag = "title";
+    if (key.startsWith("og:")) attribute = "property";
+    if (key === "canonical") {
+      tag = "link";
+      attribute = "rel";
+    }
     const selector = tag === "title" ? "title" : `${tag}[${attribute}="${key}"]`;
     const content = tag === "link" ? "href" : "content";
     let node = head.find(selector).first();
