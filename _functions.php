@@ -135,7 +135,12 @@ function make_http_request(string $url, array $get = [], array $post = [], bool 
       $fragment = substr($url, $fragment_position);
       $url = substr($url, 0, $fragment_position);
     }
-    $separator = str_contains($url, "?") ? (str_ends_with($url, "?") || str_ends_with($url, "&") ? "" : "&") : "?";
+    $separator = "?";
+    if (str_contains($url, "?")) {
+      $separator = "&";
+      if (str_ends_with($url, "?") || str_ends_with($url, "&"))
+        $separator = "";
+    }
     $url .= $separator . http_build_query($get) . $fragment;
   }
   curl_setopt($req, CURLOPT_URL, $url);
