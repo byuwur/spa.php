@@ -109,6 +109,16 @@ Keep helpers near their consumers until broader reuse is real. Avoid utility mod
 
 Validate preconditions early. Prefer guard clauses, explicit branches, visible failure paths, and understandable state transitions. Use concise expressions when their meaning is immediate; expand them when they conceal mutation, ordering, or failure behavior.
 
+Prefer simple `if` statements over ternary expressions. Reserve a ternary for a short, genuinely binary choice that reads more clearly inline. Avoid nested or chained ternaries.
+
+When a choice may gain more cases, set a default and use a separate `if` for each mutually exclusive alternative. For example, a reusable modal can choose its title by action.
+
+```js
+let title = "View item";
+if (action === "edit") title = "Edit item";
+if (action === "delete") title = "Delete item";
+```
+
 Express each decision in the simplest terms that preserve the intended behavior. Choose names and data structures that make it clear why a branch runs. When several branches would have to interpret the same input, resolve its meaning once where you read it. For example, `const { toolbar = true } = options` makes the default visible and lets the rendering code say `if (toolbar)`.
 
 Declare fixed entries and ordered steps explicitly when their names, values, or sequence matter to the reader. For example, list each SPA route with its public path and destination so someone can find or change one entry directly. A few repeated lines are worthwhile when they make the result clear. Use loops to process collections or apply the same operation to each item.
