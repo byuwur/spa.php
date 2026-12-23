@@ -1048,7 +1048,8 @@
           const base = row.css(property);
           for (const step of [null, 0, 25, 50, 75, 100]) {
             const modifier = step === null ? "" : `glass-${name}-${step}`;
-            const value = step === null ? "Default · " + base : name === "blur" ? step / 100 + "rem" : step + "%";
+            let value = `Default · ${base}`;
+            if (step !== null) value = name === "blur" ? `${step / 100}rem` : `${step}%`;
             const sample = $(/* HTML */ `
               <figure class="col mb-0">
                 <div class="glass-sample rounded p-3"><div class="bg-glass rounded ${modifier}"></div></div>
