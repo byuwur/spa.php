@@ -969,7 +969,9 @@ stations:
             }
             color(base, "--by-view-document-bg", backgroundColor);
             color(base, "--by-view-container-bg", containerBackgroundColor);
-            const ink = name === "md" ? "--by-md-text" : name === "json" ? "--by-json-text" : "--by-view-text";
+            let ink = "--by-view-text";
+            if (name === "md") ink = "--by-md-text";
+            if (name === "json") ink = "--by-json-text";
             color(base, ink, textColor);
             return options;
           }
