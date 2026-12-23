@@ -317,9 +317,10 @@
     const query = Object.fromEntries(new URLSearchParams(queryInput));
     const url = `${pathUri}${queryInput ? `?${queryInput}` : ""}`;
     // Handle URI parameters if present
-    if (!pathUri.includes("/$/")) return { path: pathUri, params: {}, query, url };
-    const [path, param] = pathUri.split("/$/", 2);
-    const keyValuePairs = param.split("/");
+    const separator = pathUri.indexOf("/$/");
+    if (separator < 0) return { path: pathUri, params: {}, query, url };
+    const path = pathUri.slice(0, separator);
+    const keyValuePairs = pathUri.slice(separator + 3).split("/");
     const params = {};
     // Iterate over the parameters and store them as key-value pairs
     for (let i = 0; i < keyValuePairs.length; i += 2)
