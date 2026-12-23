@@ -21,6 +21,16 @@ function proxy_assert(bool $condition, string $message): void
 }
 
 $application_root = std_dir_separator(realpath(__DIR__ . "/.."));
+// File routes must discard the entire shell even when PHP has no default output buffer.
+$command = [PHP_BINARY, "-d", "output_buffering=0", "-r", '$_GET["uri"] = "/pdf"; $_SERVER["SCRIPT_FILENAME"] = realpath("home.php"); require "home.php";'];
+$demo = __DIR__ . "/../demo";
+$process = proc_open($command, [1 => ["pipe", "w"]], $pipes, $demo);
+if (!is_resource($process))
+  throw new RuntimeException("Could not start the demo file route.");
+$pdf = stream_get_contents($pipes[1]);
+fclose($pipes[1]);
+proxy_assert(proc_close($process) === 0 && $pdf === file_get_contents("{$demo}/img/pdf/sample.pdf"), "File responses contain only the requested file.");
+
 $demo_home = file_get_contents(__DIR__ . "/../demo/home.php");
 $spa_runtime = file_get_contents(__DIR__ . "/../_spa.js");
 proxy_assert(basename($THIS__FILE__) === "_init.php", "The renamed initialization file loads.");

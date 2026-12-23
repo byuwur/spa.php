@@ -50,8 +50,10 @@ if (!array_key_exists($uri, $routes) || (!isset($routes[$uri]["URI"]) && !isset(
 // If the URI is associated with a file, serve the file with appropriate headers
 if (isset($routes[$uri]["FILE"])) {
   $file = $routes[$uri]["FILE"];
-  $file_path = is_file($file) ? $file : (is_file("{$TO_HOME}{$file}") ? "{$TO_HOME}{$file}" : null);
-  if (!$file_path)
+  $file_path = $file;
+  if (!is_file($file_path))
+    $file_path = "{$TO_HOME}{$file}";
+  if (!is_file($file_path))
     error_crash(404, "File route \"{$uri}\" does not exist.");
   while (ob_get_level() > 0)
     ob_end_clean();

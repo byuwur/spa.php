@@ -112,9 +112,10 @@ if (isset($debug) && $debug) { ?>
   THIS_PATH: <?= $THIS_PATH ?> <br>
   HOME_PATH: <?= $HOME_PATH ?> <br>
 <?php }
-// _storaje.js code only exists in first invokation
+// The router discards the buffered document preamble for file responses.
 $json_script_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
-if (isset($setLocalStorage) && $setLocalStorage) { ?>
+if (!empty($setLocalStorage)) { ?>
+<!DOCTYPE html>
   <script>
     "use strict";
     /*

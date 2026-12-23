@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <?php
 /*
  * File: home.php
