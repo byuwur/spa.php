@@ -380,6 +380,14 @@ th {
 .tooltip {
   --bs-tooltip-max-width: none;
 }
+.tooltip[popover] {
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
 /* Shards also applies shadows to active buttons and validation states. */
 .card,
 .page-item,

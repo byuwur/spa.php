@@ -2945,6 +2945,76 @@ test("sidebar borders identify the current page and hover keeps link and icon co
   assert.deepEqual(await icon.boundingBox(), box);
 });
 
+test("sidebar option rows share space and a flyout stays above the row through navigation", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(/* HTML */ `
+    <nav id="spa-nav">
+      <div id="bywr-sidebar" class="bywr-sidebar bywr-accordion text-white">
+        <div id="settings" class="bywr-sidebar-content">
+          <button id="languages" data-by-submenu="flyout" data-bs-toggle="collapse" data-bs-target="#options" aria-controls="options">Languages</button>
+          <div id="options" class="collapse">
+            <div class="d-flex flex-row">
+              <a href="#es" class="bywr-sidebar-option" data-sidebar-language="es">ES</a>
+              <a href="#en" class="bywr-sidebar-option">English</a>
+            </div>
+          </div>
+          <div class="d-flex">
+            <button class="bywr-sidebar-option active">Light</button>
+            <button class="bywr-sidebar-option">Dark</button>
+            <button class="bywr-sidebar-option">Automatic contrast</button>
+          </div>
+        </div>
+        <button id="bywr-sidebar-toggle" class="bywr-sidebar-toggle">Menu</button>
+      </div>
+    </nav>
+  `);
+  await loadCommonStyles(page);
+  await loadCommon(page, ["jquery", "popper", "bootstrap"]);
+  await page.evaluate(() => {
+    bySidebar.init();
+    byCommon.initBootstrap({ tooltipsOnly: true });
+  });
+  await waitForTransitions(page);
+  const trigger = page.locator("#languages");
+  const panel = page.locator("#options");
+  await trigger.click();
+  await page.locator("#options.show:popover-open").waitFor();
+  for (const row of await page.locator(".d-flex").all()) {
+    const equal = await row.evaluate((element) => {
+      const width = element.clientWidth / element.childElementCount;
+      return [...element.children].every((item) => Math.abs(item.getBoundingClientRect().width - width) < 1 && item.scrollWidth <= item.clientWidth);
+    });
+    assert.ok(equal);
+  }
+  await page.locator('a[href="#es"]').hover();
+  const tip = page.locator(".tooltip.show .tooltip-inner");
+  assert.equal(await tip.textContent(), "Español");
+  assert.ok(await tip.evaluate((label) => {
+    const box = label.getBoundingClientRect();
+    label.style.pointerEvents = "auto";
+    return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === label;
+  }));
+  await page.mouse.move(800, 300);
+  const anchored = await page.evaluate(() => {
+    document.dispatchEvent(new CustomEvent("bySPA:before-unload"));
+    document.querySelector("#spa-nav").classList.add("spa-over-loader");
+    bySidebar.init();
+    return document.querySelector("#options").matches(":popover-open");
+  });
+  assert.ok(anchored);
+  await page.locator("#options.collapse:not(.show):not([popover])").waitFor({ state: "attached" });
+  await trigger.click();
+  await page.locator("#spa-nav").evaluate((nav) => nav.classList.remove("spa-over-loader"));
+  await page.locator("#options.show").waitFor();
+  assert.ok(await panel.evaluate((element) => element.matches(":popover-open")));
+
+  await page.locator('a[href="#es"]').focus();
+  await tip.waitFor();
+  await page.evaluate(() => bySidebar.refresh('<div id="settings" class="bywr-sidebar-content">Updated</div>'));
+  assert.equal(await page.locator(".tooltip").count(), 0);
+});
+
 test("sidebar preview closes a pending flyout on exit and keeps submenus inline at full width", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());

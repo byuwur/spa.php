@@ -910,6 +910,11 @@
           // A full-width sidebar puts its toggle on the other edge. Only flip horizontally.
           options.fallbackPlacements = ["left", "right"];
           options.placement = (tip) => {
+            // A body tooltip needs the browser's top layer to appear above a native flyout.
+            if (tooltipEl.closest(".bywr-flyout[popover]")) {
+              tip.popover = "manual";
+              tip.showPopover();
+            }
             // Leave room for the control and arrow when a translated label needs to wrap.
             const { left, right } = tooltipEl.getBoundingClientRect();
             const viewport = document.documentElement.clientWidth;

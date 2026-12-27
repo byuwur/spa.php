@@ -181,8 +181,7 @@
       if (!panel.length) return;
       /** Anchor the same panel beside its button or restore the inline layout. */
       function position() {
-        // A native popover would sit above the accessibility toolbar during loading.
-        if (!button.hasClass("bywr-flyout-trigger") || menu.closest(".spa-over-loader").length) panel.removeAttr("popover");
+        if (!button.hasClass("bywr-flyout-trigger")) panel.removeAttr("popover");
         else {
           panel.attr("popover", "manual");
           panel[0].showPopover({ source: button[0] });

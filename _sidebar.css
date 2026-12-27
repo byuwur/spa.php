@@ -60,7 +60,7 @@
 .bywr-sidebar-header .wordmark {
   font-size: 1.5rem;
   line-height: 1;
-  letter-spacing: -0.08rem;
+  letter-spacing: -0.0625rem;
 }
 .bywr-sidebar-header .wordmark span {
   display: inline-block;
@@ -94,6 +94,12 @@ small[data-sidebar-version]:not(:empty) {
 }
 .bywr-accordion .bywr-sidebar-option {
   flex-grow: 1;
+}
+/* Give every column the same starting width, including space for the active marker. */
+.bywr-sidebar .d-flex:not(.flex-column, .flex-column-reverse) > .bywr-sidebar-option {
+  flex: 1 1 calc(2 * var(--sidebar-padding, var(--sidebar-item-padding)) + var(--marker-width, 0rem));
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .bywr-sidebar-header,
 .bywr-sidebar-toggle,
@@ -145,6 +151,10 @@ small[data-sidebar-version]:not(:empty) {
 }
 .bywr-flyout.show:popover-open {
   overflow: auto;
+}
+/* Keep a closing flyout out of the sidebar layout and below the accessibility tools during navigation. */
+.spa-over-loader .bywr-flyout:popover-open {
+  visibility: hidden;
 }
 .bywr-flyout .inline-logo,
 [data-sidebar-language] .inline-logo {
