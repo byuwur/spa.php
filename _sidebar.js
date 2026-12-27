@@ -286,23 +286,42 @@
 
   /**
    * Refresh matching sidebar sections without replacing the frame or its controls.
-   * @param {string} html Trusted application markup with top-level .bywr-sidebar-content sections keyed by ID.
-   * @returns {boolean} False if any section has no matching destination.
+   * @param {string|DocumentFragment} html Trusted sections keyed by ID or a complete translated sidebar from the router.
+   * @returns {boolean} False for invalid sections. Accepted changes wait for any declared exits.
    */
   bySidebar.refresh = function (html) {
-    if (typeof html !== "string") return false;
-    const current = $(bySidebar.SIDEBAR_ID).children(".bywr-sidebar-content[id]").get();
-    const sections = $($.parseHTML(html)).filter(".bywr-sidebar-content").get();
-    const targets = sections.map((section) => current.find((target) => target.id === section.id));
+    const menu = $(bySidebar.SIDEBAR_ID);
+    const current = menu.children(".bywr-sidebar-content").get();
+    let sections;
+    if (typeof html === "string") {
+      sections = $($.parseHTML(html)).filter(".bywr-sidebar-content").get();
+    } else if (html instanceof DocumentFragment) {
+      // A translation must cover the same sections. Leave scripts and layout changes to the normal fragment loader.
+      const menu = html.firstElementChild;
+      if (html.childElementCount !== 1 || !menu.matches(bySidebar.SIDEBAR_ID) || html.querySelector("script")) return false;
+      sections = $(menu).children(".bywr-sidebar-content").get();
+      if (sections.length !== current.length || sections.some((section, index) => section.id !== current[index].id)) return false;
+    } else return false;
+    const targets = sections.map((section) => current.find((target) => target.id && target.id === section.id));
     // Validate the whole update before changing any live section.
     if (!sections.length || targets.includes(undefined) || new Set(targets).size !== sections.length) return false;
 
-    sections.forEach((section, index) => {
-      const update = (target) => $(target).empty().append($(section).contents());
-      if (global.byTransition) global.byTransition(targets[index], update);
-      else update(targets[index]);
-    });
-    bySidebar.init();
+    const refresh = () => {
+      sections.forEach((section, index) => {
+        const update = (target) => {
+          // Bootstrap mounts tooltips outside the sections being replaced.
+          $(target).find("a, button").each((_, control) => global.bootstrap?.Tooltip?.getInstance(control)?.dispose());
+          $(target).empty().append($(section).contents());
+        };
+        const target = targets[index];
+        if (global.byTransition && !target.matches("[data-spa-in], [data-spa-children-in]")) global.byTransition(target, update);
+        else update(target);
+      });
+      if (typeof html === "string") bySidebar.init();
+    };
+    // Translated fragments already belong to the router's exit and entrance sequence.
+    if (typeof html === "string" && global.byTransition?.swap) global.byTransition.swap(menu[0], refresh);
+    else refresh();
     return true;
   };
 
@@ -415,6 +434,13 @@
       const next = index + (event.shiftKey ? -1 : 1);
       (stops[next] || (event.shiftKey ? stops.at(-1) : stops[0]))?.focus();
     });
+
+    // A hover preview stays open across page loads without reserving space for a pinned menu.
+    if (!mobile.matches && hidden.length && menu.hasClass(EXPANDED_CLASS) && !toggle.hasClass(EXPANDED_CLASS)) {
+      content.removeClass(EXPANDED_CLASS);
+      show(true);
+      return;
+    }
 
     let expanded = !mobile.matches;
     try {

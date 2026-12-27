@@ -71,6 +71,10 @@
         if (exits?.length) await Promise.allSettled(exits.map((animation) => animation.finished));
         if (!isCurrent()) return null;
       }
+      if (target === retainedNav && global.bySidebar?.refresh?.(root)) {
+        motion?.in(target);
+        return html;
+      }
       if (target.id === "spa-content" && retainedNav) global.bySidebar?.preparePage?.(root);
     }
     const scripts = [...root.querySelectorAll("script")].map(function (script) {
@@ -487,17 +491,16 @@
     const previous = componentRequests.get(target);
     const lang = get?.lang || document.documentElement.lang;
     // Only route loads may reuse a live slot. A direct reload always replaces its request.
-    const persistent = reuse && target.hasAttribute("data-spa-persist");
-    if (persistent && file && previous?.file === file && previous.lang === lang && target.firstChild) {
-      if (id === "spa-nav") {
-        retainedNav = target;
-        if (target.dataset.spaPersist === "above-loader" && $("#spa-loader").length) slot.addClass("spa-over-loader");
-        global.bySidebar?.closeMobile?.();
-      }
-      return;
-    }
-    if (target === retainedNav) releaseNav();
-    const request = { lang };
+    const persistent = reuse && target.hasAttribute("data-spa-persist") && file && previous?.file === file && target.firstChild;
+    if (persistent && id === "spa-nav") {
+      retainedNav = target;
+      if (target.dataset.spaPersist === "above-loader" && $("#spa-loader").length) slot.addClass("spa-over-loader");
+      global.bySidebar?.closeMobile?.();
+    } else if (target === retainedNav) releaseNav();
+    if (persistent && previous.lang === lang) return;
+
+    // A second language switch can arrive while the first translation is still loading.
+    const request = persistent ? { ...previous } : {};
     componentRequests.set(target, request);
     const isCurrent = () => navigationId === bySPA.NAVIGATION_ID && componentRequests.get(target) === request && target.isConnected;
     if (!file || file === "null") return slot.empty();
@@ -513,7 +516,7 @@
         if (reuse && loaderEntrance && !slot.hasClass("spa-over-loader")) await loaderEntrance;
         if (!isCurrent()) return null;
         const inserted = await setHTML(target, data, navigationId, false, isCurrent);
-        if (inserted !== null && isCurrent()) request.file = file;
+        if (inserted !== null && isCurrent()) componentRequests.set(target, { file, lang });
         return inserted;
       })
       .catch(function (xhr, status, error) {

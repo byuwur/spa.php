@@ -833,6 +833,30 @@ test("the router provides both shell containers without fetching a sidebar", { t
   assert.deepEqual(result, { initial: true, hidden: true, created: true, kept: true, pageRequests: 2, declared: true });
 });
 
+test("direct sidebar refresh waits for outgoing links and keeps the frame", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/animate.min.css") });
+  const result = await page.evaluate(async () => {
+    const nav = document.querySelector("#spa-nav");
+    nav.innerHTML = /* HTML */ `
+      <nav id="bywr-sidebar">
+        <div id="links" class="bywr-sidebar-content" data-spa-children-out="fadeOutLeft" data-spa-children-in="fadeInRight"><a>Old</a></div>
+      </nav>
+    `;
+    const links = nav.querySelector("#links");
+    const old = links.firstElementChild;
+    const accepted = bySidebar.refresh('<div id="links" class="bywr-sidebar-content"><a>New</a></div>');
+    const [exit] = old.getAnimations();
+    const retained = links.textContent === "Old";
+    exit.finish();
+    await exit.finished;
+    await Promise.resolve();
+    const [entrance] = links.firstElementChild.getAnimations();
+    return { accepted, retained, content: links.textContent, entered: !!entrance, kept: links === nav.querySelector("#links") };
+  });
+  assert.deepEqual(result, { accepted: true, retained: true, content: "New", entered: true, kept: true });
+});
+
 test("persistent navigation keeps the sidebar through the loader fade and honors refresh and clear", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
   const page = await application(t);
   await loadCommonStyles(page);
@@ -850,9 +874,13 @@ test("persistent navigation keeps the sidebar through the loader fade and honors
       const reply = $.Deferred();
       if (url.includes("/menu")) {
         requests++;
+        if (url.includes("lang=es")) {
+          return reply.resolve('<nav id="bywr-sidebar"><div id="links" class="bywr-sidebar-content">Inicio</div></nav><script>window.menuRuns = (window.menuRuns || 0) + 1;</script>').promise();
+        }
         reply.resolve(/* HTML */ `
           <nav id="bywr-sidebar" class="bywr-sidebar" data-position="top-right">
-            <div id="links" class="bywr-sidebar-content">Before</div>
+            <div id="links" class="bywr-sidebar-content">${url.includes("lang=ja") ? "日本語" : "Before"}</div>
+            <div id="bywr-sidebar-hidden"></div>
             <button id="bywr-sidebar-toggle"></button>
           </nav>
         `);
@@ -876,17 +904,32 @@ test("persistent navigation keeps the sidebar through the loader fade and honors
     const kept = getComputedStyle(nav).display !== "none" && sidebar === nav.firstElementChild && toggle === sidebar.lastElementChild && links === sidebar.firstElementChild;
     const count = requests;
     $("html").addClass("no-motion");
+    toggle.click();
+    $("#bywr-sidebar-hidden").trigger("mouseenter");
     await bySPA.load("/one");
+    bySidebar.init();
+    const preview = toggle.getAttribute("aria-expanded") === "true" && !links.inert && !document.querySelector(".app-container").classList.contains("bywr-sidebar-expanded");
+    $(sidebar).trigger("mouseleave");
+    const closed = toggle.getAttribute("aria-expanded") === "false" && links.inert;
     const restored = layer("spa-nav") < layer("spa-loader");
     await bySPA.reloadComponent(slot, "/menu");
     const forced = sidebar !== nav.firstElementChild && requests === 2;
-    await bySPA.load("/two?lang=ja");
-    const translated = requests === 3;
+    const frame = nav.firstElementChild;
+    const button = frame.lastElementChild;
+    const section = frame.firstElementChild;
+    const change = bySPA.load("/two?lang=ja");
+    const visible = layer("spa-nav") > layer("spa-loader");
+    await change;
+    const translated = visible && requests === 3 && frame === nav.firstElementChild && button === frame.lastElementChild && section === frame.firstElementChild && section.textContent === "日本語";
+    await bySPA.load("/one?lang=ja&filter=4");
+    const reused = requests === 3 && section.isConnected;
+    await bySPA.load("/two?lang=es");
+    const scripted = !frame.isConnected && window.menuRuns === 1 && nav.firstElementChild.textContent === "Inicio";
     await bySPA.load("/public");
     const cleared = nav.isConnected && !nav.firstChild && getComputedStyle(nav).display === "none";
-    return { refreshed, rejected, label: links.textContent, above, fading, placed, kept, count, restored, forced, translated, cleared };
+    return { refreshed, rejected, label: links.textContent, above, fading, placed, kept, count, preview, closed, restored, forced, translated, reused, scripted, cleared };
   });
-  assert.deepEqual(result, { refreshed: true, rejected: true, label: "After", above: true, fading: true, placed: true, kept: true, count: 1, restored: true, forced: true, translated: true, cleared: true });
+  assert.deepEqual(result, { refreshed: true, rejected: true, label: "After", above: true, fading: true, placed: true, kept: true, count: 1, preview: true, closed: true, restored: true, forced: true, translated: true, reused: true, scripted: true, cleared: true });
 });
 
 test("persistent components retry failed loads and discard changed sources", { timeout: 30000, skip: Boolean(reference) }, async (t) => {
