@@ -22,7 +22,7 @@
   if (typeof $ !== "function") return console.error("Init _spa.js FAILED. No jQuery found.");
 
   // ===== METADATA =====
-  bySPA.VERSION = "24"; // 2026-12-20
+  bySPA.VERSION = "25"; // 2026-12-25
 
   // ===== STATE =====
   // Initializes values retrieved from localStorage and sets up environment variables.
