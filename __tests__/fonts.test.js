@@ -75,6 +75,7 @@ test("font namespace preserves host properties and works without jQuery or eager
 test("offline failures retain fallbacks and do not retry while browsing", async () => {
   const { fonts, links } = loadFonts();
   const ready = fonts.ready("Inter");
+  assert.equal(links[0].dataset.fontFamily, "Inter");
   links[0].onerror();
   assert.equal(await ready, false);
   fonts.family("Inter");
