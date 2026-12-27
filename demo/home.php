@@ -107,7 +107,7 @@ require_once "{$TO_HOME}/common.example.php";
     <!-- Add a short description to help SEO -->
     <?= escape_html($LANG["meta.description"]) ?>
   </section>
-  <div id="spa-loader">
+  <div id="spa-loader" data-spa-in="none" data-spa-out="fadeOut">
     <div class="load-circle-back"></div>
     <div class="load-circle-fore"></div>
     <div class="load-text"><?= $LANG["loader.loading"] ?></div>
@@ -120,6 +120,12 @@ require_once "{$TO_HOME}/common.example.php";
   <nav id="spa-nav" data-spa-persist="above-loader"></nav>
   <main id="spa-content"></main>
   <footer id="spa-foot"></footer>
+  <script>
+    document.addEventListener("bySPA:load", (event) => {
+      const lang = event.detail.get?.lang;
+      if (["es", "en", "ja"].includes(lang)) document.documentElement.lang = lang;
+    });
+  </script>
 </body>
 
 </html>

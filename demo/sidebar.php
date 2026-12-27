@@ -56,16 +56,14 @@ $sidebar_logo = escape_html(json_encode("{$HOME_PATH}/../img/byuwur.png", JSON_U
       <i class="fas fa-language"></i><span data-sidebar="language"></span>
     </button>
     <div id="lang-drop" class="accordion-collapse collapse bg-dark-transparent" data-bs-parent="#bywr-sidebar">
-      <div class="d-flex flex-row">
-        <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_ES}" ?>" data-sidebar-language="es">
-          <div class="inline-logo has-background-contain" aria-hidden="true" style="background-image: url('img/co.svg')"></div>
-          ES<i class="fas fa-angle-right ms-auto"></i>
-        </a>
-        <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_EN}" ?>" data-sidebar-language="en">
-          <div class="inline-logo has-background-contain" aria-hidden="true" style="background-image: url('img/gb.svg')"></div>
-          EN<i class="fas fa-angle-right ms-auto"></i>
-        </a>
-      </div>
+      <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_ES}" ?>" data-sidebar-language="es">
+        <div class="inline-logo has-background-contain" aria-hidden="true" style="background-image: url('img/co.svg')"></div>
+        ES<i class="fas fa-angle-right ms-auto"></i>
+      </a>
+      <a class="bywr-sidebar-option" href="<?= "/{$ROUTE_EN}" ?>" data-sidebar-language="en">
+        <div class="inline-logo has-background-contain" aria-hidden="true" style="background-image: url('img/gb.svg')"></div>
+        EN<i class="fas fa-angle-right ms-auto"></i>
+      </a>
       <!--a class="bywr-sidebar-option" href="javascript:;"><i class="fas fa-home"></i>Home<i class="fas fa-angle-right ms-auto"></i></a-->
     </div>
     <p class="m-0 p-2 border-top" style="font-size: 0.75rem;">
@@ -80,11 +78,6 @@ $sidebar_logo = escape_html(json_encode("{$HOME_PATH}/../img/byuwur.png", JSON_U
     <div class="navbar-brand has-background-contain mt-auto" role="img" data-sidebar-logo="SPA.php" style="height: 3rem; width: 3rem; background-image: url(<?= $sidebar_logo ?>)"></div>
   </div>
 </nav>
-<script>
-  $(() => {
-    $("html").attr("lang", <?= js_encode($APP_LANG) ?>);
-  });
-</script>
 <?php
 while (ob_get_level() > 0)
   ob_end_flush();
