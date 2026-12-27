@@ -8,7 +8,7 @@
 
 /**
  * @typedef {Object} ByTransitionOptions
- * @property {number} [duration] Non-negative milliseconds; otherwise read --transition-duration on each target.
+ * @property {number} [duration] Non-negative milliseconds. Defaults to byTransition.GLOBAL_TRANSITION_DURATION.
  * @property {string} [easing] CSS easing function. Defaults to --transition-timing.
  * @property {boolean} [width=false] Animate changes to the container's width.
  * @property {boolean} [translate=false] Move existing elements from their previous layout positions.
@@ -19,7 +19,7 @@
 
 /**
  * @typedef {Object} ByTransitionEffectOptions
- * @property {number} [duration] Non-negative milliseconds. In and out use the target's transition duration. Loops default to 2000.
+ * @property {number} [duration] Non-negative milliseconds. In and out use the global duration. Loops default to 2000.
  * @property {number} [delay=0] Non-negative milliseconds before playback, after any pending entrance.
  * @property {string} [easing] CSS timing function. Loops default to ease-in-out, other effects to the target's transition timing.
  * @property {string} [exclude] CSS selector excluding matching elements and their descendants.
@@ -50,7 +50,9 @@
   const watched = new WeakMap();
   // Named effects have their own lifetime, independent of content updates.
   const named = new Map();
+  const swaps = new WeakMap();
   const disabled = ".no-motion, [hidden]";
+  const noEffect = /^\s*(?:none)?\s*$/i;
   let probe;
   let motionObserver;
 
@@ -117,21 +119,22 @@
   }
 
   // ===== MOTION SETTINGS =====
+  // Shared UI can load after this script or change the duration between transitions.
+  Object.defineProperty(byTransition, "GLOBAL_TRANSITION_DURATION", { get: () => global.byCommon?.GLOBAL_TRANSITION_DURATION ?? 500 });
+
   /**
    * Read and validate transition options.
    * @private
-   * @param {Element} element HTML element providing --transition-duration.
-   * @param {ByTransitionOptions|ByTransitionEffectOptions} options Options overriding the CSS duration and default easing.
+   * @param {Element} element HTML element providing --transition-timing.
+   * @param {ByTransitionOptions|ByTransitionEffectOptions} options Options overriding the global duration and CSS easing.
    * @returns {{duration: number, easing: string}} Duration in milliseconds and CSS easing.
    * @throws {RangeError} The effective duration is negative, non-numeric, or non-finite.
    * @throws {TypeError} A flag, exclusion, or easing has an unsupported type/value.
    * @throws {DOMException} The exclusion selector is invalid CSS.
    */
   function settings(element, options) {
-    const style = getComputedStyle(element);
-    const value = style.getPropertyValue("--transition-duration").trim() || "0.3s";
-    const duration = options.duration ?? Number.parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
-    const easing = options.easing ?? (style.getPropertyValue("--transition-timing").trim() || "ease");
+    const duration = options.duration ?? byTransition.GLOBAL_TRANSITION_DURATION;
+    const easing = options.easing ?? (getComputedStyle(element).getPropertyValue("--transition-timing").trim() || "ease");
     for (const flag of ["children", "width", "translate", "scale"]) {
       if (options[flag] !== undefined && typeof options[flag] !== "boolean") throw new TypeError(`Transition ${flag} must be a boolean.`);
     }
@@ -220,6 +223,7 @@
     const timing = settings(element, options);
     if (!timing.duration || element.closest(".no-motion") || typeof element.animate !== "function") return null;
     if (!element.isConnected || excluded(element, options) || !element.getClientRects().length) return null;
+    if (noEffect.test(declaredName(element, "in"))) return null;
 
     const style = getComputedStyle(element);
     const frames = { opacity: [start.opacity ?? 0, Number.parseFloat(style.opacity)] };
@@ -380,17 +384,30 @@
    * @private
    * @param {"in"|"loop"|"out"} phase Playback and replacement policy.
    * @param {string|Element} target Selector or element.
-   * @param {string} name CSS keyframe name.
+   * @param {string} [name] CSS keyframe name. Omit to read the markup.
    * @param {ByTransitionEffectOptions} [options={}] Timing and exclusions.
+   * @param {Map<string, Keyframe[]>} [cache] Share resolved keyframes across siblings in one update.
    * @returns {Animation[]} New effects, including loops waiting for an entrance.
    * @throws {TypeError|RangeError|DOMException} Invalid target, name, timing or selector.
    */
-  function play(phase, target, name, options = {}) {
+  function play(phase, target, name, options = {}, cache) {
+    if (name === undefined) return declared(phase, target, options);
+    if (typeof name === "string" && noEffect.test(name)) {
+      for (const element of elements(target)) {
+        if (excluded(element, options)) continue;
+        if (phase === "out") stop(element);
+        else named.get(element)?.[phase]?.cancel();
+      }
+      return [];
+    }
     if (typeof name !== "string" || !/^[a-z_][\w-]*$/i.test(name)) throw new TypeError("Expected a CSS keyframe name.");
     const { delay = 0 } = options;
     if (!Number.isFinite(delay) || delay < 0) throw new RangeError("Transition delay must be non-negative milliseconds.");
     const loop = phase === "loop";
-    if (loop) options = { ...options, duration: options.duration ?? 2000, easing: options.easing ?? "ease-in-out" };
+    if (loop) {
+      const duration = byTransition.GLOBAL_TRANSITION_DURATION === 0 ? 0 : 2000;
+      options = { ...options, duration: options.duration ?? duration, easing: options.easing ?? "ease-in-out" };
+    }
     const targets = [];
     for (const element of elements(target)) {
       const timing = settings(element, options);
@@ -399,7 +416,8 @@
       targets.push({ element, timing });
     }
     if (!targets.length) return [];
-    const frames = keyframes(name);
+    const frames = cache?.get(name) ?? keyframes(name);
+    cache?.set(name, frames);
     if (!frames.length) return [];
     const animations = [];
     for (const { element, timing } of targets) {
@@ -418,11 +436,101 @@
     return animations;
   }
 
+  // ===== DECLARATIVE MOTION =====
+  /**
+   * Resolve the element's override before the parent default.
+   * @private
+   * @param {Element} element Target of the effect.
+   * @param {"in"|"out"|"loop"} phase Animation phase.
+   * @returns {string|undefined} The chosen name or opt-out, or undefined when unset.
+   */
+  function declaredName(element, phase) {
+    return (element.getAttribute(`data-spa-${phase}`) ?? element.parentElement?.getAttribute(`data-spa-children-${phase}`))?.trim();
+  }
+
+  /**
+   * Read effects on a subtree. A child's own choice overrides its parent's direct-child default.
+   * @private
+   * @param {"in"|"loop"|"out"} phase Entrances also start the declared loops.
+   * @param {string|Element} target Selector or root element.
+   * @param {ByTransitionEffectOptions} options Playback settings.
+   * @param {Set<Animation>} [owned] Collect effects that must stop when a watcher disconnects.
+   * @returns {Animation[]} Animations for the requested phase only. Entrances never wait on loops.
+   */
+  function declared(phase, target, options, owned) {
+    const selector = "[data-spa-in], [data-spa-out], [data-spa-loop], :is([data-spa-children-in], [data-spa-children-out], [data-spa-children-loop]) > *";
+    const targets = new Set();
+    for (const root of elements(target)) {
+      if (root.matches(selector)) targets.add(root);
+      for (const item of root.querySelectorAll(selector)) targets.add(item);
+    }
+
+    if (!targets.size) return [];
+    const animations = [];
+    const frames = new Map();
+    for (const element of targets) {
+      if (excluded(element, options)) continue;
+      // An element can have a loop without an exit, especially inside a reused loader.
+      if (phase === "out") stop(element);
+      for (const step of phase === "in" ? ["in", "loop"] : [phase]) {
+        const name = declaredName(element, step);
+        if (name === undefined) continue;
+        try {
+          // A queued loop keeps its own timing even when the entrance is short.
+          const timing = step === phase || options.duration === 0 ? options : {};
+          const effects = play(step, element, name, timing, frames);
+          if (step === phase) animations.push(...effects);
+          if (owned) {
+            for (const effect of effects) {
+              owned.add(effect);
+              const release = () => owned.delete(effect);
+              effect.finished.then(release, release);
+            }
+          }
+        } catch (error) {
+          // A typo in the markup must not block a navigation or content update.
+          console.warn(`Invalid byTransition ${step} effect "${name}".`, error);
+        }
+      }
+    }
+    return animations;
+  }
+
+  /**
+   * Wait for declared exits, update each matching container, then play its entrances and loops.
+   * A newer swap of the same element supersedes any pending update. Without exits the update runs immediately.
+   * @param {string|Element} target Selector or element.
+   * @param {function(Element): void} update Synchronous content replacement.
+   * @returns {Promise<void>} Resolves after the new effects start. Callback errors reject the promise.
+   */
+  byTransition.swap = async function (target, update) {
+    if (typeof update !== "function") throw new TypeError("byTransition.swap expects a synchronous update callback.");
+    const targets = elements(target);
+    const request = {};
+    const pending = [];
+    for (const element of targets) {
+      // A rapid stream of updates must not keep restarting the same exit.
+      const exits = swaps.get(element)?.exits ?? byTransition.out(element).map((animation) => animation.finished);
+      swaps.set(element, { request, exits });
+      pending.push(...exits);
+    }
+    if (pending.length) await Promise.allSettled(pending);
+    for (const element of targets) {
+      if (swaps.get(element)?.request !== request) continue;
+      swaps.delete(element);
+      if (!element.isConnected) continue;
+      update(element);
+      const watcher = watched.get(element);
+      if (watcher) watcher.request(element);
+      else byTransition.in(element);
+    }
+  };
+
   // ===== PUBLIC API =====
   /**
    * Replace named playback with a single entrance. The caller controls visibility.
    * @param {string|Element} target Selector or element.
-   * @param {string} name Loaded CSS keyframes, e.g. "fadeIn".
+   * @param {string} [name] CSS keyframes, e.g. "fadeIn". Omit for declared entrances and loops in the subtree.
    * @param {ByTransitionEffectOptions} [options] Timing and exclusions.
    * @returns {Animation[]} Entrance animations, empty if unavailable or disabled.
    */
@@ -431,7 +539,7 @@
   /**
    * Repeat a named effect after any active entrance, replacing the previous loop.
    * @param {string|Element} target Selector or element.
-   * @param {string} name Loaded CSS keyframes, e.g. "pulse".
+   * @param {string} [name] CSS keyframes, e.g. "pulse". Omit for declared loops in the subtree.
    * @param {ByTransitionEffectOptions} [options] Timing and exclusions.
    * @returns {Animation[]} Repeating animations, paused while waiting for an entrance.
    */
@@ -440,7 +548,7 @@
   /**
    * Replace named playback with a single exit. Hide or remove the element after it finishes.
    * @param {string|Element} target Selector or element.
-   * @param {string} name Loaded CSS keyframes, e.g. "fadeOut".
+   * @param {string} [name] CSS keyframes, e.g. "fadeOut". Omit for declared exits in the subtree.
    * @param {ByTransitionEffectOptions} [options] Timing and exclusions.
    * @returns {Animation[]} Exit animations, empty if unavailable or disabled.
    */
@@ -525,6 +633,8 @@
         const next = record.next ?? options;
         record.next = null;
         animateGroup(element, record.layout, next);
+        // Observers see the new contents only. Use swap() when the old contents need an exit.
+        declared("in", element, next, animations);
       }
     };
 

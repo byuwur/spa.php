@@ -98,6 +98,30 @@ async function pageFor(t, common = false) {
 }
 
 // ===== NAMED EFFECTS =====
+test("transition duration follows byCommon at playback and works on its own", async (t) => {
+  const page = await pageFor(t);
+  await page.addStyleTag({ url: "https://motion.test/css/animate.min.css" });
+  const result = await page.evaluate(() => {
+    const panel = document.getElementById("panel");
+    const duration = ([animation]) => animation?.effect.getTiming().duration;
+    const standalone = duration(byTransition.in(panel, "fadeIn"));
+    window.byCommon = { GLOBAL_TRANSITION_DURATION: 750 };
+    const exit = duration(byTransition.out(panel, "fadeOut"));
+    byCommon.GLOBAL_TRANSITION_DURATION = 125;
+    const layout = duration(byTransition("#plain", (box) => box.append("!")));
+    const override = duration(byTransition.in(panel, "fadeIn", { duration: 80 }));
+    const loop = duration(byTransition.loop(panel, "pulse"));
+    byCommon.GLOBAL_TRANSITION_DURATION = 0;
+    panel.dataset.spaIn = "fadeIn";
+    panel.dataset.spaLoop = "pulse";
+    byTransition.in(panel);
+    const disabled = panel.getAnimations().length;
+    const updates = byTransition("#plain", (box) => box.replaceChildren("Instant"));
+    return { standalone, exit, layout, override, loop, disabled, count: updates.length, text: document.getElementById("plain").textContent };
+  });
+  assert.deepEqual(result, { standalone: 500, exit: 750, layout: 125, override: 80, loop: 2000, disabled: 0, count: 0, text: "Instant" });
+});
+
 test("Animate.css entrances, loops and exits compose with the target's own styles", async (t) => {
   const page = await pageFor(t);
   assert.equal(await page.evaluate(() => byTransition.in("#plain", "fadeIn").length), 0);
@@ -108,7 +132,8 @@ test("Animate.css entrances, loops and exits compose with the target's own style
     const [entrance] = byTransition.in(node, "fadeIn", { easing: "linear", delay: 50 });
     const [loop] = byTransition.loop("#plain", "pulse");
     entrance.pause();
-    entrance.currentTime = 200;
+    const { delay, duration } = entrance.effect.getTiming();
+    entrance.currentTime = delay + duration / 2;
     const midway = [loop.playState, getComputedStyle(node).filter, getComputedStyle(node).opacity];
     entrance.finish();
     await entrance.finished;
@@ -218,6 +243,96 @@ test("named effects honor exclusions, missing keyframes, removal and explicit mo
   await assert.rejects(page.evaluate(() => byTransition.out("#panel", "bob", { delay: -1 })), /delay/);
 });
 
+test("declared swaps keep the latest update and animate the new direct children", async (t) => {
+  const page = await pageFor(t);
+  await page.addStyleTag({ url: "https://motion.test/css/animate.min.css" });
+  const result = await page.evaluate(async () => {
+    const panel = document.querySelector("#panel");
+    window.byCommon = { GLOBAL_TRANSITION_DURATION: 5000 };
+    panel.dataset.spaChildrenOut = "slideOutLeft";
+    panel.dataset.spaChildrenIn = "slideInRight";
+    panel.dataset.spaLoop = "pulse";
+    const updates = [];
+    const first = byTransition.swap(panel, () => updates.push("stale"));
+    const exits = panel.getAnimations({ subtree: true });
+    const last = byTransition.swap(panel, (box) => {
+      updates.push("latest");
+      box.innerHTML = '<div><span>New</span></div><div data-spa-in="fadeIn">Override</div>';
+    });
+    const before = panel.textContent.includes("First line") && exits.every((animation) => animation.playState !== "idle");
+    const durations = exits.map((animation) => animation.effect.getTiming().duration);
+    for (const animation of exits) animation.finish();
+    await Promise.all([first, last]);
+    const [slide, fade] = panel.children;
+    const moved = slide.getAnimations()[0].effect.getKeyframes().some((frame) => frame.transform);
+    const override = fade.getAnimations()[0].effect.getKeyframes().some((frame) => frame.filter);
+    const count = slide.firstElementChild.getAnimations().length;
+    const [loop] = panel.getAnimations();
+    const repeats = loop.effect.getTiming().iterations === Infinity;
+    document.documentElement.classList.add("no-motion");
+    const skip = byTransition.swap(panel, (box) => box.replaceChildren("Immediate"));
+    const immediate = panel.textContent === "Immediate";
+    await skip;
+    return { before, durations, updates, moved, override, count, repeats, immediate, stopped: loop.playState };
+  });
+  assert.deepEqual(result, { before: true, durations: [5000, 5000], updates: ["latest"], moved: true, override: true, count: 0, repeats: true, immediate: true, stopped: "idle" });
+});
+
+test("none and empty declarations suppress inherited effects and the watcher fade", async (t) => {
+  const page = await pageFor(t);
+  await page.addStyleTag({ url: "https://motion.test/css/animate.min.css" });
+  const effects = await page.evaluate(async () => {
+    const panel = document.querySelector("#panel");
+    panel.innerHTML = '<p data-spa-in="none" data-spa-loop="" data-spa-out="none">One</p><p data-spa-in="" data-spa-loop="none" data-spa-out="">Two</p><p>Three</p>';
+    panel.dataset.spaChildrenIn = "slideInDown";
+    panel.dataset.spaChildrenLoop = "pulse";
+    panel.dataset.spaChildrenOut = "slideOutUp";
+    const entrances = byTransition.in(panel);
+    const enter = entrances.map((animation) => animation.effect.target.textContent);
+    for (const entrance of entrances) entrance.finish();
+    await Promise.all(entrances.map((animation) => animation.finished));
+    const loop = byTransition.loop(panel).map((animation) => animation.effect.target.textContent);
+    const exit = byTransition.out(panel).map((animation) => animation.effect.target.textContent);
+    panel.dataset.spaIn = "none";
+    panel.dataset.spaChildrenIn = "";
+    panel.dataset.spaChildrenLoop = "none";
+    const watcher = byTransition.watch(panel, { children: true });
+    panel.innerHTML = "<p>New item</p>";
+    await new Promise(requestAnimationFrame);
+    const count = panel.getAnimations({ subtree: true }).length;
+    watcher.disconnect();
+    return { enter, loop, exit, count };
+  });
+  assert.deepEqual(effects, { enter: ["Three"], loop: ["Three"], exit: ["Three"], count: 0 });
+});
+
+test("declared entrances start loops after playback and watchers release their own effects", async (t) => {
+  const page = await pageFor(t);
+  await page.addStyleTag({ url: "https://motion.test/css/animate.min.css" });
+  const result = await page.evaluate(async () => {
+    const panel = document.querySelector("#panel");
+    panel.dataset.spaIn = "zoomIn";
+    panel.dataset.spaLoop = "pulse";
+    panel.dataset.spaChildrenLoop = "bounce";
+    panel.dataset.spaOut = "invalid name";
+    const [entrance] = byTransition.in(panel);
+    const queued = panel.getAnimations().length === 1;
+    entrance.finish();
+    await entrance.finished;
+    const looping = (element) => element.getAnimations().some((animation) => animation.effect.getTiming().iterations === Infinity);
+    const started = looping(panel) && [...panel.children].every(looping);
+    await byTransition.swap(panel, (box) => box.replaceChildren("Replaced"));
+    byTransition.stop(panel);
+    const watcher = byTransition.watch(panel, { children: true });
+    panel.innerHTML = "<p>Observed</p>";
+    await new Promise(requestAnimationFrame);
+    const observed = looping(panel.firstElementChild);
+    watcher.disconnect();
+    return { queued, started, observed, remaining: panel.getAnimations({ subtree: true }).length };
+  });
+  assert.deepEqual(result, { queued: true, started: true, observed: true, remaining: 0 });
+});
+
 // ===== TRANSITIONS TESTS =====
 test("shared styles animate surface changes and no-motion finishes them immediately", async (t) => {
   const page = await pageFor(t, true);
@@ -244,7 +359,7 @@ test("shared styles animate surface changes and no-motion finishes them immediat
 test("explicit content changes preserve nodes, use host timing, and restore overflow", { timeout: 30000 }, async (t) => {
   const page = await pageFor(t);
   const result = await page.evaluate(async () => {
-    document.documentElement.style.setProperty("--transition-duration", "80ms");
+    window.byCommon = { GLOBAL_TRANSITION_DURATION: 80 };
     document.documentElement.style.setProperty("--transition-timing", "ease-in-out");
     const button = document.getElementById("keep");
     button.addEventListener("click", () => {

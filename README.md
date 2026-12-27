@@ -171,10 +171,10 @@ Choose **Accept** or **Reject**, then reopen **Privacy settings** to see the sav
 
 Each click adds one item and animates the list's height and opacity. Fetch data **before** calling `byTransition(target, update, options)`. It runs `update` synchronously once per matching element, even with motion disabled or the Web Animations API unavailable. It returns the animations started immediately.
 
-- Pass an element or selector. Set `duration` in milliseconds and `easing` to a CSS timing function. By default the helper reads `--transition-duration` and `--transition-timing` on the target, falling back to `0.3s` and `ease`.
+- Pass an element or selector. The read-only `byTransition.GLOBAL_TRANSITION_DURATION` reads `byCommon.GLOBAL_TRANSITION_DURATION` at playback and defaults to `500` ms when unavailable. Set `duration` in milliseconds to override it for one call. The default `easing` comes from the target's `--transition-timing` or `ease`.
 - Both `byTransition()` and `byTransition.watch()` accept three independent flags, all off by default. `width: true` animates changes in container width. `translate: true` moves existing elements from their previous layout positions. Combine it with `children: true` to follow reordered items. `scale: true` grows each fading element from 96% to its normal size.
 - If another script owns the update, use `const watcher = byTransition.watch("#results", { children: true, exclude: ".preview" })`. The watcher batches changes to the current matches. `children: true` observes descendants and animates direct children. `exclude` skips matching subtrees. Call `watcher.disconnect()` before discarding or rewatching a container.
-- Add [`_transitions.css`](_transitions.css) for the shared `0.3s` motion curve. Text, background, border and outline colors use the same `0.25s` fade as the page theme. Set `--transition-color-duration` on `:root` to adjust both. Motion stays on until the developer or accessibility tools set `no-motion` on `<html>`. With shared UI, `byCommon.GLOBAL_TRANSITION_DURATION` sets loader fades and section scrolling in milliseconds (default `300`).
+- Add [`_transitions.css`](_transitions.css) for CSS transitions. `--transition-duration` controls their duration (default `0.3s`). Text, background, border and outline colors use the same `0.25s` fade as the page theme. Set `--transition-color-duration` on `:root` to adjust both. Motion stays on until the developer or accessibility tools set `no-motion` on `<html>`. With shared UI, `byCommon.GLOBAL_TRANSITION_DURATION` also sets the duration of loader entrances, exits and section scrolling.
 
 #### Entrances, loops and exits
 
@@ -199,7 +199,7 @@ Use a loaded `@keyframes` name such as `fadeIn`, `pulse` or `shakeX`. The demos 
 
 - `.in()`, `.loop()` and `.out()` accept an element or selector and return an array of native `Animation` objects. Missing keyframes, hidden targets, zero duration and disabled motion produce no animation. Your code controls visibility and removal.
 - `.loop()` waits for the entrance, then repeats until replaced or stopped. A new `.in()` or `.out()` replaces any pending or playing named effect. `byTransition.stop(badge)` cancels only named effects. Removing the target, setting `hidden` or enabling `no-motion` also stops them. A canceled animation's `finished` promise rejects with `AbortError`.
-- Set `duration` and `delay` in milliseconds, `easing` to a CSS timing function and `exclude` to a selector. Entrances and exits use the page transition timing by default. Loops default to `2000` ms and `ease-in-out`. Delay starts after any entrance.
+- Set `duration` and `delay` in milliseconds, `easing` to a CSS timing function and `exclude` to a selector. Entrances and exits use the global duration. Loops default to `2000` ms and `ease-in-out`. A global duration of `0` also skips loops unless you pass an explicit duration. Delay starts after any entrance.
 
 ### Optional Google Fonts
 
