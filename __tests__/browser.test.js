@@ -2471,7 +2471,14 @@ test("sidebar and accessibility tooltips stay beside the controls when they chan
       await button.focus();
       const control = await button.boundingBox();
       const bubble = await tip.boundingBox();
-      if (selector === "#accessibility-toggle") assert.ok(bubble.width > 200, "Spanish label can grow past Bootstrap's default width");
+      if (selector === "#accessibility-toggle") {
+        assert.ok(bubble.width > 200, "Spanish label can grow past Bootstrap's default width");
+        const colors = await tip.locator(".tooltip-inner").evaluate((label) => {
+          const style = getComputedStyle(label);
+          return [style.color, style.backgroundColor];
+        });
+        assert.deepEqual(colors, ["rgb(255, 255, 255)", "rgb(0, 0, 0)"]);
+      }
       assert.ok(position.endsWith("-left") ? bubble.x > control.x + control.width : bubble.x + bubble.width < control.x, position);
       assert.ok(bubble.y < control.y + control.height && bubble.y + bubble.height > control.y, position);
       await button.blur();

@@ -315,7 +315,6 @@
       button("deuteranopia", "eye-slash", "D", () => byAccessibility.highContrast("deuteranopia"), "deuteranopia"),
       button("tritanopia", "eye-low-vision", "T", () => byAccessibility.highContrast("tritanopia"), "tritanopia")
     );
-    panel.classList.add("uncolor-links");
     panel.append(toggle, tools);
     syncModes();
   }
