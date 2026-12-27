@@ -390,9 +390,64 @@ Fragments are trusted application HTML. Ordered external/inline scripts, `defer`
 
 Error pages replace the document; Back reloads a clean runtime, even while error-page scripts load.
 
+### Loader and content animations
+
+[`_transitions.js`](_transitions.js) reads the animation attributes with or without the SPA router. To set one from JavaScript, use `element.setAttribute("data-spa-in", "fadeIn")`. Load the stylesheet that defines the keyframes, such as [Animate.css](css/animate.min.css), and omit the `animate__` prefix.
+
+```html
+<div id="spa-loader" data-spa-in="none" data-spa-out="fadeOut">Loading…</div>
+
+<div id="tracks" data-spa-children-out="fadeOutLeft" data-spa-children-in="fadeInRight">
+  <strong>Track title</strong>
+  <span>Artist</span>
+</div>
+```
+
+| Target | Entrance | Exit | Loop after entrance |
+| --- | --- | --- | --- |
+| Element | `data-spa-in` | `data-spa-out` | `data-spa-loop` |
+| Direct children | `data-spa-children-in` | `data-spa-children-out` | `data-spa-children-loop` |
+
+The router applies these attributes to the shell, loader, pages and components, including retained sidebar sections. Each child can override a phase. For all six attributes, `"none"` or `""` turns off that phase, including any inherited effect. The same values work as names in `byTransition.in()`, `.out()` and `.loop()`.
+
+Omitting `data-spa-out` on the loader keeps the built-in fade. Setting `data-spa-out="none"` hides it immediately when ready. An unrecognized exit name still falls back to the fade.
+
+On first load the loader and its children appear immediately. Loops and the configured exit still run.
+
+On later navigations the router starts requests immediately and keeps the outgoing page in place until the loader and its children finish entering. It then renders the new page as soon as the response is ready. A sidebar above the loader can refresh during the entrance. Loops never delay dismissal.
+
+`byCommon.GLOBAL_TRANSITION_DURATION` sets milliseconds **per direction**. The default gives the loader 300 ms to enter and 300 ms to exit. Zero or `no-motion` skips both.
+
+For your own updates, use `byTransition.swap()` so the old content can leave before the replacement appears. Repeated updates during the same exit share it and only the latest update runs. Without exits, the callback runs immediately.
+
+```js
+byTransition.swap("#tracks", (tracks) => {
+  tracks.querySelector("strong").textContent = "Next track";
+  tracks.querySelector("span").textContent = "Next artist";
+});
+```
+
+Calling `byTransition.in(element)` without a name starts the declared entrances and loops in that subtree. `byTransition.out(element)` stops them and returns the exit animations. If another script changes the DOM, `byTransition.watch(element, { children: true })` can replay entrances and loops after changes. Disconnect the watcher when finished.
+
+<details>
+<summary>42 loader exits included in Animate.css</summary>
+
+- **Slide** `slideOutDown`, `slideOutLeft`, `slideOutRight`, `slideOutUp`
+- **Fade** `fadeOut`, `fadeOutDown`, `fadeOutLeft`, `fadeOutRight`, `fadeOutUp`
+- **Long fade** `fadeOutDownBig`, `fadeOutLeftBig`, `fadeOutRightBig`, `fadeOutUpBig`
+- **Diagonal fade** `fadeOutTopLeft`, `fadeOutTopRight`, `fadeOutBottomRight`, `fadeOutBottomLeft`
+- **Zoom** `zoomOut`, `zoomOutDown`, `zoomOutLeft`, `zoomOutRight`, `zoomOutUp`
+- **Bounce** `bounceOut`, `bounceOutDown`, `bounceOutLeft`, `bounceOutRight`, `bounceOutUp`
+- **Rotate** `rotateOut`, `rotateOutDownLeft`, `rotateOutDownRight`, `rotateOutUpLeft`, `rotateOutUpRight`
+- **Back** `backOutDown`, `backOutLeft`, `backOutRight`, `backOutUp`
+- **Flip and roll** `flipOutX`, `flipOutY`, `hinge`, `rollOut`
+- **Light speed** `lightSpeedOutRight`, `lightSpeedOutLeft`
+
+</details>
+
 ### Persistent components
 
-Persistence is optional. Add `data-spa-persist` to a component container to keep its DOM and scripts mounted across routes using the same file and language. On `#spa-nav`, the value `above-loader` keeps the sidebar above the loader and below accessibility tools until the fade finishes.
+Persistence is optional. Add `data-spa-persist` to a component container to keep its DOM and scripts mounted across routes using the same file and language. On `#spa-nav`, the value `above-loader` keeps the sidebar above the loader and below accessibility tools until the loader exits.
 
 ```html
 <nav id="spa-nav" data-spa-persist="above-loader"></nav>

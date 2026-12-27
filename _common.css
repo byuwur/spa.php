@@ -1888,6 +1888,9 @@ form .btn:not(.btn-sm, .btn-lg),
   background: var(--loader-bg);
   color: var(--loader-color);
   z-index: 10001;
+  @media (scripting: none) {
+    display: none;
+  }
 }
 #spa-loader .load-text {
   position: absolute;

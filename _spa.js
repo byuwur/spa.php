@@ -66,6 +66,11 @@
       const template = document.createElement("template");
       template.innerHTML = html;
       root = template.content;
+      if (target.firstChild && target.id !== "spa-content") {
+        const exits = motion?.out(target);
+        if (exits?.length) await Promise.allSettled(exits.map((animation) => animation.finished));
+        if (!isCurrent()) return null;
+      }
       if (target.id === "spa-content" && retainedNav) global.bySidebar?.preparePage?.(root);
     }
     const scripts = [...root.querySelectorAll("script")].map(function (script) {
@@ -100,7 +105,9 @@
       // Explicit async external scripts keep independent timing and do not delay the route.
       if (settled && !(hasSource && original.hasAttribute("async"))) await settled;
     }
-    return isCurrent() ? html : null;
+    if (!isCurrent()) return null;
+    if (!replaceDocument) motion?.in(target);
+    return html;
   }
 
   /** Keep a navigation container even on pages without a sidebar. */
@@ -110,7 +117,9 @@
     $("<nav>", { id: "spa-nav" }).insertBefore("#spa-content");
   }
 
-  let loaderFade;
+  let motion;
+  let loaderEntrance;
+  let loaderExits = [];
   let retainedNav;
 
   /** Restore normal stacking before another navigation or a modal can cover the page. */
@@ -119,18 +128,59 @@
     retainedNav = null;
   }
 
-  /** Use the CSS curve and hide the loader only after the browser finishes fading it. */
-  function hideLoader() {
+  /** The shell already shows the loader. Only animate it in on later navigations. */
+  function showLoader() {
     const loader = $("#spa-loader");
-    const finish = () => {
-      loader.hide();
-      releaseNav();
-    };
+    if (loader.hasClass("spa-loading") && !loaderExits.length) return;
+    for (const animation of loaderExits) animation.cancel();
+    loaderExits = [];
+    loader.addClass("spa-loading").show();
+    if (bySPA.NAVIGATION_ID === 1) {
+      motion?.loop("#spa-loader");
+      return;
+    }
+    const entrances = motion?.in("#spa-loader");
+    // Capture finished now, before an accessibility change can cancel playback.
+    if (entrances?.length) loaderEntrance = Promise.allSettled(entrances.map((animation) => animation.finished));
+  }
+
+  /** Wait for the loader and its children to enter, then exit together or use the built-in fade. */
+  async function hideLoader() {
+    const navigationId = bySPA.NAVIGATION_ID;
+    if (loaderEntrance) {
+      await loaderEntrance;
+      if (navigationId !== bySPA.NAVIGATION_ID) return;
+      loaderEntrance = null;
+    }
+    const loader = $("#spa-loader");
     const duration = byCommon.GLOBAL_TRANSITION_DURATION;
-    if (!duration || $("html").hasClass("no-motion") || typeof loader[0]?.animate !== "function") return finish();
     const easing = loader.css("--transition-timing") || "ease-in-out";
-    loaderFade = loader[0].animate({ opacity: [1, 0] }, { duration, easing });
-    loaderFade.onfinish = finish;
+    loaderExits = motion?.out("#spa-loader", undefined, { duration, easing }) ?? [];
+    // An explicit opt-out also suppresses the fallback when optional motion scripts are unavailable.
+    const exit = (loader.attr("data-spa-out") ?? loader.parent().attr("data-spa-children-out"))?.trim().toLowerCase();
+    const fade = !loaderExits.length && exit !== "" && exit !== "none";
+    if (fade && duration && !loader.closest(".no-motion").length && typeof loader[0]?.animate === "function") {
+      loaderExits.push(loader[0].animate({ opacity: [1, 0] }, { duration, easing }));
+    }
+    if (loaderExits.length) await Promise.allSettled(loaderExits.map((animation) => animation.finished));
+    // Disabling motion ends this exit. A newer navigation still needs the loader.
+    if (navigationId !== bySPA.NAVIGATION_ID) return;
+    loaderExits = [];
+    loader.hide().removeClass("spa-loading");
+    releaseNav();
+  }
+
+  /**
+   * Keep the outgoing page in place while the loader enters and the next request runs.
+   * @param {number} navigationId Navigation that owns the outgoing page.
+   * @returns {Promise<void>} Resolves after the outgoing page and incoming loader finish moving.
+   */
+  async function clearContent(navigationId) {
+    const content = $("#spa-content");
+    const exits = content[0]?.firstChild && motion?.out(content[0]);
+    if (exits?.length) await Promise.allSettled(exits.map((animation) => animation.finished));
+    if (loaderEntrance) await loaderEntrance;
+    if (navigationId === bySPA.NAVIGATION_ID) content.empty();
   }
 
   /**
@@ -205,6 +255,8 @@
    */
   async function init() {
     if (global.byCommon?.ready) await global.byCommon.ready;
+    // Older standalone transition helpers require an explicit keyframe name.
+    if (global.byTransition?.swap) motion = global.byTransition;
     console.log("SPA_VERSION=", bySPA.VERSION);
     console.log("APP_VERSION=", bySPA.APP_VERSION);
     if (bySPA.APP_ENV === "DEV") {
@@ -457,6 +509,8 @@
       timeout: bySPA.REQUEST_TIMEOUT
     })
       .then(async function (data) {
+        // A retained sidebar above the loader can refresh while the loader enters.
+        if (reuse && loaderEntrance && !slot.hasClass("spa-over-loader")) await loaderEntrance;
         if (!isCurrent()) return null;
         const inserted = await setHTML(target, data, navigationId, false, isCurrent);
         if (inserted !== null && isCurrent()) request.file = file;
@@ -486,9 +540,9 @@
     if (navigationId !== bySPA.NAVIGATION_ID) return $.when(null);
     // Log debug information if in development mode
     if (bySPA.APP_ENV === "DEV") console.log(`loadSPA("${url}", ${parse_json(mode)})`);
-    loaderFade?.cancel();
     releaseNav();
-    $("#spa-loader").show();
+    showLoader();
+    if (navigationId === 1) motion?.in(document.body, undefined, { exclude: "#spa-loader" });
     const routing = routeURL(`${url}`);
     apply_route_metadata();
     if (routing?.metadata && !routing.file) apply_route_metadata(routing.metadata);
@@ -511,7 +565,7 @@
     }
     if (historyMode.push) historyPush(`${url}`);
     if (historyMode.replace) historyReplace(`${url}`);
-    $("#spa-content").empty();
+    const cleared = clearContent(navigationId);
     const post = { ...routePost, ...(historyMode.post ?? {}) };
     if (bySPA.APP_ENV === "DEV") console.log("routeURL(): PATH=", path, "; URI=", uri, "; FILE=", file, "; _GET=", get, "; _POST=", post, "; COMPONENT=", component);
     // If the SPA container is missing, create the element
@@ -537,6 +591,7 @@
     })
       .then(async function (data) {
         // Only the current navigation may insert content or complete the route lifecycle.
+        await cleared;
         if (navigationId !== bySPA.NAVIGATION_ID) return null;
         const inserted = await setHTML($("#spa-content")[0], data, navigationId);
         if (inserted === null) return null;

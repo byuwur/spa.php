@@ -252,7 +252,7 @@ test("local HTML and CSRF utilities work without jQuery or SPA initialization", 
   });
 });
 
-async function application(t, preferences = {}) {
+async function application(t, preferences = {}, beforeInit) {
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
   t.after(() => page.close());
@@ -270,6 +270,7 @@ async function application(t, preferences = {}) {
     })
   );
   await page.goto("https://example.test/app/known?q=a?b");
+  if (beforeInit) await beforeInit(page);
   await initializePage(page, preferences);
   return page;
 }
@@ -369,6 +370,153 @@ test("the loader paints the configured fade and resets immediately for the next 
   });
   assert.equal(restored, 1);
   assert.equal(display, "none");
+});
+
+test("the initial loader is visible immediately and starts its loop without an entrance", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t, {}, async (page) => {
+    await loadCommonStyles(page);
+    await page.addStyleTag({ path: path.join(__dirname, "../css/animate.min.css") });
+    const loader = page.locator("#spa-loader");
+    await loader.evaluate((element) => {
+      element.dataset.spaIn = "slideInDown";
+      element.dataset.spaChildrenIn = "zoomIn";
+      element.dataset.spaOut = "slideOutUp";
+      element.innerHTML = '<span data-spa-loop="pulse">Loading</span>';
+      document.addEventListener("bySPA:before-unload", () => {
+        queueMicrotask(() => {
+          window.initialEffects = element.getAnimations({ subtree: true }).map((animation) => animation.effect.getTiming().iterations);
+        });
+      }, { once: true });
+    });
+    assert.ok(await loader.isVisible());
+    assert.ok(await loader.locator("span").isVisible());
+  });
+  assert.deepEqual(await page.evaluate(() => initialEffects), [Infinity]);
+  await page.locator("#spa-loader").waitFor({ state: "hidden" });
+});
+
+test("fast routes finish loader and child entrances before exiting without waiting for loops", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/animate.min.css") });
+  const result = await page.evaluate(async () => {
+    const loader = document.getElementById("spa-loader");
+    loader.innerHTML = '<span data-spa-loop="pulse">Loading</span>';
+    loader.dataset.spaIn = "slideInDown";
+    loader.dataset.spaChildrenIn = "zoomIn";
+    loader.dataset.spaOut = "slideOutUp";
+    byCommon.GLOBAL_TRANSITION_DURATION = 1000;
+    const content = document.getElementById("spa-content");
+    content.textContent = "Previous page";
+    const panel = document.body.appendChild(document.createElement("aside"));
+    panel.id = "links";
+    bySPA.ROUTES["/known"].COMPONENT = { "aside#links": "/menu" };
+    let started = 0;
+    $.ajax = () => {
+      started++;
+      return $.Deferred().resolve("New content").promise();
+    };
+    const request = bySPA.load("/known");
+    const [entrance] = loader.getAnimations();
+    const [child] = loader.firstElementChild.getAnimations();
+    entrance.pause();
+    child.pause();
+    await new Promise(requestAnimationFrame);
+    const arriving = started === 2 && content.textContent === "Previous page" && !panel.firstChild;
+    entrance.finish();
+    await entrance.finished;
+    const waiting = child.playState === "paused" && content.textContent === "Previous page";
+    child.finish();
+    await request;
+    const [exit] = loader.getAnimations();
+    const updated = content.textContent === "New content" && panel.textContent === "New content";
+    const leaving = exit.effect.getKeyframes().at(-1).transform.includes("-100%");
+    const loopStopped = !loader.firstElementChild.getAnimations().length;
+    exit.finish();
+    return { arriving, waiting, updated, leaving, loopStopped, durations: [entrance, exit].map((animation) => animation.effect.getTiming().duration) };
+  });
+  assert.deepEqual(result, { arriving: true, waiting: true, updated: true, leaving: true, loopStopped: true, durations: [1000, 1000] });
+  await page.locator("#spa-loader").waitFor({ state: "hidden" });
+});
+
+test("a second route keeps the entering loader when motion is disabled mid-request", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/animate.min.css") });
+  const result = await page.evaluate(async () => {
+    const loader = document.getElementById("spa-loader");
+    loader.textContent = "Loading";
+    loader.dataset.spaIn = "fadeIn";
+    loader.dataset.spaOut = "fadeOut";
+    const first = bySPA.load("/known");
+    const [entrance] = loader.getAnimations();
+    entrance.pause();
+
+    const reply = $.Deferred();
+    $.ajax = () => reply.promise();
+    const next = bySPA.load("/known");
+    const shared = loader.getAnimations()[0] === entrance;
+    document.documentElement.classList.add("no-motion");
+    await new Promise(requestAnimationFrame);
+    const held = loader.style.display !== "none" && !loader.getAnimations().length;
+    reply.resolve("<p>New page</p>");
+    await first;
+    await next;
+    return { shared, held, current: document.getElementById("spa-content").textContent };
+  });
+  assert.deepEqual(result, { shared: true, held: true, current: "New page" });
+  await page.locator("#spa-loader").waitFor({ state: "hidden" });
+});
+
+test("none or an empty loader exit disables the fallback fade", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/animate.min.css") });
+  const results = await page.evaluate(async () => {
+    const loader = document.getElementById("spa-loader");
+    const hidden = [];
+    for (const name of ["none", ""]) {
+      loader.dataset.spaIn = name;
+      loader.dataset.spaOut = name;
+      loader.dataset.spaLoop = name;
+      await bySPA.load("/known");
+      hidden.push(loader.style.display === "none" && !loader.getAnimations().length);
+    }
+    delete loader.dataset.spaOut;
+    await bySPA.load("/known");
+    const [fade] = loader.getAnimations();
+    return { hidden, defaultFade: fade.effect.getKeyframes().at(-1).opacity };
+  });
+  assert.deepEqual(results, { hidden: [true, true], defaultFade: "0" });
+});
+
+test("loader exits use named keyframes, reset on navigation and fall back to a fade", { skip: Boolean(reference) }, async (t) => {
+  const page = await application(t);
+  await page.addStyleTag({ path: path.join(__dirname, "../css/animate.min.css") });
+  const result = await page.evaluate(async () => {
+    const loader = document.getElementById("spa-loader");
+    loader.textContent = "Loading";
+    loader.dataset.spaOut = "slideOutUp";
+    byCommon.GLOBAL_TRANSITION_DURATION = 1000;
+    await bySPA.load("/known");
+    const [slide] = loader.getAnimations();
+    slide.pause();
+    slide.currentTime = 500;
+    const moved = loader.getBoundingClientRect().top < loader.offsetTop && getComputedStyle(loader).opacity === "1";
+
+    loader.dataset.spaOut = "missingExit";
+    const next = bySPA.load("/known");
+    await Promise.resolve();
+    const reset = slide.playState === "idle" && loader.style.display !== "none" && getComputedStyle(loader).transform === "none";
+    await next;
+    const [fade] = loader.getAnimations();
+    const fallback = fade.effect.getKeyframes().at(-1).opacity === "0";
+
+    loader.dataset.spaOut = "slideOutUp";
+    await bySPA.load("/known");
+    loader.getAnimations()[0].pause();
+    document.documentElement.classList.add("no-motion");
+    return { moved, reset, fallback };
+  });
+  assert.deepEqual(result, { moved: true, reset: true, fallback: true });
+  await page.locator("#spa-loader").waitFor({ state: "hidden" });
 });
 
 test("navigation preserves a dollar value and subsequent path parameters", { skip: Boolean(reference) }, async (t) => {
